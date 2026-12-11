@@ -1,0 +1,66 @@
+---
+title: "Comparing designs under a budget"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Comparing designs under a budget}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.5)
+library(sscalc)
+```
+
+## Cohort or case-control?
+
+State the question once: a relative risk of 2, a risk of 5% among the
+unexposed and 20% of the population exposed. `ss_candidates()` builds the
+matching cohort and case-control designs, converting the relative risk to
+the corresponding odds ratio and exposure among controls.
+
+```{r}
+cand <- ss_candidates(rr = 2, risk_unexposed = 0.05, exposure_prevalence = 0.2)
+attr(cand, "conversion")
+```
+
+Give the costs and a budget:
+
+```{r}
+cmp <- ss_compare_designs(cand, budget = 60000, costs = list(
+  "Cohort (population sample)" = ss_costs(per_participant = 50),
+  "Cohort (1:1 exposed:unexposed)" = ss_costs(per_participant = 80),
+  "Case-control (1 control per case)" = ss_costs(per_case = 150, per_control = 60),
+  "Case-control (2 controls per case)" = ss_costs(per_case = 150, per_control = 60),
+  "Case-control (4 controls per case)" = ss_costs(per_case = 150, per_control = 60)))
+cmp
+plot(cmp)
+```
+
+## Individual or cluster randomisation?
+
+```{r}
+b <- ss_rct_binary(p_control = 0.30, p_treatment = 0.20)
+ss_compare_designs(
+  Individual = b,
+  Cluster = ss_rct_cluster(b, cluster_size = 20, icc = 0.03),
+  costs = list(Individual = ss_costs(per_participant = 300),
+               Cluster = ss_costs(per_participant = 80, per_cluster = 1500)),
+  budget = 150000)
+```
+
+## Cheapest allocation ratio
+
+When one arm costs four times as much per person, put more people in the
+cheaper arm (about sqrt(4) = 2 per person in the dearer arm):
+
+```{r}
+ss_optimal_ratio(ss_rct_continuous(delta = 5, sd = 12), costs = c(400, 100))
+```
+
+## Cheapest cluster size
+
+```{r}
+ss_optimal_cluster(icc = 0.05, cost_cluster = 2000, cost_person = 50,
+                   x = ss_rct_binary(p_control = 0.30, p_treatment = 0.20))
+```

@@ -1,0 +1,26 @@
+{
+    "id": "3B6A9880",
+    "path": "C:/Users/bikra/OneDrive - The University of Memphis/1 PhD program Contents/Bikram Project/Sample size calculation/SampleSizeR/man/is_ss.Rd",
+    "project_path": "man/is_ss.Rd",
+    "type": "r_doc",
+    "hash": "3271013924",
+    "contents": "",
+    "dirty": false,
+    "created": 1796941161654.0,
+    "source_on_save": false,
+    "relative_order": 8,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1796940171,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1796940171,
+    "read_only": true,
+    "read_only_alternatives": [
+        "R/ss-object.R"
+    ]
+}

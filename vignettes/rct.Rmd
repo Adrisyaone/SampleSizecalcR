@@ -1,0 +1,78 @@
+---
+title: "Randomised controlled trials"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Randomised controlled trials}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(sscalc)
+```
+
+Trial functions put the intervention arm first; `n` is the control arm and
+`ratio` is intervention : control.
+
+## Binary outcome
+
+```{r}
+ss_rct_binary(p_control = 0.25, p_treatment = 0.15, dropout = 0.10)
+```
+
+Non-inferiority (one-sided alpha 0.025 by default) and equivalence (two
+one-sided tests):
+
+```{r}
+ss_rct_binary(p_control = 0.80, p_treatment = 0.80, hypothesis = "noninferiority", margin = 0.10)
+ss_rct_binary(p_control = 0.80, p_treatment = 0.80, hypothesis = "equivalence", margin = 0.10)
+```
+
+## Continuous outcome
+
+Adjusting for the baseline value (ANCOVA) reduces the sample size by the
+factor 1 - rho^2:
+
+```{r}
+ss_rct_continuous(delta = 5, sd = 12)
+ss_rct_continuous(delta = 5, sd = 12, analysis = "ancova", rho = 0.5)
+```
+
+## Time to event
+
+```{r}
+ss_rct_survival(hr = 0.7, p_event = 0.5)
+ss_rct_survival(median_control = 12, median_treatment = 18, accrual = 24, follow_up = 12)
+```
+
+## Cluster randomised trials
+
+```{r}
+base <- ss_rct_binary(p_control = 0.30, p_treatment = 0.20, dropout = 0.10)
+ss_rct_cluster(base, cluster_size = 25, icc = 0.02)
+```
+
+With a fixed number of clusters the cluster size is found instead
+(Hemming et al., 2011):
+
+```{r}
+ss_rct_cluster(base, clusters = 20, icc = 0.02)
+```
+
+## Multiplicity and co-primary outcomes
+
+```{r}
+ss_rct_binary(p_control = 0.25, p_treatment = 0.15, alpha_adjust = "bonferroni", comparisons = 2)
+ss_coprimary(ss_rct_binary(p_control = 0.3, p_treatment = 0.2),
+             ss_rct_continuous(delta = 4, sd = 12))
+```
+
+## Unequal allocation
+
+```{r}
+ss_rct_binary(p_control = 0.25, p_treatment = 0.15, ratio = 2)
+```
+
+`ss_optimal_ratio()` finds the cheapest ratio when the arms cost different
+amounts (see `vignette("comparing-designs")`).

@@ -1,0 +1,16 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^_pkgdown\.yml$
+^docs$
+^README\.Rmd$
+^\.github$
+^cran-comments\.md$
+^dev$
+^docs-build$
+^vignettes/.*_files$
+^vignettes/.*\.html$
+^vignettes/\.quarto$
+^sscalc-reference\.html$
+^sscalc-vignette\.html$
+^\.Rhistory$
+^deploy$

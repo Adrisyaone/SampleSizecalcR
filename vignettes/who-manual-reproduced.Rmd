@@ -1,0 +1,70 @@
+---
+title: "The WHO manual reproduced"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{The WHO manual reproduced}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(sscalc)
+```
+
+All 23 worked examples of Lwanga & Lemeshow (1991), *Sample Size
+Determination in Health Studies*, recomputed with sscalc. Where the manual
+used a particular variant, the call names it.
+
+```{r}
+n1 <- function(x) unname(x$n[1])
+ex <- list(
+  "1"  = list(246,  n1(ss_prevalence(p = 0.20, d = 0.05))),
+  "2"  = list(96,   n1(ss_prevalence(p = 0.50, d = 0.10, rounding = "nearest"))),
+  "3"  = list(384,  n1(ss_prevalence(p = 0.50, rel = 0.10, rounding = "nearest"))),
+  "4"  = list(4610, n1(ss_prevalence(p = 0.25, rel = 0.05, rounding = "nearest"))),
+  "5"  = list(211,  n1(ss_prevalence_test(p0 = 0.50, pa = 0.40, sides = 1, power = 0.9))),
+  "6"  = list(601,  n1(ss_prevalence_test(p0 = 0.25, pa = 0.20, sides = 1, power = 0.9))),
+  "7"  = list(233,  n1(ss_prevalence_test(p0 = 0.70, pa = 0.60, power = 0.9))),
+  "8"  = list(1022, n1(ss_prevalence_test(p0 = 0.40, pa = 0.45, power = 0.9))),
+  "9"  = list(769,  n1(ss_two_props_precision(0.50, 0.50, d = 0.05))),
+  "10" = list(707,  n1(ss_two_props_precision(0.40, 0.32, d = 0.05))),
+  "11" = list(153,  n1(ss_two_props(0.05, 0.15, sides = 1, power = 0.9))),
+  "12" = list(519,  n1(ss_two_props(0.60, 0.50, power = 0.9))),
+  "13" = list(45770, n1(ss_two_props(0.0005, 0.0002, sides = 1, power = 0.8, method = "arcsine"))),
+  "14" = list(408,  n1(ss_casecontrol_precision(or = 2, p0 = 0.30, rel = 0.25))),
+  "15" = list(130,  n1(ss_casecontrol(or = 2, p0 = 0.30, method = "who"))),
+  "16" = list(44,   n1(ss_cohort_precision(rr = 2, p0 = 0.20, rel = 0.5))),
+  "17" = list(131,  n1(ss_cohort(rr = 0.5, p0 = 0.35, power = 0.9))),
+  "18" = list(61,   n1(ss_lqas(p = 0.10, d_star = 2, N = 2500))),
+  "19" = list(10,   n1(ss_lqas_rule(p0 = 0.5, pa = 0.1, power = 0.9))),
+  "20" = list(385,  n1(ss_rate_precision(rel = 0.10))),
+  "21" = list(169,  n1(ss_rate_test(0.4, 0.5, sides = 1, power = 0.9))),
+  "22" = list(23,   n1(ss_two_rates(0.25, 0.10))),
+  "23" = list(65,   n1(ss_two_rates(0.25, 0.10, duration = 5))))
+tab <- data.frame(example = names(ex), WHO = sapply(ex, `[[`, 1), sscalc = sapply(ex, `[[`, 2))
+tab$difference <- tab$sscalc - tab$WHO
+knitr::kable(tab, row.names = FALSE)
+```
+
+## Notes on three examples
+
+- **Example 10 (707 vs 704).** The manual rounds the intermediate value V
+  to 0.46; the exact V = 0.4576 gives 704.
+- **Example 13 (45,770 vs 45,752).** The manual's Table 5f used z values
+  rounded to three decimals; with exact z the arcsine formula gives 45,752.
+  The usual (Fleiss) formula would give 48,069.
+- **Example 15** reproduces 130 only with the manual's null variance from
+  the controls' exposure (`method = "who"`); the more common Fleiss formula
+  gives 141 per group, which is what epiR and the book chapter use.
+
+Examples 2-4 round to the nearest whole number, as Tables 1-2 do;
+sscalc rounds up by default (97, 385 and 4610).
+
+Example 19 comes from a normal approximation. The rule it gives (accept if
+2 or fewer of 10) has an exact type I error of 5.5%:
+
+```{r}
+ss_lqas_rule(p0 = 0.5, pa = 0.1, power = 0.9)
+ss_lqas_rule(p0 = 0.5, pa = 0.1, power = 0.9, method = "exact")
+```

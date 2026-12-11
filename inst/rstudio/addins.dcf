@@ -1,0 +1,4 @@
+Name: Sample size calculator
+Description: Open the sscalc point-and-click app (design assistant, calculation, scenarios, methods text, report).
+Binding: ss_app
+Interactive: true

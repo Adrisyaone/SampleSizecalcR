@@ -1,0 +1,143 @@
+---
+title: "Presentation Title Goes Here"
+subtitle: "Conference, Seminar or Course Name"
+author: "Your Name, Credentials · Department or School, University of Memphis"
+date: today
+date-format: "MMMM D, YYYY"
+format:
+  pptx:
+    reference-doc: assets/uofm-reference.pptx
+    slide-level: 2
+    monofont: "Consolas"
+---
+
+```{=html}
+<!--
+HOW THIS TEMPLATE WORKS
+- "# Heading"  -> blue section divider slide (heading only: text under it becomes an extra slide)
+- "## Heading" -> a new content slide
+- The layout is picked automatically from what is on the slide:
+    text only ............................ Title and Content
+    :::: {.columns} with two columns ..... Two Content
+    columns, each with text + table/image  Comparison
+    text followed by an image or table ... Content with Caption (text left, visual right)
+- ::: {.notes} ... ::: holds speaker notes (shown in Presenter View).
+- Render with:  quarto render template.qmd
+-->
+```
+
+## Outline
+
+-   Background
+-   General Objectives
+-   Specific Objectives
+-   Aim 1 Rationale, significance, Hypothesis and methods
+-   Aim 2 Rationale, significance, Hypothesis and methods
+-   Aim 3 Rationale, significance, Hypothesis and methods
+
+# Background
+
+## Why this question matters
+
+-   State the problem in one sentence your audience will remember
+-   Give the size of the problem
+    -   prevalence, cost or burden, with a source
+    -   who is most affected
+-   Name the gap in what is known
+-   End with the question this talk answers
+
+::: notes
+Speaker notes go here. They appear in PowerPoint's Presenter View, not on the slide.
+:::
+
+## Study aims
+
+::::: columns
+::: {.column width="50%"}
+**Aim 1**
+
+-   Describe the first aim in plain language
+-   Say what it will show
+:::
+
+::: {.column width="50%"}
+**Aim 2**
+
+-   Describe the second aim in plain language
+-   Say how it builds on Aim 1
+:::
+:::::
+
+# Methods
+
+## Study design
+
+Describe the design in two or three short lines.
+
+Point to the part of the figure you want the audience to look at.
+
+![](assets/figure-placeholder.png)
+
+## Exposure and outcome
+
+::::: columns
+::: {.column width="50%"}
+Exposure
+
+| Measure    | Definition       |
+|------------|------------------|
+| Variable 1 | How it was coded |
+| Variable 2 | How it was coded |
+:::
+
+::: {.column width="50%"}
+Outcome
+
+| Measure   | Definition       |
+|-----------|------------------|
+| Outcome 1 | How it was coded |
+| Outcome 2 | How it was coded |
+:::
+:::::
+
+## Analysis code
+
+``` r
+library(tidyverse)
+
+dat <- read_csv("data/analysis.csv")
+
+dat |>
+  group_by(group) |>
+  summarise(n = n(), mean_age = mean(age))
+```
+
+# Results
+
+## Baseline characteristics
+
+| Characteristic       | Group A (n = XX) | Group B (n = XX) |
+|----------------------|------------------|------------------|
+| Age, mean (SD)       | XX.X (XX.X)      | XX.X (XX.X)      |
+| Female, n (%)        | XX (XX.X)        | XX (XX.X)        |
+| Diabetes duration, y | XX.X (XX.X)      | XX.X (XX.X)      |
+| Insulin use, n (%)   | XX (XX.X)        | XX (XX.X)        |
+
+## Main finding
+
+![](assets/figure-placeholder.png)
+
+## Key takeaways
+
+1.  First takeaway: the one thing to remember
+2.  Second takeaway: what it means in practice
+3.  Third takeaway: what comes next
+
+## Acknowledgments and contact
+
+-   Mentors and committee members
+-   Funding: grant name and number
+-   Data source and data use agreement
+-   Contact: your.email\@memphis.edu
+
+# Thank you

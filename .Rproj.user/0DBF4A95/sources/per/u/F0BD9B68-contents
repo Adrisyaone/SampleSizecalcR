@@ -1,0 +1,783 @@
+# DASH score calculation
+###############################################################################
+#  DASH SCORE FROM 24-HOUR DIETARY RECALL DATA
+#  Food-based DASH score of Fung et al. (Arch Intern Med 2008;168:713-720)
+#
+#  Data layout expected: ONE ROW PER PARTICIPANT, four recall blocks in columns
+#     baseline_r1_*, baseline_r2_*, endline_r1_*, endline_r2_*
+#  Each food has a  *_frequency  column (times eaten that day) and an
+#  *_amount* column (amount per eating occasion).
+#
+#  HOW THE SCORE IS BUILT
+#   1. Daily intake of each food  = frequency x amount
+#   2. Converted to DASH servings = intake / serving_size x share
+#   3. Summed into 8 components
+#        higher intake = better : fruits, vegetables, nuts & legumes,
+#                                 whole grains, dairy
+#        lower intake  = better : sodium, red & processed meat,
+#                                 sweetened beverages
+#   4. The two recalls of a time point are averaged (mean of available recalls)
+#   5. Each component is scored 1-5 by quintile (reversed for the last three),
+#      total DASH score = 8 (poor) to 40 (best).
+#      Quintile cut-offs are taken from BASELINE and applied to endline too,
+#      so that change over time is not erased by re-ranking each round.
+#
+#  BEFORE USING THE RESULTS
+#   * Section 3 (food table) holds the classification of every food and the
+#     serving-size assumptions. Amount columns WITHOUT a unit in their name are
+#     assumed to be grams (ml for drinks). Check output file
+#     qc_unit_check.csv: rows marked "CHECK" probably use another unit
+#     (pieces, cups, bowls...). Fix 'unit' and 'serving' for those rows.
+#   * Section 4 (sodium table) uses approximate mg values. Replace them with
+#     values from the Nepal Food Composition Table or product labels, or use
+#     sodium from nutrient software (SODIUM_SOURCE = "external").
+#
+#  Packages: base R only; readxl (Excel) or haven (SPSS/Stata) to read data.
+###############################################################################
+
+
+## ============================================================================
+## 1. SETTINGS  (edit these)
+## ============================================================================
+
+DATA_FILE <- "C:/Users/bikra/Downloads/merged_three_datasets_WIDE.xlsx"   # .xlsx / .xls / .csv / .sav / .dta / .rds
+SHEET     <- 1                                 # Excel sheet name or number
+# If your data are already loaded in R, name the data frame `dat` before
+# running this script; the file above is then not read.
+# (Run rm(dat) first if you want the file re-read on a second run.)
+
+ID_COL <- "PID"         # unique participant ID (NULL = row number)
+
+# Recall blocks: name = block, value = column prefix
+BLOCKS <- c(baseline_r1 = "baseline_r1_",
+            baseline_r2 = "baseline_r2_",
+            endline_r1  = "endline_r1_",
+            endline_r2  = "endline_r2_")
+TIMEPOINT_OF_BLOCK <- c(baseline_r1 = "baseline", baseline_r2 = "baseline",
+                        endline_r1  = "endline",  endline_r2  = "endline")
+
+AMOUNT_IS_PER_OCCASION <- TRUE  # TRUE: daily intake = frequency x amount
+# FALSE: amount is already the total for the day
+FREQ_IF_MISSING  <- 1           # amount recorded but frequency blank -> eaten once
+MISSING_CODES    <- c()         # numeric codes that mean "missing", e.g. c(99, 999)
+
+DAIRY_DEFINITION <- "total"     # "total"  : all dairy foods in the table
+# "low_fat": only rows with low_fat = TRUE (Fung's original)
+
+SODIUM_SOURCE <- "estimate"     # "estimate": salt + salty foods, Section 4 table
+# "external": sodium (mg/day) per recall from nutrient software
+SODIUM_COLS   <- c(baseline_r1 = NA, baseline_r2 = NA, endline_r1 = NA, endline_r2 = NA)
+
+ENERGY_COLS <- NULL             # optional kcal/day per recall, e.g.
+# c(baseline_r1 = "b1_kcal", baseline_r2 = "b2_kcal",
+#   endline_r1  = "e1_kcal", endline_r2  = "e2_kcal")
+# If given, components are expressed per 1000 kcal
+# before ranking (energy density).
+
+CUTOFF_REFERENCE    <- "baseline"  # "baseline": baseline cut-offs applied to all time points
+# "pooled"  : cut-offs from all time points together
+# "separate": each time point ranked on its own
+REFERENCE_TIMEPOINT <- "baseline"
+
+ZERO_RULE <- "quintile"   # "quintile"  : plain quintiles; tied values share the lower score
+# "zero_split": if >= ZERO_SPLIT_MIN of people ate none of a
+#   component, non-consumers get the worst score (1, or 5
+#   for reversed components) and consumers are split into
+#   quartiles for the other 4 points
+ZERO_SPLIT_MIN <- 0.20
+
+UNIT_CHECK_LOW  <- 15     # g/ml columns with median amount below this are flagged
+UNIT_CHECK_HIGH <- 25     # pcs/tbsp/tsp/... columns with median above this are flagged
+
+OUT_DIR <- "dash_output"
+
+
+## ============================================================================
+## 2. READ DATA
+## ============================================================================
+
+read_input <- function(path, sheet = 1) {
+  ext <- tolower(tools::file_ext(path))
+  switch(ext,
+         xlsx = , xls = readxl::read_excel(path, sheet = sheet, guess_max = 100000),
+         csv  = utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE),
+         sav  = haven::read_sav(path),
+         dta  = haven::read_dta(path),
+         rds  = readRDS(path),
+         stop("Unsupported file type: ", ext))
+}
+
+if (!exists("dat", inherits = FALSE)) dat <- read_input(DATA_FILE, SHEET)
+dat <- as.data.frame(dat, check.names = FALSE, stringsAsFactors = FALSE)
+names(dat) <- tolower(trimws(names(dat)))
+n <- nrow(dat)
+
+ids <- if (!is.null(ID_COL) && ID_COL %in% names(dat)) dat[[ID_COL]] else {
+  if (!is.null(ID_COL)) warning("ID column '", ID_COL, "' not found; row numbers used as ID.")
+  seq_len(n)
+}
+if (anyDuplicated(ids[!is.na(ids)])) warning("Duplicated participant IDs found.")
+
+
+## ============================================================================
+## 3. FOOD TABLE  - food -> DASH component, unit, serving size
+## ============================================================================
+## freq / amt : column names WITHOUT the block prefix. Write alternatives
+##              with "|" when baseline and endline names differ.
+## unit       : unit of the amount column (documentation + unit check)
+## serving    : how many units make ONE DASH serving
+## share      : fraction of the food that belongs to the component (mixed
+##              dishes, gravies); set share = 0 to drop a food
+## low_fat    : used only when DAIRY_DEFINITION = "low_fat"
+##
+## DASH serving sizes (NHLBI): fruit = 1 medium fruit, 1/2 cup cut fruit
+## (~80 g) or 1/2 cup juice (120 ml); vegetables = 1/2 cup cooked (~80 g);
+## whole grains = 1 slice bread, 1 oz dry cereal (28 g), 1/2 cup cooked
+## rice/porridge; dairy = 1 cup milk/curd (240 ml), 1.5 oz cheese (42 g);
+## nuts = 1.5 oz (42 g), 2 tbsp seeds/peanut butter, 1/2 cup cooked legumes;
+## meat = 1 oz cooked (28 g); sweetened beverage = 1 cup (240 ml).
+##
+## Foods NOT listed are not part of the Fung score (white rice, refined-flour
+## items, potatoes, chicken, fish, eggs, sweets, oils, tea, alcohol, ...).
+## They are listed in qc_unscored_items.csv so you can review them.
+
+fd <- function(component, food, freq, amt, unit, serving,
+               share = 1, low_fat = FALSE, note = "") {
+  data.frame(component = component, food = food, freq = freq, amt = amt,
+             unit = unit, serving = serving, share = share, low_fat = low_fat,
+             note = note, stringsAsFactors = FALSE)
+}
+
+food_table <- rbind(
+  ## ---- FRUITS -------------------------------------------------------------
+  fd("fruit", "Apple",              "apple_frequency",        "apple_amount_medium",  "pcs", 1),
+  fd("fruit", "Banana",             "banana_frequency",       "banana_amount_pcs",    "pcs", 1),
+  fd("fruit", "Orange",             "orange_frequency",       "orange_amount",        "g",  80),
+  fd("fruit", "Mango",              "mango_frequency",        "mango_amount",         "g",  80),
+  fd("fruit", "Kiwi",               "kiwi_frequency",         "kiwi_amount_pcs",      "pcs", 1),
+  fd("fruit", "Avocado",            "avocado_frequency",      "avocado_amount",       "g",  80),
+  fd("fruit", "Guava",              "guava_frequency_493|guava_frequency_495", "guava_amount", "g", 80),
+  fd("fruit", "Grapes",             "grapes_frequency",       "grapes_amount_pcs",    "pcs", 16, note = "~16 grapes = 1/2 cup"),
+  fd("fruit", "Pomegranate",        "pomegranate_frequency",  "pomegranate_amount",   "g",  80),
+  fd("fruit", "Watermelon",         "water_mellon_frequency", "water_mellon_amount",  "g",  80),
+  fd("fruit", "Watermelon (2)",     "watermellon_frequency",  "watermellon_amount",   "g",  80),
+  fd("fruit", "Papaya",             "papaya_frequency",       "papaya_amount",        "g",  80),
+  fd("fruit", "Junar",              "junar_frequency",        "junar_amount",         "g",  80),
+  fd("fruit", "Strawberry",         "strawberry_frequency",   "strawberry_amount",    "g",  80),
+  fd("fruit", "Plum",               "plum_frequency",         "pulm_amount_piece",    "pcs", 1),
+  fd("fruit", "Pomelo",             "pomelo_frequency",       "pomelo_amount",        "g",  80),
+  fd("fruit", "Dates",              "dtes_frequency|dates_frequency", "dtess_amount_pcs", "pcs", 5, note = "dried fruit: 1/4 cup ~ 5 dates"),
+  fd("fruit", "Khajuri (dates)",    "khajuri_frequency",      "khajuri_amount_pcs",   "pcs", 5),
+  fd("fruit", "Kismis (raisins)",   "kismis_frequency",       "kismis_amount",        "g",  40, note = "dried fruit: 1/4 cup ~ 40 g"),
+  fd("fruit", "Lichi",              "lichi_frequency",        "lichi_amount",         "g",  80),
+  fd("fruit", "Peach",              "peach_frequency",        "peach_amount",         "g",  80),
+  fd("fruit", "Pineapple",          "pineapple_frequency",    "pineapple_amount",     "g",  80),
+  fd("fruit", "Mausam",             "mausam_frequency",       "mausam_amount_pcs",    "pcs", 1),
+  fd("fruit", "Naspati (pear)",     "naspati_frequency",      "naspati_amount_pcs",   "pcs", 1),
+  fd("fruit", "Sarifa",             "sarifa_frequency",       "sarifa_amount_pcs",    "pcs", 1),
+  fd("fruit", "Blueberry",          "blueberry_frequency",    "blueberry_amount",     "g",  80),
+  fd("fruit", "Mixed fruits",       "mixed_fruits_frequency", "mixed_fruits_amount",  "g",  80),
+  fd("fruit", "Amala (amla)",       "amala_frequency",        "amala_amount_pcs",     "pcs", 2),
+  fd("fruit", "Ground apple",       "ground_apple_frequency", "ground_apple_amount",  "g",  80, note = "yacon; move to vegetable if preferred"),
+  fd("fruit", "Orange juice",       "orange_juice_frequency", "orange_juice_amount",  "ml", 120, note = "fresh juice: 1/2 cup = 1 serving"),
+  fd("fruit", "Apple juice",        "apple_juice_frequency",  "apple_juice_amount_ml","ml", 120),
+  fd("fruit", "Pomegranate juice",  "pomegrante_juice_frequency", "pomegranate_juice_amount", "ml", 120),
+  fd("fruit", "Pineapple juice",    "pineapple_juice_frequency",  "pineapple_juice_amount_ml", "ml", 120),
+  fd("fruit", "Watermelon juice",   "watermelon_juice_frequency", "watermelon_juice_amount_ml", "ml", 120),
+  fd("fruit", "Mixed juice",        "mixed_juice_frequency",  "mixedjuice_amount",    "ml", 120),
+  fd("fruit", "Guava juice",        "guava_frequency_1008|guava_frequency_1010", "guava_amount_ml", "ml", 120),
+  fd("fruit", "Amala juice",        "amala_juice_frequency",  "amala_juice_amount",   "ml", 120),
+  
+  ## ---- VEGETABLES (potatoes, taro, yam excluded as in Fung) ---------------
+  fd("vegetable", "Saag",                 "saag_frequency",        "saag_amount",        "g", 80),
+  fd("vegetable", "Karkalo",              "karkalo_frequency",     "karkalo_amount",     "g", 80),
+  fd("vegetable", "Mixed curry",          "mixed_curry_frequency", "mixed_curry_amount", "g", 80, 0.75, note = "assumes ~1/4 potato"),
+  fd("vegetable", "Mixed vegetable curry","mixed_vegetable_curry_frequency", "mixed_vegetable_curry_amount", "g", 80, 0.75, note = "assumes ~1/4 potato"),
+  fd("vegetable", "Parwal",               "parwal_frequency",      "parwal_amount",      "g", 80),
+  fd("vegetable", "Cauliflower",          "cauli_frequency",       "cauli_amount",       "g", 80),
+  fd("vegetable", "Broccoli",             "brocauli_frequency",    "brocauli_amount",    "g", 80),
+  fd("vegetable", "Iskus (chayote)",      "eeskuss_frequency",     "eeskuss_amount",     "g", 80),
+  fd("vegetable", "Iskus shoots",         "esskuss_stem_frequency","esskuss_stem_amount","g", 80),
+  fd("vegetable", "Pumpkin",              "pumpkin_frequency",     "pumpkin_amount",     "g", 80),
+  fd("vegetable", "Radish",               "raddish_frequency",     "raddish_amount",     "g", 80),
+  fd("vegetable", "Carrot",               "carrot_frequency",      "carrot_amount",      "g", 80),
+  fd("vegetable", "Cucumber",             "cucumber_frequency",    "cucumber_amount",    "g", 80),
+  fd("vegetable", "Cabbage",              "cabbage_frequency",     "cabbage_amount",     "g", 80),
+  fd("vegetable", "Lauka",                "lauka_frequency",       "lauka_amount",       "g", 80),
+  fd("vegetable", "Karela",               "karela_frequency",      "karela_amount",      "g", 80),
+  fd("vegetable", "Chuche karela",        "chuchaekarela_frequency", "chuchae_karela_amount", "g", 80),
+  fd("vegetable", "Barela",               "barela_frequency_239",  "barela_amount_240",  "g", 80),
+  fd("vegetable", "Barela (2)",           "barela_frequency_631|barela_frequency_633", "barela_amount_632|barela_amount_634", "g", 80),
+  fd("vegetable", "Brinjal",              "brinjal_frequency",     "brinjal_amount",     "g", 80),
+  fd("vegetable", "Lady's finger",        "ladys_finger_frequency","ladys_finger_amount","g", 80),
+  fd("vegetable", "Peas",                 "peas_frequency",        "peas_amount",        "g", 80, note = "move to nuts_legumes if these are dried peas"),
+  fd("vegetable", "Green peas",           "green_pea_frequency",   "green_pea_amount",   "g", 80),
+  fd("vegetable", "Beans (green)",        "beans_frequency",       "beans_amount",       "g", 80, note = "assumed green/French beans"),
+  fd("vegetable", "Green bodi",           "green_bodi_frequency",  "green_bodi_amount",  "g", 80),
+  fd("vegetable", "Green simi",           "green_simi_frequency",  "green_simi_amount",  "g", 80),
+  fd("vegetable", "Tama",                 "tama_frequency",        "tama_amount",        "g", 80),
+  fd("vegetable", "Mushroom",             "mushroom_frequency",    "mushroom_amount",    "g", 80),
+  fd("vegetable", "Mushroom chilli",      "mushroom_chilli_frequency", "mushroom_chilli_amount", "g", 80, 0.7),
+  fd("vegetable", "Mushroom choila",      "mushroom_choila_frequency", "mushroom_chiola_amount", "g", 80, 0.8),
+  fd("vegetable", "Jackfruit (curry)",    "jack_fruit_frequency",  "jack_fruit_amount",  "g", 80),
+  fd("vegetable", "Ghiraula",             "ghiraula_frequency",    "ghiraula_amount",    "g", 80),
+  fd("vegetable", "Chichindo",            "chichindro_frequency",  "chichindro_amount",  "g", 80),
+  fd("vegetable", "Capsicum",             "capsicum_frequency",    "capsicum_amount",    "g", 80),
+  fd("vegetable", "Onion",                "onion_frequency",       "onion_amount",       "g", 80),
+  fd("vegetable", "Green onion",          "green_onion_frequency", "green_onion_amount", "g", 80),
+  fd("vegetable", "Green garlic",         "green_garlic_frequency","green_garlic_amount","g", 80),
+  fd("vegetable", "Tomato",               "tomato_frequency",      "tomato_amount_pcs",  "pcs", 1, note = "1 medium tomato ~ 1/2 cup"),
+  fd("vegetable", "Gundruk",              "gundruk_frequency",     "gundruk_amount",     "g", 80),
+  fd("vegetable", "Sisnu",                "sisnu_frequency",       "sisnu_amount",       "g", 80),
+  fd("vegetable", "Neuro",                "neuro_frequency",       "neuro_amount",       "g", 80),
+  fd("vegetable", "Kurilo",               "kurilo_frequency",      "kurilo_amount",      "g", 80),
+  fd("vegetable", "Beetroot",             "beetroot_frequency",    "beetroot_amount",    "g", 80),
+  fd("vegetable", "Turnip",               "turnip_frequency",      "turnip_amount",      "g", 80),
+  fd("vegetable", "Green salad",          "greensalad_frequency",  "greensalad_amount",  "g", 80),
+  fd("vegetable", "Sweet potato",         "sweetpotato_frequency", "sweetpotato_amount", "g", 80, note = "set share 0 to treat like potato"),
+  fd("vegetable", "Green maize (cob)",    "green_maize_frequency", "green_maize_amount", "g", 80),
+  fd("vegetable", "Veg tempura",          "veg_tempura_frequency", "veg_tempura_amount", "g", 80, 0.5, note = "battered and fried"),
+  fd("vegetable", "Taruwa",               "taruwaa_frequency",     "taruwaa_amount",     "g", 80, 0.5, note = "battered and fried"),
+  fd("vegetable", "Vegetable soup",       "vegetanble_soup_frequency", "vegetable_soup_amount_ml", "ml", 240),
+  fd("vegetable", "Beetroot juice",       "beetroot_juice_frequency", "beetroot_juice_amount_ml", "ml", 120),
+  fd("vegetable", "Karela juice",         "karela_juice_frequency",   "karela_juice_amount", "ml", 120),
+  fd("vegetable", "Cauli-chana (veg part)","cauli_chana_frequency", "cauli_chana_amount", "g", 80, 0.5),
+  
+  ## ---- NUTS, SEEDS & LEGUMES ---------------------------------------------
+  fd("nuts_legumes", "Moong",              "moong_frequency",        "moong_amount",        "g", 100, note = "1/2 cup cooked legumes"),
+  fd("nuts_legumes", "Gahat daal",         "gahat_daal_frequency",   "gahat_daal_amount",   "g", 120, note = "daal as eaten: 1/2 cup ~120 g"),
+  fd("nuts_legumes", "Maas daal",          "daal_maas_frequency",    "maas_daal_amount",    "g", 120),
+  fd("nuts_legumes", "Musuri daal",        "daal_musuri_frequency",  "musuri_daal_amount",  "g", 120),
+  fd("nuts_legumes", "Mixed daal",         "daal_mixed_frequency",   "mixed_daal_amount",   "g", 120),
+  fd("nuts_legumes", "Rahar daal",         "daal_rahar_frequency",   "rahar_daal_amount",   "g", 120),
+  fd("nuts_legumes", "Moongi daal",        "daal_moongi_frequency",  "moongi_daal_amount",  "g", 120),
+  fd("nuts_legumes", "Chana daal",         "daal_chana_frequency",   "daal_chana_amount",   "g", 120),
+  fd("nuts_legumes", "Chana daal (2)",     "chana_daal_frequecny",   "chana_daal_amount",   "g", 120),
+  fd("nuts_legumes", "Masyang daal",       "masyangdaal_frequency",  "masyangdaal_amount",  "g", 120),
+  fd("nuts_legumes", "Masyang daal (2)",   "daal_masyang_frequency", "daal_masyang_amount", "g", 120),
+  fd("nuts_legumes", "Kalo daal",          "daal_kalo_frequency",    "kalo_daal_amount",    "g", 120),
+  fd("nuts_legumes", "Simi daal",          "daal_simi_frequency",    "daal_simi_amount",    "g", 120),
+  fd("nuts_legumes", "Kwati",              "mixed_grain_qwati_frequency|qwati_frequency", "qwati_amount", "g", 100),
+  fd("nuts_legumes", "Mixed grains",       "mixed_grains_frequency", "mixed_grains_amount", "g", 100, note = "assumed sprouted legumes; check"),
+  fd("nuts_legumes", "Rajma",              "rajmah_frequency",       "rajmah_amount",       "g", 100),
+  fd("nuts_legumes", "Chana",              "chana_frequency",        "chana_amount",        "g", 100),
+  fd("nuts_legumes", "Bodi",               "bodi_frequency",         "bodi_amount",         "g", 100),
+  fd("nuts_legumes", "Bakula",             "bakula_frequency",       "bakula_amount",       "g", 100),
+  fd("nuts_legumes", "Roasted bakula",     "roasted_bakula_frequency","roasted_bakula_amount","g", 42),
+  fd("nuts_legumes", "Cauli-chana (chana part)", "cauli_chana_frequency", "cauli_chana_amount", "g", 100, 0.5),
+  fd("nuts_legumes", "Maseura",            "maseura_frequency",      "maseura_amount_270",  "g", 120, 0.5, note = "lentil nuggets in curry"),
+  fd("nuts_legumes", "Maseura (2)",        "maseura_frequency_2",    "maseura_amount_467|maseura_amount_469", "g", 120, 0.5),
+  fd("nuts_legumes", "Maas ko maseura",    "massko_maseura_frequency","massko_maseura_amount","g", 120, 0.5),
+  fd("nuts_legumes", "Khichadi (lentil part)", "khichadi_frequency", "khichadi_amount",     "g", 120, 0.3),
+  fd("nuts_legumes", "Bhatmas (roasted soy)","bhatmas_frequency",    "bhatmas_amount",      "g", 42),
+  fd("nuts_legumes", "Bhatmas sadheko",    "bhatmassadheko_frequency","bhatmassadheko_amount","g", 42, 0.8),
+  fd("nuts_legumes", "Green bhatmas",      "greenbhatmas_frequency", "greenbhatmas_amount", "g", 100),
+  fd("nuts_legumes", "Green soybean",      "green_soyabean_frequency","green_soyabean_amount","g", 100),
+  fd("nuts_legumes", "Soybean",            "soyabean_frequency",     "soyabean_amount",     "g", 100),
+  fd("nuts_legumes", "Peanuts",            "peanuts_frequency",      "peanuts_amount",      "g", 42, note = "1.5 oz nuts"),
+  fd("nuts_legumes", "Peanut",             "peanut_frequency",       "peanut_amount",       "g", 42),
+  fd("nuts_legumes", "Roasted peanut",     "roasted_peanut_frequency","roasted_peanut_amount","g", 42),
+  fd("nuts_legumes", "Salted peanut",      "salted_peanut_frequency","salted_peanut_amount","g", 42),
+  fd("nuts_legumes", "Peanut sadheko",     "peanut_sadheko_frequency","peanut_sadheko_amount","g", 42, 0.8),
+  fd("nuts_legumes", "Walnut",             "walnut_frequency",       "walnut_amount_pcs",   "pcs", 8, note = "~8 whole kernels = 1.5 oz"),
+  fd("nuts_legumes", "Almonds",            "almonds_frequency",      "almonds_amount",      "g", 42),
+  fd("nuts_legumes", "Cashew",             "cashew_kaju_frequency",  "cashew_kaju_amount",  "g", 42),
+  fd("nuts_legumes", "Cashew (pcs)",       "kaaju_frequency",        "kaaju_amount_pcs",    "pcs", 27),
+  fd("nuts_legumes", "Pistachio",          "pestacheo_frequency",    "pestacheo_amount_pcs","pcs", 70),
+  fd("nuts_legumes", "Peanut butter",      "peanut_butter_frequency","peanut_butter_amount","g", 32, note = "2 tbsp ~ 32 g"),
+  fd("nuts_legumes", "Peanut butter (tsp)","peanut_butter_frequency_2","peanut_butter_amount_t_sp","tsp", 6),
+  fd("nuts_legumes", "Til (tbsp)",         "til_frequency_732|til_frequency_734", "til_amount_tbs", "tbsp", 2),
+  fd("nuts_legumes", "Til (tsp)",          "til_frequency_832|til_frequency_834", "til_amount_tsp", "tsp", 6),
+  fd("nuts_legumes", "Flaxseed",           "flaxseed_frequency",     "flaxseed_amount_tbsp","tbsp", 2),
+  fd("nuts_legumes", "Chia seed",          "chiaseed_frequency",     "chia_seed_amount",    "g", 14),
+  fd("nuts_legumes", "Pumpkin seed powder","pumpkinseed_dhulo_frequency","pumpkinseed_dhulo_amount_tbsp","tbsp", 2),
+  fd("nuts_legumes", "Soybean flour",      "bhatmas_dhulo_frequency","bhatmas_dhulo_amount_tbsp","tbsp", 3.5),
+  fd("nuts_legumes", "Sattu",              "sattu_frequency",        "sattu_amount_tbsp",   "tbsp", 3.5, note = "roasted gram flour, ~1 oz"),
+  fd("nuts_legumes", "Sarbottam pitho (legume part)", "tea_with_sarbottam_pitho_frequency", "tea_with_sarbottam_pitho_amount_tbsp", "tbsp", 3.5, 0.5),
+  
+  ## ---- WHOLE GRAINS ------------------------------------------------------
+  fd("whole_grain", "Brown rice",          "brown_rice_frequency",   "brown_rice_amount",   "g", 100, note = "1/2 cup cooked ~100 g"),
+  fd("whole_grain", "Rice 50% brown",      "mixed_rice_50_percent_frequency", "mixed_rice_50_percent_amount", "g", 100, 0.5),
+  fd("whole_grain", "Fried rice 50% brown","mixed_fried_rice_50_percent_frequency", "mixed_fried_rice_50_percent_amount", "g", 100, 0.4),
+  fd("whole_grain", "Rice 15% brown",      "mixed_rice_15_percent_brown_85_percent_white_frequency", "mixed_rice_15_percent_brown_85_percent_white_amount", "g", 100, 0.15),
+  fd("whole_grain", "Biryani 50% brown",   "briyani_50_percent_brown_50_percent_white_frequency", "briyani_50_percent_brown_50_percent_white_amount", "g", 100, 0.35, note = "0.5 brown x ~0.7 rice"),
+  fd("whole_grain", "Biryani 100% brown",  "briyani_100_percent_brown_rice_frequency", "briyani_100_percent_brown_rice_amount", "g", 100, 0.7),
+  fd("whole_grain", "Pulau 50% brown",     "pulau_50_percent_brown_50_percent_white_frequency", "pulau_50_percent_brown_50_percent_white_amount", "g", 100, 0.4),
+  fd("whole_grain", "Kheer 75% brown",     "kheer_75_percent_brown_25_percent_white_frequency", "kheer_75_percent_brown_25_percent_white_amount", "g", 120, 0.3, note = "rice is a small part of kheer"),
+  fd("whole_grain", "Brown bread",         "brown_bread_frequency",  "brown_bread_amount_pcs", "slice", 1),
+  fd("whole_grain", "Brown bun",           "brown_bun_frequency",    "brown_bun_amount_pcs",   "pcs", 0.5, note = "1 bun ~ 2 slices"),
+  fd("whole_grain", "Oats",                "oats_frequency_46|oats_frequency_44", "oats_amount_47|oats_amount_45", "g", 120, note = "cooked porridge"),
+  fd("whole_grain", "Oats (2)",            "oats_frequency_597|oats_frequency_599", "oats_amount_598|oats_amount_600", "g", 120),
+  fd("whole_grain", "Muesli",              "musli_frequency",        "musli_amount",        "g", 28, note = "1 oz dry cereal"),
+  fd("whole_grain", "Wheat flakes",        "wheat_flakes_frequency", "wheat_flakes_amount", "g", 28),
+  fd("whole_grain", "Aata roti",           "aata_roti_frequency",    "aata_roti_amount_medium_pcs", "pcs", 1),
+  fd("whole_grain", "Chapati",             "chapati_frequency",      "chapati_amount",      "g", 35, note = "1 medium chapati ~35 g"),
+  fd("whole_grain", "Phapar roti",         "phaperroti_frequency",   "phaperroti_amount_medium_pcs", "pcs", 1),
+  fd("whole_grain", "Kodo roti",           "kodo_roti_frequency",    "kodo_roti_amount",    "g", 35),
+  fd("whole_grain", "Mixed roti",          "mixed_roti_frequency",   "mixed_roti_amount_pcs", "pcs", 1),
+  fd("whole_grain", "Multigrain roti",     "multigrain_roti_frequency", "multigrain_roti_amount", "g", 35),
+  fd("whole_grain", "Aalu paratha",        "aaluparatha_frequency",  "aalu_paratha_amount_pcs", "pcs", 1),
+  fd("whole_grain", "Plain paratha",       "plain_paratha_frequency","plain_paratha_amount_pcs", "pcs", 1),
+  fd("whole_grain", "Dhido",               "dhido_frequency",        "dhedo_amount",        "g", 120, note = "millet/maize/buckwheat"),
+  fd("whole_grain", "Corn (roasted maize)","corn_frequency",         "corn_amount",         "g", 28),
+  fd("whole_grain", "Popcorn",             "popcorn_frequency",      "popcorn_amount",      "g", 24, note = "3 cups popped ~24 g"),
+  fd("whole_grain", "Wheat",               "wheat_frequency",        "wheat_amount",        "g", 28, note = "form unclear; check"),
+  fd("whole_grain", "Maize-wheat",         "maize_wheat_frequency",  "maize_wheat_amount",  "g", 28, note = "form unclear; check"),
+  fd("whole_grain", "Maize flour",         "maizeflour_frequency",   "maize_floue_amount_tbsp", "tbsp", 3.5),
+  fd("whole_grain", "Barley tea",          "barley_tea_frequency",   "barley_tea_amount_tbsp",  "tbsp", 3.5),
+  fd("whole_grain", "Sarbottam pitho (cereal part)", "tea_with_sarbottam_pitho_frequency", "tea_with_sarbottam_pitho_amount_tbsp", "tbsp", 3.5, 0.5),
+  fd("whole_grain", "Momo 75% aata",       "momo_75_percent_aata_25_percent_maida_frequency", "momo_75_percent_aata_25_percent_maida_amount", "g", 85, 0.75, note = "~3 momos (85 g) per oz of flour"),
+  fd("whole_grain", "Samosa 75% aata",     "samosa_75_percent_aata_25_percent_maida_frequency", "samosa_75_percent_aata_25_percent_maida_pcs", "pcs", 1.5, 0.75),
+  fd("whole_grain", "Puri 75% aata (small)","puri_75_percent_aata_25_percent_maida_small_frequency", "puri_75_percent_aata_25_percent_maida_small_amount_pcs", "pcs", 3, 0.75),
+  
+  ## ---- DAIRY -------------------------------------------------------------
+  fd("dairy", "Milk",            "milk_frequency",        "milk_amount_ml",        "ml", 240),
+  fd("dairy", "Buffalo milk",    "buffalo_milk_frequency","buffalo_milk_amount",   "ml", 240),
+  fd("dairy", "Milk tea (milk part)",   "milk_tea_frequency",    "milk_tea_amount_ml", "ml", 240, 0.3, note = "~30% milk; share 0 to exclude"),
+  fd("dairy", "Milk coffee (milk part)","milk_coffee_frequency", "milk_coffee_amount", "ml", 240, 0.3),
+  fd("dairy", "Latte (milk part)",      "milk_latte_frequency",  "milk_latte_amount_ml","ml", 240, 0.5),
+  fd("dairy", "Curd",            "curd_frequency",        "curd_amount_ml",        "ml", 240),
+  fd("dairy", "Sweetened curd",  "curd_sweeten_frequency","curd_sweeten_amount_ml","ml", 240),
+  fd("dairy", "Mohi (buttermilk)","mohi_frequency",       "mohi_amount_ml",        "ml", 240, low_fat = TRUE),
+  fd("dairy", "Lassi",           "lassi_frequency",       "lassi_amount_ml",       "ml", 240, 0.8),
+  fd("dairy", "Banana lassi",    "banana_lassi_frequency","banana_lassi_amount_ml","ml", 240, 0.6),
+  fd("dairy", "Mango lassi",     "mango_lassi_frequency", "mango_lassi_amount_ml", "ml", 240, 0.6),
+  fd("dairy", "Milk shake",      "milk_shake_frequency",  "milk_shake_amount",     "ml", 240, 0.7),
+  fd("dairy", "Paneer",          "panir_frequency",       "panir_amount",          "g", 42, note = "1.5 oz cheese"),
+  fd("dairy", "Cheese",          "cheese_frequency",      "cheese_amount",         "g", 42),
+  fd("dairy", "Churpi",          "churpi_frequency",      "churpi_amount",         "g", 42),
+  fd("dairy", "Milk powder",     "milk_powder_frequency", "milk_powder_amount_tbs","tbsp", 4, note = "~4 tbsp = 1 cup milk"),
+  
+  ## ---- RED & PROCESSED MEAT (chicken, fish, eggs not included) -----------
+  fd("red_processed_meat", "Dry meat (sukuti)",  "dry_meat_frequency",       "dry_meat_amount",      "g", 28),
+  fd("red_processed_meat", "Buff sukuti",        "buff_sukuti_frequency",    "buff_sukuti_amount",   "g", 28),
+  fd("red_processed_meat", "Buff meat gravy",    "buff_meat_gravy_frequency","gravy_buffmeat_amount","g", 28, 0.6, note = "gravy ~60% meat"),
+  fd("red_processed_meat", "Buff fried",         "buff_fried_frequency",     "buff_fried_amount",    "g", 28),
+  fd("red_processed_meat", "Buff keema",         "kimabuff_frequency",       "kimabuff_amount",      "g", 28),
+  fd("red_processed_meat", "Keema",              "keema_frequency",          "keema_amount",         "g", 28, note = "assumed red meat"),
+  fd("red_processed_meat", "Kachila",            "kachela_frequency",        "kachela_amount",       "g", 28),
+  fd("red_processed_meat", "Buff kachila",       "buff_kachaela_frequency",  "buff_kachaela_amount", "g", 28),
+  fd("red_processed_meat", "Mutton gravy",       "mutton_gravy_frequency",   "mutton_gravy_amount",  "g", 28, 0.6),
+  fd("red_processed_meat", "Mutton fry",         "mutton_fry_frequency",     "mutton_fry_amount",    "g", 28),
+  fd("red_processed_meat", "Mutton soup",        "mutton_soup_frequency",    "mutton_soup_amount",   "g", 28, 0.15),
+  fd("red_processed_meat", "Pork",               "pork_meat_frequency",      "pork_meat_amount",     "g", 28),
+  fd("red_processed_meat", "Sekuwa",             "sekuwa_frequency",         "sekuwa_amount",        "g", 28, note = "assumed red meat"),
+  fd("red_processed_meat", "Rakti",              "rakti_blood_frequency",    "rakti_blood_amount",   "g", 28),
+  fd("red_processed_meat", "Choila",             "choila_frequency",         "choila_amount",        "g", 28, note = "assumed buff"),
+  fd("red_processed_meat", "Buff choila",        "buff_choila_frequency",    "buff_choila_amount",   "g", 28),
+  fd("red_processed_meat", "Buff chilli",        "buff_chilli_frequency",    "buff_chilli_amount",   "g", 28, 0.7),
+  fd("red_processed_meat", "Buff sausage",       "buff_sausage_frequency",   "buff_sausage_amount",  "g", 28),
+  fd("red_processed_meat", "Chicken sausage",    "chicken_sausage_frequency","chicken_sausage_amount","g", 28, note = "processed meat"),
+  fd("red_processed_meat", "Hot dog",            "hot_dog_frequency",        "hot_dog_pcs",          "pcs", 0.625, note = "1 sausage ~45 g"),
+  fd("red_processed_meat", "Badel (wild boar)",  "badel_meat_frequency",     "badel_meat_amount",    "g", 28),
+  fd("red_processed_meat", "Buff brain",         "buff_brain_frequency",     "buff_brain_amount",    "g", 28),
+  fd("red_processed_meat", "Buff tongue",        "buff_jibro_frequency",     "buff_jibro_amount",    "g", 28),
+  fd("red_processed_meat", "Bhutan (offal fry)", "bhutan_frequency",         "bhutan_amount",        "g", 28),
+  fd("red_processed_meat", "Buff momo",          "buff_momo_frequency",      "buff_momo_amount_pcs", "pcs", 3, note = "~10 g meat per momo"),
+  fd("red_processed_meat", "Buff chowmein",      "buff_chaumin_frequency",   "buff_chaumin_amount",  "g", 28, 0.15),
+  fd("red_processed_meat", "Buff thukpa",        "thukpa_buff_frequency",    "thukpa_buff_amount",   "g", 28, 0.1),
+  fd("red_processed_meat", "Buff meat pickle",   "buff_meat_pickle_frequency","buff_meat_pickle_amount_tsp","tsp", 6, 0.7),
+  
+  ## ---- SWEETENED BEVERAGES -----------------------------------------------
+  fd("sweetened_bev", "Cold drinks",           "cold_drinks_frequency",   "cold_drinks_amount_ml",   "ml", 240),
+  fd("sweetened_bev", "Real juice (packaged)", "real_juice_frequency",    "real_juice_amount_ml",    "ml", 240, note = "packaged juice drink"),
+  fd("sweetened_bev", "Lichi juice (packaged)","lichi_juice_frequency",   "lichi_juice_amount_ml",   "ml", 240),
+  fd("sweetened_bev", "Tang juice",            "tang_juice_frequency",    "tang_juice_amount_ml",    "ml", 240),
+  fd("sweetened_bev", "Tang powder",           "tangpowder_frequency",    "tangpowder_amount_tbsp",  "tbsp", 2, note = "~2 tbsp per glass"),
+  fd("sweetened_bev", "Energy drink",          "red_bull_frequency",      "red_bull_amount_ml",      "ml", 240),
+  fd("sweetened_bev", "Sugarcane juice",       "sugarcan_juice_frequency","sugarcan_juice_amount_ml","ml", 240),
+  fd("sweetened_bev", "Fresh sugarcane juice", "fresh_sugarcane_juice_frequency", "fresh_sugarcane_juice_amount_ml", "ml", 240),
+  fd("sweetened_bev", "Peach iced tea",        "peach_iced_tea_frequency","peach_iced_tea_amount_ml","ml", 240),
+  fd("sweetened_bev", "Lemon juice",           "lemon_juice_frequency",   "lemon_juice_amount_ml",   "ml", 240, note = "assumed sweetened lemonade"),
+  fd("sweetened_bev", "Glucose drink",         "glucose_frequency",       "glucose_amount_tbsp",     "tbsp", 2, note = "~2 tbsp per glass")
+)
+
+
+## ============================================================================
+## 4. SODIUM TABLE  (used when SODIUM_SOURCE = "estimate")
+## ============================================================================
+## na_mg = mg sodium per ONE unit of the amount column.
+## Salt: 1 tsp table salt (~6 g) = 2325 mg sodium. Other values are
+## APPROXIMATE placeholders - replace with Nepal Food Composition Table or
+## label values. Only foods with an explicit unit are included.
+
+sd_ <- function(food, freq, amt, unit, na_mg, note = "") {
+  data.frame(food = food, freq = freq, amt = amt, unit = unit, na_mg = na_mg,
+             note = note, stringsAsFactors = FALSE)
+}
+
+pickle_preserved <- c(chilly = "chilly_achar", mixed = "mixed_achar", lemon = "lemon_achar",
+                      aap = "aap_achar", mula = "mula_achar", kakro = "kakro_achar",
+                      peas = "peas_achar", carrot = "carrot_achar", lapsi = "lapsi_achar",
+                      methi = "methi_achar")
+pickle_fresh <- c(aalu = "aalu_achar", tomato = "tomato_achar",
+                  tomato_coriander = "tomato_achar_with_corrinder_leaves",
+                  tomato_maseura = "tomato_maseura_achar", coriander = "corriander_achar")
+
+sodium_table <- rbind(
+  sd_("Salt",              "salt_frequency",             "salt_amount_tsp",             "tsp", 2325),
+  sd_("Extra added salt",  "extra_added_salt_frequency", "extra_added_salt_amount_tsp", "tsp", 2325),
+  sd_("Black salt",        "black_salt_frequency",       "black_salt_amount",           "tsp", 2325, "unit assumed tsp"),
+  sd_("Current noodles",   "current_noodles_frequency",  "current_noodles_amount_packet","packet", 1000),
+  sd_("Wai Wai noodles",   "waiwai_frequency",           "waiwai_amount_packet",        "packet", 1000),
+  sd_("Rara noodles",      "rara_frequency",             "rara_amount_packet",          "packet", 1000),
+  sd_("Mama noodles",      "mama_noodles_frequency",     "mama_noodles_amount_packet",  "packet", 1000),
+  sd_("Ramen noodles",     "ramen_noodles_frequency",    "ramen_noodles_amount_pkt",    "packet", 1000),
+  do.call(rbind, lapply(names(pickle_preserved), function(k)
+    sd_(paste("Achar,", k), paste0(pickle_preserved[[k]], "_frequency"),
+        paste0(pickle_preserved[[k]], "_amount_tbsp"), "tbsp", 400, "preserved pickle"))),
+  sd_("Achar, nimbu",      "nibu_achar_frequency",       "nimbu_achar_amount_tbsp",     "tbsp", 400, "preserved pickle"),
+  do.call(rbind, lapply(names(pickle_fresh), function(k)
+    sd_(paste("Achar,", k), paste0(pickle_fresh[[k]], "_frequency"),
+        paste0(pickle_fresh[[k]], "_amount_tbsp"), "tbsp", 150, "fresh achar"))),
+  sd_("Achar, gundruk",    "gundrukachar_frequency",     "gundrukachar_amount_tbsp",    "tbsp", 150, "fresh achar"),
+  sd_("Achar, koirala",    "koiralaachar_frequency",     "koiralaachar_amount_tbsp",    "tbsp", 150, "fresh achar"),
+  sd_("Momo pickle",       "momo_pickle_frequency",      "momo_pickle_amount_tbsp",     "tbsp", 150),
+  sd_("Tomato ketchup",    "tomato_ketchup_frequency",   "tomato_ketchup_amount_tbsp",  "tbsp", 155),
+  sd_("Soya sauce",        "soya_sauce_frequency",       "soya_sauce_amount_tsp",       "tsp",  290),
+  sd_("White bread",       "white_bread_frequency",      "white_bread_amount_pcs",      "slice",130),
+  sd_("Brown bread",       "brown_bread_frequency",      "brown_bread_amount_pcs",      "slice",130),
+  sd_("Toast",             "toast_frequency",            "toast_amount_pcs",            "slice",130),
+  sd_("Biscuit",           "biscuit_frequency",          "biscuit_amount_pcs",          "pcs",   40),
+  sd_("Fried papad",       "friedpapad_frequency",       "friedpapad_amount_pcs",       "pcs",  200),
+  sd_("Masala papad",      "masala_papad_frequency",     "masala_papad_amount_pcs",     "pcs",  250),
+  sd_("Kurkure",           "kurkure_frequency",          "kurkure_amount_packet",       "packet",250),
+  sd_("Pringles",          "pringles_frequency",         "pringles_amount_pcs",         "pcs",   10),
+  sd_("Hot dog",           "hot_dog_frequency",          "hot_dog_pcs",                 "pcs",  500),
+  sd_("Nimki",             "nimki_frequency",            "nimki_amount_pcs",            "pcs",   30)
+)
+
+
+## ============================================================================
+## 5. HELPER FUNCTIONS
+## ============================================================================
+
+COMPONENTS <- c(fruit = "Fruits", vegetable = "Vegetables",
+                nuts_legumes = "Nuts & legumes", whole_grain = "Whole grains",
+                dairy = "Dairy", sodium = "Sodium",
+                red_processed_meat = "Red & processed meat",
+                sweetened_bev = "Sweetened beverages")
+REVERSE <- c("sodium", "red_processed_meat", "sweetened_bev")
+
+# Text or numbers -> numbers: "2", "2 times", "1.5 cup", "1/2"
+to_num <- function(x) {
+  if (is.factor(x)) x <- as.character(x)
+  if (is.character(x)) {
+    x  <- trimws(x)
+    x[is.na(x)] <- ""
+    y  <- rep(NA_real_, length(x))
+    fr <- grepl("^[0-9.]+ */ *[0-9.]+$", x)
+    if (any(fr)) {
+      p <- strsplit(x[fr], "/")
+      y[fr] <- vapply(p, function(v) as.numeric(v[1]) / as.numeric(v[2]), numeric(1))
+    }
+    m   <- regexpr("-?[0-9]*\\.?[0-9]+", x)
+    val <- rep(NA_real_, length(x))
+    val[m > 0] <- suppressWarnings(as.numeric(regmatches(x, m)))
+    y[!fr] <- val[!fr]
+  } else {
+    y <- suppressWarnings(as.numeric(x))
+  }
+  y[y %in% MISSING_CODES] <- NA
+  y[!is.na(y) & y < 0] <- NA
+  y
+}
+
+# First existing column among "|"-separated alternatives
+find_col <- function(nms, prefix, stems) {
+  if (is.na(stems) || stems == "") return(NA_character_)
+  cand <- paste0(prefix, strsplit(stems, "|", fixed = TRUE)[[1]])
+  hit  <- cand[cand %in% nms]
+  if (length(hit)) hit[1] else NA_character_
+}
+
+# Daily intake (in units of the amount column) of one food in one recall
+item_intake <- function(dat, prefix, freq_stem, amt_stem) {
+  nr   <- nrow(dat)
+  acol <- find_col(names(dat), prefix, amt_stem)
+  fcol <- find_col(names(dat), prefix, freq_stem)
+  if (is.na(acol))
+    return(list(x = rep(0, nr), a = numeric(0), acol = NA, fcol = fcol, n_bad = 0L))
+  a <- to_num(dat[[acol]])
+  f <- if (is.na(fcol)) rep(NA_real_, nr) else to_num(dat[[fcol]])
+  n_bad <- sum(!is.na(f) & f > 0 & (is.na(a) | a == 0))   # eaten, amount missing
+  f[is.na(f) & !is.na(a) & a > 0] <- FREQ_IF_MISSING
+  a0 <- ifelse(is.na(a), 0, a)
+  f0 <- ifelse(is.na(f), 0, f)
+  x  <- if (AMOUNT_IS_PER_OCCASION) f0 * a0 else a0
+  list(x = x, a = a[!is.na(a) & a > 0], acol = acol, fcol = fcol, n_bad = n_bad)
+}
+
+# A recall counts as done if any food in the block has a value > 0
+recall_present <- function(dat, prefix) {
+  cols <- names(dat)[startsWith(names(dat), prefix) &
+                       grepl("freq|amount|_pcs$", names(dat))]
+  if (!length(cols)) return(rep(FALSE, nrow(dat)))
+  m <- vapply(cols, function(cl) { v <- to_num(dat[[cl]]); !is.na(v) & v > 0 },
+              logical(nrow(dat)))
+  if (is.null(dim(m))) m <- matrix(m, nrow = nrow(dat))
+  rowSums(m) > 0
+}
+
+# Mean over the recalls that were done (works on vectors and matrices)
+mean_recalls <- function(lst) {
+  num <- Reduce(`+`, lapply(lst, function(m) { m[is.na(m)] <- 0; m }))
+  den <- Reduce(`+`, lapply(lst, function(m) (!is.na(m)) * 1))
+  out <- num / den
+  out[den == 0] <- NA
+  out
+}
+
+# Quintile cut-offs (or zero / consumer-quartile cut-offs)
+make_cuts <- function(x) {
+  x <- x[!is.na(x)]
+  pz <- if (length(x)) mean(x == 0) else NA
+  if (ZERO_RULE == "zero_split" && !is.na(pz) && pz >= ZERO_SPLIT_MIN && any(x > 0)) {
+    cuts <- c(0, stats::quantile(x[x > 0], c(.25, .50, .75), names = FALSE))
+    attr(cuts, "method") <- "zero + consumer quartiles"
+  } else {
+    cuts <- stats::quantile(x, c(.2, .4, .6, .8), names = FALSE)
+    attr(cuts, "method") <- "quintiles"
+  }
+  attr(cuts, "pct_zero") <- pz
+  cuts
+}
+
+# Score 1-5: 1 + number of cut-offs the value is ABOVE (ties get the lower score)
+score_q <- function(x, cuts, reverse = FALSE) {
+  s <- 1 + rowSums(outer(x, as.numeric(cuts), ">"))
+  s[is.na(x)] <- NA
+  if (reverse) 6 - s else s
+}
+
+
+## ============================================================================
+## 6. DAILY SERVINGS PER COMPONENT, PER RECALL
+## ============================================================================
+
+stopifnot(all(food_table$component %in% names(COMPONENTS)),
+          all(food_table$serving > 0),
+          DAIRY_DEFINITION %in% c("total", "low_fat"),
+          SODIUM_SOURCE %in% c("estimate", "external"),
+          CUTOFF_REFERENCE %in% c("baseline", "pooled", "separate"),
+          ZERO_RULE %in% c("quintile", "zero_split"))
+
+ft <- food_table
+if (DAIRY_DEFINITION == "low_fat") ft <- ft[!(ft$component == "dairy" & !ft$low_fat), ]
+ft <- ft[ft$share > 0, ]
+
+blk_serv <- list(); blk_present <- list(); blk_kcal <- list()
+col_log  <- list(); amt_pool <- list()
+
+for (b in names(BLOCKS)) {
+  p <- BLOCKS[[b]]
+  if (!any(startsWith(names(dat), p))) {
+    message("No columns start with '", p, "' - block ", b, " skipped.")
+    next
+  }
+  M <- matrix(0, n, length(COMPONENTS), dimnames = list(NULL, names(COMPONENTS)))
+  
+  for (i in seq_len(nrow(ft))) {
+    it  <- item_intake(dat, p, ft$freq[i], ft$amt[i])
+    cmp <- ft$component[i]
+    M[, cmp] <- M[, cmp] + it$x / ft$serving[i] * ft$share[i]
+    key <- paste(cmp, ft$food[i], sep = " :: ")
+    amt_pool[[key]] <- c(amt_pool[[key]], it$a)
+    col_log[[length(col_log) + 1]] <- data.frame(
+      block = b, component = cmp, food = ft$food[i],
+      amount_col = it$acol, freq_col = it$fcol, n_eaten = sum(it$x > 0),
+      n_freq_without_amount = it$n_bad, stringsAsFactors = FALSE)
+  }
+  
+  if (SODIUM_SOURCE == "estimate") {
+    for (i in seq_len(nrow(sodium_table))) {
+      it <- item_intake(dat, p, sodium_table$freq[i], sodium_table$amt[i])
+      M[, "sodium"] <- M[, "sodium"] + it$x * sodium_table$na_mg[i]
+      col_log[[length(col_log) + 1]] <- data.frame(
+        block = b, component = "sodium", food = sodium_table$food[i],
+        amount_col = it$acol, freq_col = it$fcol, n_eaten = sum(it$x > 0),
+        n_freq_without_amount = it$n_bad, stringsAsFactors = FALSE)
+    }
+  } else {
+    sc <- SODIUM_COLS[[b]]
+    if (is.na(sc) || !sc %in% names(dat)) stop("Sodium column for ", b, " not found.")
+    M[, "sodium"] <- to_num(dat[[sc]])
+  }
+  
+  pres <- recall_present(dat, p)
+  M[!pres, ] <- NA
+  blk_serv[[b]]    <- M
+  blk_present[[b]] <- pres
+  if (!is.null(ENERGY_COLS)) {
+    k <- to_num(dat[[ENERGY_COLS[[b]]]])
+    k[!pres | k <= 0] <- NA
+    blk_kcal[[b]] <- k
+  }
+}
+
+
+## ============================================================================
+## 7. AVERAGE THE RECALLS WITHIN EACH TIME POINT
+## ============================================================================
+
+TPS <- unique(TIMEPOINT_OF_BLOCK[names(TIMEPOINT_OF_BLOCK) %in% names(blk_serv)])
+serv_tp <- list(); nrec_tp <- list()
+
+for (tp in TPS) {
+  bs <- intersect(names(TIMEPOINT_OF_BLOCK)[TIMEPOINT_OF_BLOCK == tp], names(blk_serv))
+  S  <- mean_recalls(blk_serv[bs])
+  if (!is.null(ENERGY_COLS)) S <- S / mean_recalls(blk_kcal[bs]) * 1000
+  serv_tp[[tp]] <- S
+  nrec_tp[[tp]] <- Reduce(`+`, lapply(blk_present[bs], as.integer))
+}
+
+
+## ============================================================================
+## 8. SCORE EACH COMPONENT (1-5) AND THE TOTAL (8-40)
+## ============================================================================
+
+if (CUTOFF_REFERENCE == "baseline" && !REFERENCE_TIMEPOINT %in% TPS)
+  stop("REFERENCE_TIMEPOINT '", REFERENCE_TIMEPOINT, "' has no data.")
+
+score_tp <- list(); cut_rows <- list()
+for (tp in TPS) {
+  S <- matrix(NA_real_, n, length(COMPONENTS), dimnames = list(NULL, names(COMPONENTS)))
+  for (cmp in names(COMPONENTS)) {
+    ref <- switch(CUTOFF_REFERENCE,
+                  baseline = serv_tp[[REFERENCE_TIMEPOINT]][, cmp],
+                  pooled   = unlist(lapply(serv_tp, function(m) m[, cmp])),
+                  separate = serv_tp[[tp]][, cmp])
+    cuts <- make_cuts(ref)
+    S[, cmp] <- score_q(serv_tp[[tp]][, cmp], cuts, cmp %in% REVERSE)
+    cut_rows[[length(cut_rows) + 1]] <- data.frame(
+      scored_timepoint = tp, component = cmp, reference = CUTOFF_REFERENCE,
+      method = attr(cuts, "method"), pct_zero_in_reference = round(100 * attr(cuts, "pct_zero"), 1),
+      cut1 = cuts[1], cut2 = cuts[2], cut3 = cuts[3], cut4 = cuts[4],
+      stringsAsFactors = FALSE)
+  }
+  score_tp[[tp]] <- S
+}
+cutpoints <- do.call(rbind, cut_rows)
+if (CUTOFF_REFERENCE != "separate")
+  cutpoints <- cutpoints[cutpoints$scored_timepoint == TPS[1], -1]
+
+
+## ============================================================================
+## 9. OUTPUT TABLES
+## ============================================================================
+
+intake_suffix <- if (is.null(ENERGY_COLS)) "" else "_per1000kcal"
+intake_names  <- ifelse(names(COMPONENTS) == "sodium", "sodium_mg",
+                        paste0(names(COMPONENTS), "_serv"))
+intake_names  <- paste0(intake_names, intake_suffix)
+
+dash_long <- do.call(rbind, lapply(TPS, function(tp) {
+  I <- as.data.frame(round(serv_tp[[tp]], 3));  names(I) <- intake_names
+  Sc <- as.data.frame(score_tp[[tp]]);           names(Sc) <- paste0(names(COMPONENTS), "_score")
+  data.frame(id = ids, timepoint = tp, n_recalls = nrec_tp[[tp]], I, Sc,
+             dash_total = rowSums(score_tp[[tp]]), check.names = FALSE)
+}))
+
+dash_wide <- data.frame(id = ids)
+for (tp in TPS) {
+  sub <- dash_long[dash_long$timepoint == tp, setdiff(names(dash_long), c("id", "timepoint"))]
+  names(sub) <- paste0(tp, "_", names(sub))
+  dash_wide <- cbind(dash_wide, sub)
+}
+if (length(TPS) >= 2) {
+  first <- TPS[1]; last <- TPS[length(TPS)]
+  dash_wide[[paste0("dash_change_", last, "_minus_", first)]] <-
+    dash_wide[[paste0(last, "_dash_total")]] - dash_wide[[paste0(first, "_dash_total")]]
+}
+
+## ---- Quality-control tables ------------------------------------------------
+qc_columns <- do.call(rbind, col_log)
+
+missing_cols <- qc_columns[is.na(qc_columns$amount_col), c("block", "component", "food")]
+
+qc_unit <- do.call(rbind, lapply(seq_len(nrow(ft)), function(i) {
+  key <- paste(ft$component[i], ft$food[i], sep = " :: ")
+  a <- amt_pool[[key]]
+  med <- if (length(a)) stats::median(a) else NA
+  flag <- ""
+  if (!is.na(med)) {
+    if (ft$unit[i] %in% c("g", "ml") && med < UNIT_CHECK_LOW)
+      flag <- "CHECK: small values - looks like pieces/cups, not g/ml"
+    if (!ft$unit[i] %in% c("g", "ml") && med > UNIT_CHECK_HIGH)
+      flag <- "CHECK: large values - looks like g/ml, not a count"
+  }
+  data.frame(component = ft$component[i], food = ft$food[i], amount_col = ft$amt[i],
+             unit_assumed = ft$unit[i], serving = ft$serving[i], share = ft$share[i],
+             n_values = length(a), median_amount = med,
+             p90_amount = if (length(a)) stats::quantile(a, .9, names = FALSE) else NA,
+             max_amount = if (length(a)) max(a) else NA, flag = flag,
+             stringsAsFactors = FALSE)
+}))
+qc_unit <- qc_unit[order(qc_unit$flag == "", qc_unit$component), ]
+
+# Food amount columns in the data that no table uses
+used <- unique(stats::na.omit(qc_columns$amount_col))
+all_amt <- names(dat)[grepl("amount|_pcs$", names(dat)) &
+                        Reduce(`|`, lapply(BLOCKS, function(p) startsWith(names(dat), p)))]
+unused <- setdiff(all_amt, used)
+qc_unscored <- if (length(unused)) {
+  stem <- sub(paste0("^(", paste(BLOCKS, collapse = "|"), ")"), "", unused)
+  eaten <- vapply(unused, function(cl) sum(to_num(dat[[cl]]) > 0, na.rm = TRUE), numeric(1))
+  agg <- stats::aggregate(eaten, by = list(amount_col = stem), FUN = sum)
+  names(agg)[2] <- "n_values_gt0_all_recalls"
+  agg[order(-agg$n_values_gt0_all_recalls), ]
+} else data.frame(amount_col = character(0), n_values_gt0_all_recalls = numeric(0))
+
+## ---- Write files -----------------------------------------------------------
+dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
+utils::write.csv(dash_wide,   file.path(OUT_DIR, "dash_scores_wide.csv"),  row.names = FALSE)
+utils::write.csv(dash_long,   file.path(OUT_DIR, "dash_scores_long.csv"),  row.names = FALSE)
+utils::write.csv(cutpoints,   file.path(OUT_DIR, "dash_cutpoints.csv"),    row.names = FALSE)
+utils::write.csv(qc_unit,     file.path(OUT_DIR, "qc_unit_check.csv"),     row.names = FALSE)
+utils::write.csv(qc_columns,  file.path(OUT_DIR, "qc_columns_used.csv"),   row.names = FALSE)
+utils::write.csv(qc_unscored, file.path(OUT_DIR, "qc_unscored_items.csv"), row.names = FALSE)
+utils::write.csv(food_table,  file.path(OUT_DIR, "food_table_used.csv"),   row.names = FALSE)
+if (SODIUM_SOURCE == "estimate")
+  utils::write.csv(sodium_table, file.path(OUT_DIR, "sodium_table_used.csv"), row.names = FALSE)
+
+
+## ============================================================================
+## 10. CONSOLE SUMMARY
+## ============================================================================
+
+cat("\n================ DASH SCORE (range 8-40) ================\n")
+for (tp in TPS) {
+  x <- dash_long$dash_total[dash_long$timepoint == tp]
+  r <- dash_long$n_recalls[dash_long$timepoint == tp]
+  cat(sprintf("%-9s n = %d scored (2 recalls: %d, 1 recall: %d) | mean %.1f, SD %.1f, median %.0f (IQR %.0f-%.0f)\n",
+              tp, sum(!is.na(x)), sum(r == 2), sum(r == 1),
+              mean(x, na.rm = TRUE), stats::sd(x, na.rm = TRUE),
+              stats::median(x, na.rm = TRUE),
+              stats::quantile(x, .25, na.rm = TRUE), stats::quantile(x, .75, na.rm = TRUE)))
+}
+chg <- grep("^dash_change_", names(dash_wide), value = TRUE)
+if (length(chg)) {
+  d <- dash_wide[[chg]]
+  cat(sprintf("Change (%s): n = %d, mean %.2f (SD %.2f)\n",
+              sub("dash_change_", "", chg), sum(!is.na(d)), mean(d, na.rm = TRUE),
+              stats::sd(d, na.rm = TRUE)))
+}
+
+cat("\nMean daily intake per component (servings/day; sodium mg/day):\n")
+print(round(sapply(serv_tp, colMeans, na.rm = TRUE), 2))
+
+cat("\nCut-offs: ", CUTOFF_REFERENCE, " | rule: ", ZERO_RULE, "\n", sep = "")
+many0 <- unique(cutpoints$component[cutpoints$pct_zero_in_reference >= 100 * ZERO_SPLIT_MIN])
+if (ZERO_RULE == "quintile" && length(many0))
+  cat("  Note: >= ", 100 * ZERO_SPLIT_MIN, "% non-consumers for: ", paste(many0, collapse = ", "),
+      "\n  (quintile cut-offs collapse at 0; consider ZERO_RULE = \"zero_split\")\n", sep = "")
+
+if (nrow(missing_cols))
+  cat("\nFood-table rows with no amount column in a block: ", nrow(missing_cols),
+      " (see qc_columns_used.csv, amount_col = NA)\n", sep = "")
+nflag <- sum(qc_unit$flag != "")
+cat("Unit check: ", nflag, " food(s) flagged - see qc_unit_check.csv\n", sep = "")
+nbad <- sum(qc_columns$n_freq_without_amount)
+if (nbad) cat("Frequency > 0 but amount missing: ", nbad, " entries (counted as 0)\n", sep = "")
+cat("Unscored amount columns: ", nrow(qc_unscored), " (see qc_unscored_items.csv)\n", sep = "")
+cat("Files written to: ", normalizePath(OUT_DIR), "\n", sep = "")

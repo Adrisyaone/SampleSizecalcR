@@ -1,0 +1,40 @@
+url: ~
+template:
+  bootstrap: 5
+reference:
+  - title: Start here
+    contents: [sample_size, ss_which, ss_wizard, ss_app, ss_designs, ss_arguments]
+  - title: Surveys and observational studies
+    contents: [ss_prevalence, ss_prevalence_test, ss_yamane, ss_two_props, ss_two_props_precision,
+               ss_casecontrol, ss_casecontrol_precision, ss_cohort, ss_cohort_precision,
+               ss_rate_precision, ss_rate_test, ss_two_rates, ss_mean_precision, ss_mean_test,
+               ss_two_means, ss_two_means_precision, ss_paired_means, ss_lqas, ss_lqas_rule, ss_survival]
+  - title: Matched designs
+    contents: [ss_matched_casecontrol, ss_mcnemar]
+  - title: Randomised trials
+    contents: [ss_rct_binary, ss_rct_continuous, ss_rct_survival, ss_rct_cluster, ss_coprimary,
+               ss_crossover, ss_repeated_measures, ss_stepped_wedge]
+  - title: Diagnostic accuracy and agreement
+    contents: [ss_diagnostic, ss_auc, ss_kappa]
+  - title: Correlation, regression and ANOVA (G*Power tests)
+    contents: [ss_correlation, ss_correlation_precision, ss_two_correlations, ss_linear_regression,
+               ss_logistic, ss_anova, ss_anova_rm, ss_chisq, ss_wilcoxon]
+  - title: Effect sizes and G*Power analysis types
+    contents: [effect-sizes, es_conventions, ss_power_analysis, ss_criterion, ss_protocol]
+  - title: Adjust and explore
+    contents: [ss_adjust, deff_cluster, fpc, ss_scenarios, ss_feasible, ss_pick, ss_wide,
+               plot.ss_scenarios, plot.ss, ss_power_curve, update.ss, ss_round]
+  - title: Uncertainty and Bayesian planning
+    contents: [ss_uncertainty, distributions, plot.ss_uncertainty, ss_assurance, ss_bayes_n, ss_bayes_precision]
+  - title: Optimise designs
+    contents: [ss_compare_designs, ss_candidates, ss_costs, ss_optimal_ratio, ss_optimal_cluster]
+  - title: Write and report
+    contents: [ss_write, ss_checklist, ss_assumptions, ss_cite, ss_report, ss_bundle, ss_table, ss_export]
+  - title: Reproduce, teach and check
+    contents: [ss_code, ss_save, ss_explain, ss_compare_methods, ss_check, ss_audit, ss_verify_sim, ss_simulate]
+  - title: Inputs from published studies
+    contents: [sd_from_ci, sd_from_iqr, pilot_sd, p_from_or, d_to_raw]
+  - title: Book chapter names
+    contents: [book-aliases]
+  - title: Objects
+    contents: [ss-methods, ss-tidy, is_ss, sscalc-package]

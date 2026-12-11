@@ -1,0 +1,107 @@
+---
+title: "Observational studies"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Observational studies}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(sscalc)
+```
+
+Examples follow the WHO manual (Lwanga & Lemeshow, 1991) and the sample
+size chapter of *Biostatistics with R*.
+
+## Prevalence surveys
+
+Estimate the prevalence of tuberculosis in children under five to within 5
+percentage points, expecting at most 20% (WHO Example 1):
+
+```{r}
+ss_prevalence(p = 0.20, d = 0.05)
+```
+
+Relative precision, a finite population, cluster sampling and non-response:
+
+```{r}
+ss_prevalence(p = 0.10, rel = 0.20, N = 1500)
+ss_prevalence(p = 0.50, d = 0.10, deff = 2, nonresponse = 0.1)
+```
+
+For small proportions use a Wilson or exact interval:
+
+```{r}
+ss_prevalence(p = 0.03, d = 0.015, method = "wilson")
+```
+
+Testing a proportion against a known value (WHO Example 5):
+
+```{r}
+ss_prevalence_test(p0 = 0.50, pa = 0.40, sides = 1, power = 0.90)
+```
+
+## Two proportions
+
+```{r}
+ss_two_props(p1 = 0.05, p2 = 0.15, sides = 1, power = 0.90)
+ss_two_props_precision(p1 = 0.40, p2 = 0.32, d = 0.05)
+```
+
+For proportions below 5% the arcsine method reproduces WHO Tables 5e-h:
+
+```{r}
+ss_two_props(p1 = 0.0005, p2 = 0.0002, sides = 1, power = 0.80, method = "arcsine")
+```
+
+## Case-control studies
+
+Give the exposure among controls and the odds ratio. `method = "who"`
+reproduces WHO Table 7; the default (Fleiss) matches epiR.
+
+```{r}
+ss_casecontrol(or = 2, p0 = 0.30, method = "who")
+ss_casecontrol(or = 2, p0 = 0.30, ratio = 2)
+ss_casecontrol_precision(or = 2, p0 = 0.30, rel = 0.25)
+```
+
+## Cohort studies
+
+```{r}
+ss_cohort(rr = 0.5, p0 = 0.35, power = 0.90)
+ss_cohort_precision(rr = 2, p0 = 0.20, rel = 0.50)
+```
+
+## Incidence rates
+
+The `unit` argument makes clear whether n counts people (followed until the
+event, WHO) or person-time (Poisson, as in the book chapter):
+
+```{r}
+ss_two_rates(lambda1 = 0.25, lambda2 = 0.10)
+ss_two_rates(lambda1 = 0.25, lambda2 = 0.10, duration = 5)
+ss_two_rates(lambda1 = 0.18, lambda2 = 0.08, unit = "person-time")
+```
+
+## Means
+
+```{r}
+ss_mean_precision(sd = 450, d = 100)
+ss_two_means(mu1 = 8, mu2 = 5, sd = 6)
+ss_paired_means(delta = 2, sd = 5, rho = 0.6)
+```
+
+## Lot quality assurance sampling
+
+```{r}
+ss_lqas(p = 0.10, d_star = 2, N = 2500)
+ss_lqas_rule(p0 = 0.5, pa = 0.1, power = 0.9)
+```
+
+## Survival
+
+```{r}
+ss_survival(hr = 1.5, power = 0.85, method = "freedman", p_event = c(0.55, 0.75))
+```

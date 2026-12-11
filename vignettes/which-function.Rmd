@@ -1,0 +1,74 @@
+---
+title: "Which function do I need?"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Which function do I need?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(sscalc)
+```
+
+## Decision flowchart
+
+Answer four questions:
+
+1. **What is the design?** Survey (cross-sectional), case-control, cohort,
+   randomised trial, or lot quality assurance sampling.
+2. **What is the main outcome?** Yes/no (proportion), a measurement (mean),
+   an incidence rate, or time to an event.
+3. **What is the aim?** Estimate something with a given precision
+   (precision-based), or compare and test (power-based); for trials also
+   non-inferiority or equivalence.
+4. **Anything special?** Two groups or one, paired measurements, clusters,
+   or a sample size that is already fixed.
+
+| Design | Outcome | Estimate (precision) | Compare / test (power) |
+|---|---|---|---|
+| Survey | proportion | `ss_prevalence()` | `ss_prevalence_test()` (one group), `ss_two_props()` (two) |
+| Survey | mean | `ss_mean_precision()` | `ss_mean_test()`, `ss_two_means()`, `ss_paired_means()` |
+| Survey | two proportions | `ss_two_props_precision()` | `ss_two_props()` |
+| Case-control | exposure (odds ratio) | `ss_casecontrol_precision()` | `ss_casecontrol()` |
+| Cohort | risk (relative risk) | `ss_cohort_precision()` | `ss_cohort()` |
+| Cohort | incidence rate | `ss_rate_precision()` | `ss_rate_test()`, `ss_two_rates()` |
+| Cohort | time to event | | `ss_survival()` |
+| Trial | proportion | | `ss_rct_binary()` |
+| Trial | mean | | `ss_rct_continuous()` |
+| Trial | time to event | | `ss_rct_survival()` |
+| Trial in clusters | any | | then `ss_rct_cluster()` |
+| LQAS | prevalence threshold | `ss_lqas()` | `ss_lqas_rule()` |
+
+Survey with cluster sampling: add `deff` (or `ss_adjust(icc = , cluster_size = )`).
+Fixed sample size: give `n` and leave `power` (or the effect) as `NULL`.
+
+## Let the package decide
+
+`ss_which()` follows the same tree and explains each choice:
+
+```{r}
+ss_which(design = "cohort", outcome = "time to event")
+ss_which(design = "survey", outcome = "proportion", clustered = TRUE)
+ss_which(outcome = "mean", groups = 2, fixed_n = TRUE)
+```
+
+## Cheat sheet
+
+```{r}
+knitr::kable(ss_designs())
+```
+
+| Task | Function |
+|---|---|
+| Adjust for population size, clustering, non-response, dropout | `ss_adjust()` |
+| Many scenarios, feasibility, charts | `ss_scenarios()`, `ss_feasible()`, `plot()`, `ss_pick()` |
+| Uncertain assumptions | `ss_uncertainty()` with `dist_uniform()`, `dist_from_ci()` |
+| Bayesian assurance | `ss_assurance()`, `ss_bayes_n()`, `ss_bayes_precision()` |
+| Cheapest design for a budget | `ss_compare_designs()`, `ss_candidates()`, `ss_optimal_ratio()`, `ss_optimal_cluster()` |
+| Methods paragraph, checklist, references | `ss_write()`, `ss_checklist()`, `ss_cite()`, `ss_assumptions()` |
+| Report and reproducibility | `ss_report()`, `ss_bundle()`, `ss_code()`, `ss_save()`, `ss_load()` |
+| Teaching and checking | `ss_explain()`, `ss_compare_methods()`, `ss_check()`, `ss_audit()`, `ss_verify_sim()` |
+| Inputs from papers | `sd_from_ci()`, `sd_from_iqr()`, `sd_from_range()`, `pilot_sd()`, `p_from_or()`, `rr_to_or()`, `hr_from_medians()` |
+| Point and click | `ss_app()`, `ss_wizard()` |

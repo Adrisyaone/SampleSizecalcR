@@ -1,0 +1,949 @@
+---
+title: "sscalc: sample size, power and the methods paragraph"
+subtitle: "A complete guide to the package"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+bibliography: references.bib
+link-citations: true
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: "#>"
+    fig.width: 7
+    fig.height: 4
+    dpi: 96
+vignette: >
+  %\VignetteIndexEntry{sscalc: complete guide}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| label: setup
+#| include: false
+options(width = 80)
+```
+
+# Overview
+
+**sscalc** calculates the sample size, the power, or the smallest detectable
+effect for `r nrow(sscalc::ss_designs())` study designs: surveys, case-control and cohort studies,
+randomised trials of every common shape (parallel, cluster, crossover,
+repeated-measures, stepped-wedge), diagnostic accuracy and agreement studies,
+and the tests G\*Power covers. It then writes the sample size section of a
+protocol or manuscript, checks it against the reporting guideline, and keeps
+everything reproducible.
+
+The formulas follow the World Health Organization manual by @lwanga1991, and the
+package reproduces all 23 of its worked examples. Trial designs follow
+@fleiss2003, @chow2008 and @julious2023; the G\*Power tests follow @faul2007 and
+@cohen1988. Each result records the references it
+relies on, so the methods paragraph cites them for you.
+
+Every design function returns the same kind of result, an `ss` object. Every
+other function takes that object as input, so a plan grows step by step:
+
+| Step | Functions |
+|---|---|
+| Choose the design | `sample_size()`, `ss_which()`, `ss_wizard()`, `ss_designs()`, `ss_arguments()`, `ss_app()` |
+| Calculate | `r nrow(sscalc::ss_designs())` design functions, such as `ss_prevalence()`, `ss_casecontrol()`, `ss_rct_binary()`, `ss_anova()` |
+| Adjust | `ss_adjust()`, `ss_rct_cluster()`, `deff_cluster()`, `fpc()` |
+| Explore | `ss_power_curve()`, `ss_scenarios()`, `ss_feasible()`, `ss_pick()` |
+| Allow for uncertainty | `dist_*()`, `ss_uncertainty()`, `ss_assurance()`, `ss_bayes_n()` |
+| Compare designs | `ss_costs()`, `ss_compare_designs()`, `ss_optimal_ratio()`, `ss_optimal_cluster()` |
+| Write up | `ss_write()`, `ss_checklist()`, `ss_assumptions()`, `ss_cite()` |
+| Reproduce and check | `ss_code()`, `ss_save()`, `ss_explain()`, `ss_check()`, `ss_audit()`, `ss_report()` |
+
+This guide walks through each step. The function index near the end lists every
+function.
+
+# Getting started
+
+```{r}
+#| eval: false
+install.packages("sscalc")
+```
+
+```{r}
+library(sscalc)
+```
+
+A two-arm trial expects 25% of patients in the control arm to have a surgical-site
+infection, and hopes to bring that down to 15%. Allowing for 10% loss to follow-up:
+
+```{r}
+x <- ss_rct_binary(p_control = 0.25, p_treatment = 0.15, dropout = 0.10)
+x
+```
+
+The paragraph for the methods section:
+
+```{r}
+ss_write(x,
+  outcome = "30-day surgical-site infection",
+  groups  = c("chlorhexidine", "povidone-iodine"),
+  source  = "the hospital's 2024 infection audit"
+)
+```
+
+Leave out the sample size and give the power instead to see what a fixed sample
+size achieves. Leave out the effect to find the smallest one that sample size can
+detect:
+
+```{r}
+ss_rct_binary(p_control = 0.25, p_treatment = 0.15, n = 200, power = NULL)
+ss_rct_binary(p_control = 0.25, n = 200)$effect$display
+```
+
+## One front door
+
+`sample_size()` reaches every design from one function. Name the design in plain
+words and give what you know; it calls the right `ss_*()` function and solves for
+whatever you left out:
+
+```{r}
+sample_size("two proportions", p1 = 0.15, p2 = 0.25)
+sample_size("t test", d = "medium", n = 40)$power
+sample_size("case-control", odds_ratio = 2, p0 = 0.3)$n
+sample_size("anova", k = 3, n = 30)$effect$display
+```
+
+Design names are forgiving (`"t test"`, `"mann-whitney"`, `"stepped wedge"`,
+`"kappa"`, the function's own name, and close misspellings get a suggestion).
+Argument names can be the package's own or plain words such as `precision`,
+`confidence`, `odds_ratio`, `sigma`, `sig.level` or `attrition`. `sample_size()`
+with no arguments lists every design; `ss_arguments()` lists the arguments, what
+each means and the other names accepted:
+
+```{r}
+ss_arguments("two proportions")[, c("argument", "default", "meaning")]
+```
+
+The rule for what is solved is the same everywhere: leave out `n` for the sample
+size; give `n` for the power (or, for precision designs, the precision); give `n`
+and leave out the effect for the smallest detectable effect. `solve = "n"`,
+`"power"`, `"effect"` or `"precision"` makes it explicit.
+
+When something is missing or out of range, the error says what is needed and
+gives a call that works:
+
+```{r}
+#| error: true
+ss_two_props(p2 = 0.25)
+ss_two_props(p1 = 25, p2 = 30)
+```
+
+## The app
+
+The same features are available without code: `ss_app()` opens a point-and-click
+version in your browser, running on your own computer.
+
+```{r}
+#| eval: false
+ss_app()
+```
+
+# The result object
+
+All design functions return an object of class `ss`. Printing shows the result;
+the fields hold everything the other functions need.
+
+```{r}
+names(x)
+x$n
+x$n_total
+x$power
+```
+
+`ss_tidy()` and `ss_glance()` give data frames, one row per group or one row per
+design, for tables and for combining results:
+
+```{r}
+ss_tidy(x)
+ss_glance(x)
+```
+
+`update()` recalculates with changed inputs, and `summary()` adds the formula,
+the steps and the assumptions:
+
+```{r}
+update(x, power = 0.90)$n_total
+summary(x)
+```
+
+# Choosing a design
+
+`ss_which()` turns a description of the study into a recommended function, the
+reasons for it, and a call to edit:
+
+```{r}
+ss_which(design = "case-control", outcome = "proportion", aim = "compare", groups = 2)
+```
+
+`ss_which()` also knows diagnostic, ROC, agreement, crossover, stepped-wedge,
+matched, regression and correlation studies, three or more groups (`groups = 3`),
+repeated measurements (`repeated = TRUE`) and rank tests (`nonparametric = TRUE`):
+
+```{r}
+ss_which(outcome = "mean", groups = 4)$call
+ss_which(design = "diagnostic")$fun
+```
+
+`ss_designs()` lists every design, grouped by kind of study, and `ss_wizard()`
+asks the questions one at a time in the console.
+
+```{r}
+table(ss_designs()$group)
+```
+
+# Surveys and observational studies
+
+## Prevalence and one proportion
+
+To estimate a prevalence of about 20% within 5 percentage points with 95%
+confidence [@lwanga1991]:
+
+```{r}
+ss_prevalence(p = 0.20, d = 0.05)
+```
+
+Precision can also be relative (`rel = 0.10` for plus or minus 10% of the
+prevalence). `method = "wilson"` [@wilson1927] or `"exact"` [@clopper1934] give
+intervals that behave better for prevalences near 0 or 1. A finite population, a
+design effect and non-response can be given directly:
+
+```{r}
+ss_prevalence(p = 0.05, d = 0.02, method = "wilson")$n_total
+ss_prevalence(p = 0.20, d = 0.05, N = 2000, deff = 2, nonresponse = 0.10)$n_total
+```
+
+Yamane's formula [@yamane1967] is a special case with p = 0.5 and z = 2:
+
+```{r}
+ss_yamane(N = 12000, d = 0.05)$n_total
+```
+
+To test a proportion against a reference value:
+
+```{r}
+ss_prevalence_test(p0 = 0.50, pa = 0.40, sides = 1, power = 0.90)$n_total
+```
+
+## Two proportions
+
+Comparing two groups with proportions of 15% and 25%, using the pooled-variance
+formula of @fleiss2003:
+
+```{r}
+ss_two_props(p1 = 0.15, p2 = 0.25)
+```
+
+`method` chooses the formula: `"fleiss"` (pooled variance, the default),
+`"fleiss_cc"` (with continuity correction), `"kelsey"` [pooled variance under
+both hypotheses, @kelsey1996, as in OpenEpi and Epi Info], `"unpooled"` or
+`"arcsine"` (for small proportions). The printed result shows the other standard
+formulas side by side, as OpenEpi does, so you can see how much the choice
+matters (`options(sscalc.show_methods = FALSE)` hides that line;
+`ss_compare_methods()` gives every variant with an explanation). `ratio` sets
+unequal group sizes (n2 / n1). To estimate the difference with a given precision
+instead:
+
+```{r}
+ss_two_props(p1 = 0.15, p2 = 0.25, method = "arcsine")$n
+ss_two_props_precision(p1 = 0.40, p2 = 0.32, d = 0.05)$n
+```
+
+## Case-control studies
+
+To detect an odds ratio of 2 when 30% of controls are exposed:
+
+```{r}
+ss_casecontrol(or = 2, p0 = 0.30)
+```
+
+`ratio` is the number of controls per case, `method = "kelsey"` matches
+OpenEpi [@openepi] and `method = "who"` reproduces the tables in @lwanga1991.
+OpenEpi's own example, an odds ratio of 2 with 40% of controls exposed, gives 133
+(Fleiss), 134 (Kelsey) and 144 (Fleiss with continuity correction) per group:
+
+```{r}
+ss_casecontrol(or = 2, p0 = 0.40)
+```
+
+To estimate the odds ratio within 25% of its value:
+
+```{r}
+ss_casecontrol(or = 2, p0 = 0.30, ratio = 2)$n
+ss_casecontrol_precision(or = 2, p0 = 0.30, rel = 0.25)$n
+```
+
+## Matched case-control studies
+
+With each case matched to one or more controls, the analysis is conditional
+logistic regression. @dupont1988 allows for the correlation `phi` between the
+exposure of a case and of its controls:
+
+```{r}
+ss_matched_casecontrol(or = 2, p0 = 0.30, controls = 1, phi = 0.2)
+ss_matched_casecontrol(or = 2, p0 = 0.30, controls = 3, phi = 0.2)$n
+```
+
+## Paired proportions
+
+McNemar's test compares paired yes/no outcomes (before and after, two tests on
+the same people). Only the discordant pairs matter [@connor1987]:
+
+```{r}
+ss_mcnemar(p10 = 0.25, p01 = 0.10)$n
+ss_mcnemar(or = 2.5, p_disc = 0.35)$n
+```
+
+## Cohort studies
+
+To detect a relative risk of 0.5 when the risk among the unexposed is 35%, and to
+estimate a relative risk of 2 within 50% of its value:
+
+```{r}
+ss_cohort(rr = 0.5, p0 = 0.35, power = 0.90)$n
+ss_cohort_precision(rr = 2, p0 = 0.20, rel = 0.50)$n
+```
+
+## Incidence rates
+
+Rates can be per subject or per person-time. For two rates followed over 5 years,
+the variance follows @lachin1981:
+
+```{r}
+ss_rate_precision(rel = 0.10)$n_total
+ss_rate_test(lambda0 = 0.4, lambdaa = 0.5, sides = 1, power = 0.90)$n_total
+ss_two_rates(lambda1 = 0.25, lambda2 = 0.10, duration = 5)
+```
+
+## Means
+
+```{r}
+ss_mean_precision(sd = 15, d = 3)$n_total
+ss_mean_test(mu0 = 120, mua = 115, sd = 15)$n_total
+ss_two_means(delta = 5, sd = 12)
+ss_two_means_precision(sd = 12, d = 3)$n
+ss_paired_means(delta = 2, sd_diff = 5)$n_total
+```
+
+`ss_two_means()` uses the t distribution by default [@chow2008], and Welch's
+degrees of freedom when `sd2` differs from `sd`.
+
+## Lot quality assurance sampling
+
+How many people to sample from a lot of 2500 so that, if at most 2 have the
+condition, the prevalence can be accepted as below 10%; and a decision rule
+separating 50% from 10% coverage [@lwanga1991]:
+
+```{r}
+ss_lqas(p = 0.10, d_star = 2, N = 2500)$n_total
+ss_lqas_rule(p0 = 0.50, pa = 0.10, power = 0.90)
+```
+
+## Time to an event
+
+For a hazard ratio of 0.7, with half of the participants expected to have the
+event, by the method of @schoenfeld1983 or @freedman1982:
+
+```{r}
+ss_survival(hr = 0.7, p_event = 0.5)
+ss_survival(hr = 0.7, p_event = 0.5, method = "freedman")$n_total
+```
+
+# Randomised trials
+
+The trial functions put the intervention arm first and report `n` for the control
+arm; `ratio` is intervention to control.
+
+## Superiority
+
+```{r}
+ss_rct_binary(p_control = 0.30, p_treatment = 0.20)$n
+ss_rct_continuous(delta = 5, sd = 12, dropout = 0.10)$n
+```
+
+## Non-inferiority and equivalence
+
+Give `hypothesis` and `margin`. For non-inferiority the default is a one-sided
+2.5% significance level [@julious2023]:
+
+```{r}
+ss_rct_binary(p_control = 0.85, p_treatment = 0.85,
+              hypothesis = "noninferiority", margin = 0.10)
+ss_rct_continuous(delta = 0, sd = 10, hypothesis = "equivalence", margin = 5)$n
+```
+
+## Baseline adjustment and several comparisons
+
+Analysis of covariance with a baseline-outcome correlation of 0.5 reduces the
+sample size by the factor 1 minus the squared correlation [@borm2007].
+`alpha_adjust` applies a Bonferroni or Sidak correction for several comparisons:
+
+```{r}
+ss_rct_continuous(delta = 5, sd = 12)$n
+ss_rct_continuous(delta = 5, sd = 12, analysis = "ancova", rho = 0.5)$n
+ss_rct_binary(p_control = 0.30, p_treatment = 0.20,
+              comparisons = 3, alpha_adjust = "bonferroni")$n
+```
+
+## Time-to-event trials
+
+From median survival times, with 24 months of recruitment and 12 months of
+further follow-up [@schoenfeld1983; @lachin1986]:
+
+```{r}
+ss_rct_survival(median_control = 12, median_treatment = 16,
+                accrual = 24, follow_up = 12)
+```
+
+## Cluster randomised trials
+
+`ss_rct_cluster()` takes an individually randomised design and inflates it by the
+design effect 1 + ((cv^2 + 1) m - 1) ICC [@eldridge2006]. With a fixed number of
+clusters it finds the cluster size needed, following @hemming2011:
+
+```{r}
+base <- ss_rct_binary(p_control = 0.30, p_treatment = 0.20)
+ss_rct_cluster(base, cluster_size = 25, icc = 0.02)
+ss_rct_cluster(base, clusters = 20, icc = 0.02)$n
+```
+
+## Crossover trials
+
+In a 2x2 (AB/BA) crossover trial each participant receives both treatments, so
+the within-subject standard deviation drives the sample size [@senn2002]. Give
+`sd_within`, the SD of each person's A - B difference (`sd_diff`), or the
+between-person `sd` with the within-person correlation `rho`:
+
+```{r}
+ss_crossover(delta = 5, sd_within = 10)
+ss_crossover(delta = 5, sd = 15, rho = 0.7)$n
+ss_crossover(delta = 0, sd_within = 10, hypothesis = "equivalence", margin = 8)$n
+```
+
+## Repeated measurements
+
+Measuring each participant several times before and after randomisation, and
+analysing the mean of the follow-up measurements adjusted for the baseline mean
+(ANCOVA), reduces the sample size [@frison1992]:
+
+```{r}
+ss_repeated_measures(delta = 5, sd = 12, baseline = 1, followup = 1, rho = 0.6)$n
+ss_repeated_measures(delta = 5, sd = 12, baseline = 1, followup = 3, rho = 0.6)$n
+ss_repeated_measures(delta = 5, sd = 12, baseline = 2, followup = 3, rho = 0.6)$n
+```
+
+## Stepped-wedge trials
+
+All clusters start under control and groups of clusters switch to the
+intervention at each step. The variance follows @hussey2007 for a cross-sectional
+design (different people in each period). Leave out `clusters_per_step` (or
+`cluster_size`) to solve for it:
+
+```{r}
+sw <- ss_stepped_wedge(delta = 5, sd = 15, icc = 0.05, cluster_size = 20, steps = 4)
+sw
+ss_stepped_wedge(p1 = 0.30, p2 = 0.20, icc = 0.02, cluster_size = 30, steps = 3)$extra$clusters
+```
+
+`plot(sw)` shows power against the number of clusters per step.
+
+## Co-primary outcomes
+
+When every one of several outcomes must succeed, the overall power is lower than
+each outcome's power:
+
+```{r}
+a <- ss_rct_binary(p_control = 0.30, p_treatment = 0.20)
+b <- ss_rct_continuous(delta = 4, sd = 12)
+ss_coprimary(a, b, power = 0.80)
+```
+
+# Diagnostic accuracy and agreement
+
+## Sensitivity and specificity
+
+Sensitivity is estimated among people with the condition and specificity among
+those without, so the prevalence decides how many to recruit [@buderer1996]:
+
+```{r}
+ss_diagnostic(sens = 0.90, spec = 0.85, prev = 0.20, d = 0.05)
+```
+
+To show that sensitivity exceeds a minimum acceptable value, give `sens0` (or
+`spec0`) [@flahault2005]; with `n`, the function returns the precision or power
+that sample gives:
+
+```{r}
+ss_diagnostic(sens = 0.90, sens0 = 0.80, prev = 0.30)$n
+ss_diagnostic(sens = 0.90, prev = 0.20, n = 500)$precision$display
+```
+
+`ss_checklist()` uses STARD 2015 [@bossuyt2015] for these designs.
+
+## Area under the ROC curve
+
+For a continuous test or score, with the standard error of @hanley1982:
+
+```{r}
+ss_auc(auc = 0.75)$n
+ss_auc(auc = 0.80, auc0 = 0.70, ratio = 2)$n
+ss_auc(auc = 0.80, d = 0.05)$n
+```
+
+## Agreement between two raters
+
+Cohen's kappa for a yes/no rating, against a minimum acceptable kappa, by the
+goodness-of-fit method of @donner1992:
+
+```{r}
+ss_kappa(kappa = 0.8, kappa0 = 0.6, prev = 0.3)$n
+```
+
+# Correlation, regression and ANOVA
+
+These designs follow G\*Power [@faul2007; @faul2009] and give the same answers as
+the pwr package. Effects can be given in their natural units or as Cohen's
+effect sizes, including `"small"`, `"medium"` and `"large"`.
+
+## Correlation
+
+```{r}
+ss_correlation(r = 0.3)$n
+ss_correlation_precision(r = 0.5, d = 0.1)$n
+ss_two_correlations(r1 = 0.5, r2 = 0.3)$n
+```
+
+## Linear and logistic regression
+
+The F test that a set of predictors explains variance, or adds to what the other
+predictors explain:
+
+```{r}
+ss_linear_regression(f2 = 0.15, predictors = 5)$n
+ss_linear_regression(r2 = 0.25, r2_reduced = 0.20, predictors = 6, tested = 2)$n
+```
+
+Logistic regression for one predictor, continuous (odds ratio per standard
+deviation) or binary, allowing for correlation with other covariates
+[@hsieh1998]:
+
+```{r}
+ss_logistic(or = 1.5, p0 = 0.2)$n
+ss_logistic(or = 2, p0 = 0.1, predictor = "binary", prop_exposed = 0.3)$n
+ss_logistic(or = 1.5, p0 = 0.2, r2_other = 0.25)$n
+```
+
+## Analysis of variance
+
+One-way ANOVA (and ANCOVA with `covariates`), from Cohen's f or from the group
+means:
+
+```{r}
+ss_anova(f = 0.25, k = 3)
+ss_anova(means = c(10, 12, 15), sd = 6)$n
+```
+
+Repeated-measures ANOVA, for the change over time (`"within"`), the difference
+between groups (`"between"`) or the group-by-time interaction:
+
+```{r}
+ss_anova_rm(f = 0.25, measures = 3, rho = 0.5)$n
+ss_anova_rm(f = 0.25, groups = 2, measures = 4, effect = "interaction")$n
+```
+
+## Chi-square and rank tests
+
+```{r}
+ss_chisq(w = 0.3, df = 2)$n
+ss_chisq(w = es_w(table = matrix(c(0.3, 0.2, 0.2, 0.3), 2)), df = 1)$n
+```
+
+The Wilcoxon-Mann-Whitney (or signed-rank) test needs the t-test sample size
+divided by its asymptotic relative efficiency, which depends on the shape of the
+data [@lehmann1975]; `parent = "min"` is safe whatever the shape:
+
+```{r}
+ss_wilcoxon(delta = 5, sd = 12)$n
+ss_wilcoxon(delta = 5, sd = 12, parent = "min")$n
+```
+
+# G\*Power: effect sizes and analysis types
+
+## Effect sizes
+
+`es_d()`, `es_h()`, `es_f()`, `es_f2()`, `es_w()` and `es_q()` compute Cohen's
+effect sizes; `es_conventions()` lists the small, medium and large values
+[@cohen1988]:
+
+```{r}
+es_conventions()
+es_f(means = c(10, 12, 15), sd = 6)
+```
+
+## Five types of power analysis
+
+G\*Power offers five types of analysis. The first three come from leaving one
+input out of any design; `ss_criterion()` and `ss_compromise()` add the others,
+and `ss_power_analysis()` runs any of them by name:
+
+| Type | Given | Computes | In sscalc |
+|---|---|---|---|
+| A priori | alpha, power, effect | sample size | leave out `n` |
+| Post hoc | alpha, n, effect | power | give `n`, `power = NULL` |
+| Sensitivity | alpha, power, n | effect | give `n`, leave out the effect |
+| Criterion | power, n, effect | alpha | `ss_criterion()` |
+| Compromise | beta/alpha ratio, n, effect | alpha and power | `ss_compromise()` |
+
+```{r}
+fixed <- ss_two_means(delta = 5, sd = 12, n = 60, power = NULL)
+ss_criterion(fixed, power = 0.80)$alpha
+ss_compromise(fixed, q = 1)
+ss_power_analysis(ss_anova(f = 0.25, k = 3), "sensitivity", n = 40)$effect$display
+```
+
+## The protocol
+
+`ss_protocol()` lays out the calculation like G\*Power's protocol window, so it
+can be checked against G\*Power. For one-way ANOVA with f = 0.25, three groups,
+5% alpha and 80% power, G\*Power gives a total of 159, a noncentrality parameter
+of 9.9375 and a critical F of 3.054:
+
+```{r}
+ss_protocol(ss_anova(f = 0.25, k = 3))
+```
+
+# Power curves
+
+`plot()` draws power (or precision) against the sample size, with the chosen
+design marked. `ss_power_curve()` returns the numbers:
+
+```{r}
+#| fig-alt: "Power curve for a two-proportion comparison"
+y <- ss_two_props(p1 = 0.15, p2 = 0.25)
+plot(y)
+head(ss_power_curve(y, n = c(100, 150, 200, 250, 300)))
+```
+
+# Adjustments
+
+`ss_adjust()` applies a finite population correction, a design effect and
+non-response or dropout, always in that order, rounding up after each step, and
+records each step for the methods paragraph:
+
+```{r}
+ss_adjust(ss_prevalence(p = 0.20, d = 0.05), N = 5000, deff = 1.5, nonresponse = 0.10)
+deff_cluster(cluster_size = 20, icc = 0.05)
+fpc(n0 = 246, N = 1000)
+```
+
+Results are rounded up by default. `ss_round()` and the option `sscalc.round`
+change that (`"nearest"` or `"none"`).
+
+# Scenarios and feasibility
+
+Give any input as a vector of values and `ss_scenarios()` calculates every
+combination. `ss_feasible()` sets the limits a scenario must meet: a largest
+sample, a recruitment rate and time, a budget.
+
+```{r}
+#| fig-alt: "Heatmap of required sample size by prevalence and precision"
+lim <- ss_feasible(max_total = 600, recruit_per_month = 40, months = 12)
+sc <- ss_scenarios(ss_prevalence,
+                   p = c(0.10, 0.20, 0.30, 0.50),
+                   d = c(0.03, 0.05, 0.07),
+                   feasible = lim)
+summary(sc)
+ss_wide(sc, rows = "d", cols = "p")
+plot(sc)
+```
+
+`ss_pick()` suggests one scenario by a rule (`"conventional"`,
+`"most_precise_feasible"` or `"smallest"`):
+
+```{r}
+ss_pick(sc, rule = "most_precise_feasible")
+```
+
+`plot(sc, type = "line")` and `type = "power"` give other views.
+
+# Uncertainty in the assumptions
+
+Assumed values are rarely known exactly. Give each uncertain input a
+distribution, from a range or from a published confidence interval, and
+`ss_uncertainty()` recalculates over a Latin hypercube sample of them:
+
+```{r}
+#| fig-alt: "Tornado chart of the inputs that most change the sample size"
+x2 <- ss_rct_continuous(delta = 5, sd = 12, dropout = 0.10)
+u <- ss_uncertainty(x2,
+                    sd = dist_uniform(10, 15),
+                    delta = dist_triangular(4, 5, 6),
+                    nsim = 200)
+u
+plot(u, type = "tornado")
+```
+
+The distributions are `dist_uniform()`, `dist_triangular()`, `dist_normal()`,
+`dist_beta()`, `dist_lognormal()` and `dist_from_ci()`:
+
+```{r}
+dist_from_ci(estimate = 12, lower = 10, upper = 15, type = "lognormal")
+```
+
+# Bayesian planning
+
+Assurance is the probability that the trial succeeds, averaged over a prior
+distribution for the effect rather than fixed at one value
+[@ohagan2001; @ohagan2005]. It is usually lower than the power:
+
+```{r}
+x3 <- ss_rct_continuous(delta = 5, sd = 12)
+ss_assurance(x3, prior = dist_normal(5, 2.5), nsim = 1000)
+ss_bayes_n(x3, prior = dist_normal(5, 2), assurance = 0.70, nsim = 400)
+```
+
+For estimation, `ss_bayes_precision()` finds the sample size for a highest
+posterior density interval of a given length, by the average coverage (ACC),
+average length (ALC) or worst outcome (WOC) criterion of @joseph1995:
+
+```{r}
+ss_bayes_precision("proportion", len = 0.1, criterion = "ACC", prior = c(1, 1))
+```
+
+# Comparing designs under one budget
+
+`ss_candidates()` sets up cohort and case-control designs for the same question;
+`ss_costs()` gives each one's costs; `ss_compare_designs()` compares them, with
+the power each can reach within a budget:
+
+```{r}
+cand <- ss_candidates(rr = 2, risk_unexposed = 0.05, exposure_prevalence = 0.2)
+cmp <- ss_compare_designs(cand, costs = list(
+  "Cohort (population sample)"         = ss_costs(per_participant = 50),
+  "Cohort (1:1 exposed:unexposed)"     = ss_costs(per_participant = 80),
+  "Case-control (1 control per case)"  = ss_costs(per_case = 150, per_control = 60),
+  "Case-control (2 controls per case)" = ss_costs(per_case = 150, per_control = 60),
+  "Case-control (4 controls per case)" = ss_costs(per_case = 150, per_control = 60)),
+  budget = 60000)
+cmp
+```
+
+When one arm costs more, an unequal allocation can be cheaper; for cluster trials
+there is a cheapest cluster size [@raudenbush1997]:
+
+```{r}
+ss_optimal_ratio(ss_rct_continuous(delta = 5, sd = 12), costs = c(400, 100))
+ss_optimal_cluster(icc = 0.05, cost_cluster = 2000, cost_person = 50)
+```
+
+# Writing it up
+
+## The methods paragraph
+
+`ss_write()` writes the paragraph in the past tense for a manuscript or the
+future tense for a protocol, as plain text, Markdown, LaTeX or HTML. Adjustments,
+the formula's source and the software are included. Sensitivity and uncertainty
+sentences come from scenario and uncertainty results:
+
+```{r}
+ss_write(x, outcome = "30-day surgical-site infection", stage = "protocol")
+sc2 <- ss_scenarios(ss_rct_binary, p_control = 0.25,
+                    p_treatment = c(0.12, 0.15, 0.18), dropout = 0.10)
+ss_write(x, outcome = "30-day surgical-site infection", scenarios = sc2)
+```
+
+## Reporting checklist, assumptions and references
+
+`ss_checklist()` checks the items the reporting guideline asks for in the sample
+size section: CONSORT for trials [@schulz2010], SPIRIT for protocols and STROBE
+for observational studies. `ss_assumptions()` tabulates each assumption with its
+source, and `ss_cite()` lists the references:
+
+```{r}
+ss_checklist(x, outcome = "30-day surgical-site infection",
+             source = "the hospital's 2024 infection audit")
+ss_assumptions(x, source = "the hospital's 2024 infection audit")
+ss_cite(x)
+```
+
+# Reproduce, teach and check
+
+## Code, saving and reports
+
+`ss_code()` writes the R code that reproduces a result. `ss_save()` and
+`ss_load()` store the assumptions as JSON or YAML for the protocol record:
+
+```{r}
+ss_code(x)
+```
+
+```{r}
+#| eval: !expr requireNamespace("jsonlite", quietly = TRUE)
+f <- tempfile(fileext = ".json")
+ss_save(x, f)
+ss_load(f)$n_total
+```
+
+`ss_report()` writes a complete justification (paragraph, assumptions, formula,
+steps, checklist, references and code) as HTML, Word or PDF, and `ss_bundle()`
+zips it with the R script and the assumptions. `ss_table()` and `ss_export()`
+turn results into tables and CSV, Excel or Word files.
+
+```{r}
+#| eval: false
+ss_report(x, "sample_size_report.html", outcome = "30-day surgical-site infection")
+ss_bundle(x, "sample_size_bundle.zip")
+ss_export(sc, "scenarios.xlsx")
+```
+
+```{r}
+ss_table(list(Fleiss  = ss_two_props(0.15, 0.25),
+              Arcsine = ss_two_props(0.15, 0.25, method = "arcsine")))
+```
+
+## Formula, variants and reviewer checks
+
+`ss_explain()` shows the formula with the numbers substituted, step by step.
+`ss_compare_methods()` recalculates the design under every formula variant.
+`ss_check()` flags what a reviewer would question:
+
+```{r}
+ss_explain(ss_two_props(p1 = 0.15, p2 = 0.25))
+ss_compare_methods(ss_two_props(p1 = 0.15, p2 = 0.25))
+ss_check(ss_prevalence(p = 0.03, d = 0.03))
+```
+
+## Auditing and simulation
+
+`ss_audit()` checks a sample size reported in a paper against its stated
+assumptions. `ss_verify_sim()` confirms a design's power by simulation, and
+`ss_simulate()` estimates power for any analysis you can write as an R function:
+
+```{r}
+ss_audit(278, ss_two_props, p1 = 0.25, p2 = 0.15)
+ss_verify_sim(ss_two_props(0.15, 0.25), nsim = 1000)
+gen <- function(n) data.frame(g = rep(0:1, each = n),
+                              y = rnorm(2 * n, rep(c(0, 0.5), each = n)))
+ana <- function(d) wilcox.test(y ~ g, data = d)$p.value
+ss_simulate(gen, ana, n = c(40, 60, 80), nsim = 200)
+```
+
+# Inputs from published studies
+
+Published papers rarely report the inputs in the form a formula needs. These
+helpers convert them:
+
+```{r}
+sd_from_ci(lower = 118, upper = 126, n = 40)    # SD from a 95% CI of a mean
+sd_from_se(se = 1.5, n = 40)                    # SD from a standard error
+sd_from_iqr(q1 = 10, q3 = 25, n = 60)           # SD from an interquartile range
+sd_from_range(min = 2, max = 40, n = 60)        # SD from a range
+pilot_sd(sd = 10, n = 20)                       # upper bound for a pilot SD
+p_from_or(or = 2, p0 = 0.30)                    # risk among the exposed
+or_from_props(p1 = 0.46, p0 = 0.30)
+rr_from_props(p1 = 0.46, p0 = 0.30)
+rr_to_or(rr = 1.5, p0 = 0.20)
+hr_from_medians(median_treatment = 16, median_control = 12)
+d_to_raw(d = 0.5, sd = 12)                      # standardised to raw difference
+raw_to_d(delta = 6, sd = 12)
+```
+
+The SD conversions follow the Cochrane Handbook [@higgins2019, section 6.5.2] and
+@wan2014; the pilot correction follows @browne1995; standardised effects follow
+@cohen1988.
+
+# Function names from the book
+
+The chapter on sample size calculation in *Biostatistics with R* uses its own
+function names. They are kept as aliases that return a plain number, so the
+book's code runs unchanged:
+
+```{r}
+yamane(N = 12000, abs.err = 0.05)
+sscal_oneprop_precision_based(P = 0.2, error = 0.05)
+sscal_twoprop_power_based(P1 = 0.15, P2 = 0.25)
+CC_odds_ratio_test(P2 = 0.3, OR = 2)
+who_two_mean_test(mu1 = 120, mu2 = 115, sd1 = 15, sd2 = 15)
+```
+
+The full list: `yamane()`, `sscal_oneprop_precision_based()`,
+`sscal_oneprop_power_based()`, `sscal_twoprop_precision_based()`,
+`sscal_twoprop_power_based()`, `CC_odds_ratio()`, `CC_odds_ratio_test()`,
+`cohort_RR_SS()`, `C_relative_risk_test()`, `who_incidence_rate()`,
+`who_two_incidence()`, `who_mean_absolute()`, `who_mean_relative()`,
+`who_mean_test()`, `who_two_mean_absolute()`, `who_two_mean_test()` and
+`freedman_nev()`.
+
+# Options
+
+| Option | Default | Effect |
+|---|---|---|
+| `sscalc.round` | `"ceiling"` | Rounding of sample sizes: `"ceiling"` (up), `"nearest"` or `"none"` |
+| `sscalc.ascii` | `FALSE` | Print plain ASCII instead of the plus-minus sign and rule lines |
+| `sscalc.templates` | the package's file | Path to your own copy of the paragraph templates, to change the wording or the language |
+| `sscalc.headline` | `TRUE` | Start printed results with the one-line answer |
+| `sscalc.show_methods` | `TRUE` | Show the other standard formulas side by side for two-group binary outcomes |
+| `sscalc.verbose` | `interactive()` | Let `sample_size()` say which function it ran, with which arguments |
+
+The templates are in `system.file("templates", "methods_en.txt", package = "sscalc")`.
+Copy the file, edit it, and set `options(sscalc.templates = "my_templates.txt")`.
+
+# Function index
+
+Every exported function, with the title of its help page. `?function` in R shows
+the arguments, the value, the references and examples.
+
+```{r}
+#| label: function-index
+#| echo: false
+db <- tools::Rd_db("sscalc")
+rd_tag <- function(rd, tag) Filter(function(x) identical(attr(x, "Rd_tag"), tag), rd)
+rd_text <- function(x) trimws(gsub("\\s+", " ", paste(unlist(x), collapse = "")))
+topics <- lapply(db, function(rd) list(
+  aliases = vapply(rd_tag(rd, "\\alias"), rd_text, ""),
+  title = rd_text(rd_tag(rd, "\\title")[[1]])
+))
+title_of <- function(f) {
+  for (t in topics) if (f %in% t$aliases) return(t$title)
+  ""
+}
+ex <- getNamespaceExports("sscalc")
+ex <- ex[order(tolower(ex))]
+index <- data.frame(
+  Function = paste0("`", ex, "()`"),
+  Purpose = vapply(ex, title_of, ""),
+  row.names = NULL
+)
+knitr::kable(index)
+```
+
+# Further guides
+
+The package has nine shorter guides on single topics:
+
+```{r}
+#| eval: false
+vignette("getting-started", package = "sscalc")
+vignette("which-function", package = "sscalc")
+vignette("observational", package = "sscalc")
+vignette("rct", package = "sscalc")
+vignette("scenarios-and-feasibility", package = "sscalc")
+vignette("uncertainty-and-bayesian", package = "sscalc")
+vignette("comparing-designs", package = "sscalc")
+vignette("writing-the-methods", package = "sscalc")
+vignette("who-manual-reproduced", package = "sscalc")
+```
+
+To cite the package, use `citation("sscalc")`.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

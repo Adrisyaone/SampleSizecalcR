@@ -1,0 +1,83 @@
+---
+title: "Uncertain assumptions and Bayesian planning"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Uncertain assumptions and Bayesian planning}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(sscalc)
+```
+
+A sample size rests on guesses: the SD, the control-group rate, the ICC,
+the effect. This page shows how much those guesses matter.
+
+## Uncertainty analysis
+
+Give each uncertain input a distribution: a plausible range, or a published
+estimate with its confidence interval.
+
+```{r}
+x <- ss_rct_continuous(delta = 5, sd = 12, dropout = 0.10)
+u <- ss_uncertainty(x,
+  sd = dist_from_ci(12, 10, 15, type = "lognormal"),
+  delta = dist_triangular(4, 5, 6),
+  nsim = 300)
+u
+plot(u, type = "tornado")
+plot(u, type = "power")
+```
+
+The tornado chart shows which assumption moves n most; the last line of the
+printout gives the n that is large enough in 80% of the scenarios.
+
+It works for any design, including clusters (vary the ICC) and adjustments
+(vary `deff`, `dropout`):
+
+```{r}
+cl <- ss_rct_cluster(ss_rct_binary(p_control = 0.30, p_treatment = 0.20), cluster_size = 25, icc = 0.02)
+ss_uncertainty(cl, icc = dist_uniform(0.01, 0.05), nsim = 100)
+```
+
+## Bayesian assurance
+
+Power assumes one effect. Assurance averages the probability of success
+over a design prior for the effect (O'Hagan, Stevens & Campbell, 2005):
+
+```{r}
+a <- ss_assurance(x, prior = dist_normal(5, 2.5))
+a
+```
+
+Assurance cannot exceed the prior probability that the effect is in the
+favourable direction. To find the n for a target assurance:
+
+```{r}
+b <- ss_bayes_n(ss_rct_continuous(delta = 5, sd = 12), prior = dist_normal(5, 2),
+                assurance = 0.70, nsim = 400)
+b
+ss_write(b, outcome = "systolic blood pressure", source = "a meta-analysis of six trials")
+```
+
+Success can also be defined by the posterior probability of benefit; the
+printout reports the rule's frequentist type I error:
+
+```{r}
+ss_assurance(ss_rct_continuous(delta = 5, sd = 12), prior = dist_normal(5, 2.5),
+             success = "posterior", threshold = 0.975,
+             analysis_prior = list(mean = 0, sd = 10))
+```
+
+## Bayesian precision
+
+The average coverage (ACC), average length (ALC) and worst outcome (WOC)
+criteria of Joseph, Wolfson and du Berger (1995) for estimating a
+proportion:
+
+```{r}
+ss_bayes_precision("proportion", len = 0.1, criterion = "ALC", prior = c(1, 1))
+ss_bayes_precision("proportion", len = 0.1, criterion = "WOC", prior = c(1, 1))
+```

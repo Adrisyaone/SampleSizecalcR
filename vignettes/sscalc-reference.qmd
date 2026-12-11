@@ -1,0 +1,99 @@
+---
+title: "Package {sscalc}"
+pagetitle: "Help for package sscalc"
+vignette: >
+  %\VignetteIndexEntry{sscalc reference manual}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{=html}
+<style>
+table.desc { border-collapse: collapse; margin: 0.5em 0 1.5em; }
+table.desc td { vertical-align: top; padding: 3px 10px 3px 0; border-bottom: 1px solid #eee; }
+table.desc td:first-child { font-weight: bold; white-space: nowrap; }
+ul.contents { columns: 2; column-gap: 2em; }
+h2.topic { border-top: 1px solid #ccc; padding-top: 0.6em; margin-top: 2em; }
+table[role="presentation"] td { vertical-align: top; padding: 2px 10px 2px 0; }
+table[role="presentation"] td:first-child { white-space: nowrap; }
+table[role="presentation"] td p { margin: 0 0 0.3em; }
+</style>
+```
+
+```{r}
+#| label: reference-manual
+#| echo: false
+#| output: asis
+
+# This page is built from the package's own help files (the same source as
+# ?function and CRAN's reference manual), so it always matches them.
+pkg <- "sscalc"
+
+esc <- function(x) {
+  x <- gsub("&", "&amp;", x, fixed = TRUE)
+  x <- gsub("<", "&lt;", x, fixed = TRUE)
+  gsub(">", "&gt;", x, fixed = TRUE)
+}
+html <- function(...) cat("```{=html}\n", ..., "\n```\n\n", sep = "")
+
+# ---- DESCRIPTION table, in CRAN's field order ----
+d <- utils::packageDescription(pkg)
+fields <- c("Type", "Title", "Version", "Description", "License", "Encoding",
+            "Depends", "Imports", "Suggests", "VignetteBuilder",
+            "SystemRequirements", "Config/testthat/edition", "URL",
+            "BugReports", "Language", "NeedsCompilation", "Author",
+            "Maintainer", "Repository", "Date/Publication")
+fields <- fields[fields %in% names(d)]
+value <- function(f) {
+  v <- esc(gsub("\\s+", " ", trimws(d[[f]])))
+  v <- gsub("&gt;=", "&ge;", v, fixed = TRUE)
+  gsub("(https?://[^ ,;)&]+)", "<a href=\"\\1\">\\1</a>", v)
+}
+html("<table class=\"desc\">",
+     paste0("<tr><td>", fields, ":</td><td>", vapply(fields, value, ""), "</td></tr>",
+            collapse = "\n"),
+     "</table>")
+
+# ---- help topics: the package topic first, then alphabetical ----
+db <- tools::Rd_db(pkg)
+topic <- sub("\\.Rd$", "", basename(names(db)))
+ord <- order(topic != paste0(pkg, "-package"), tolower(topic))
+db <- db[ord]
+topic <- topic[ord]
+
+rd_tag <- function(rd, tag) Filter(function(x) identical(attr(x, "Rd_tag"), tag), rd)
+rd_text <- function(x) trimws(gsub("\\s+", " ", paste(unlist(x), collapse = "")))
+titles <- vapply(db, function(rd) rd_text(rd_tag(rd, "\\title")[[1]]), "")
+aliases <- lapply(db, function(rd) vapply(rd_tag(rd, "\\alias"), rd_text, ""))
+
+# Links between help pages point to topics on this page
+links <- unlist(unname(Map(function(a, t) {
+  stats::setNames(rep(paste0("sscalc-topic/", t, ".html"), length(a)), a)
+}, aliases, topic)))
+
+cat("## Contents {.unnumbered}\n\n")
+html("<ul class=\"contents\">",
+     paste0("<li><a href=\"#topic-", topic, "\">", esc(topic), "</a></li>", collapse = "\n"),
+     "</ul>")
+
+for (i in seq_along(db)) {
+  f <- tempfile(fileext = ".html")
+  utils::capture.output(suppressWarnings(suppressMessages(
+    tools::Rd2HTML(db[[i]], out = f, package = pkg, Links = links, Links2 = character(0))
+  )))
+  h <- paste(readLines(f, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  h <- gsub("href=\"sscalc-topic/([^\"#]+)\\.html\"", "href=\"#topic-\\1\"", h)
+  h <- gsub("<a href=\"(?!#|https?:|mailto:)[^\"]*\">(.*?)</a>", "\\1", h, perl = TRUE)
+  body <- sub("(?s)^.*?</h2>", "", h, perl = TRUE)
+  body <- sub("(?s)(<hr\\b.*)?</body>.*$", "", body, perl = TRUE)
+  parts <- strsplit(body, "<h3[^>]*>", perl = TRUE)[[1]][-1]
+  heads <- trimws(sub("(?s)</h3>.*$", "", parts, perl = TRUE))
+  texts <- sub("(?s)^.*?</h3>", "", parts, perl = TRUE)
+
+  cat("## ", titles[[i]], " {#topic-", topic[i], " .topic .unnumbered}\n\n", sep = "")
+  for (j in seq_along(parts)) {
+    cat("### ", heads[j], " {.unnumbered}\n\n", sep = "")
+    html(texts[j])
+  }
+}
+```

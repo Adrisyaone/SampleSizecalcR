@@ -1,0 +1,8 @@
+bibentry(
+  bibtype = "Manual",
+  title = "sscalc: Sample Size and Power with Manuscript-Ready Reporting",
+  author = person("Your", "Name"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  textVersion = paste0("Your Name (2026). sscalc: Sample Size and Power with Manuscript-Ready Reporting. R package version ", meta$Version, ".")
+)

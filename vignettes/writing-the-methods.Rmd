@@ -1,0 +1,85 @@
+---
+title: "Writing the sample size section"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Writing the sample size section}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(sscalc)
+```
+
+## The paragraph
+
+```{r}
+x <- ss_casecontrol(or = 2, p0 = 0.30, ratio = 2) |> ss_adjust(nonresponse = 0.10)
+ss_write(x, outcome = "childhood tuberculosis", exposure = "BCG non-vaccination",
+         source = "routine immunisation records")
+```
+
+- `stage = "protocol"` switches to the present and future tense.
+- Details you leave out become placeholders such as `[outcome]`.
+- `source` can name one source for all assumptions, or one per argument:
+  `source = list(p_control = "the 2024 audit", sd = "a pilot study")`.
+- `format = "latex"` or `"html"` escapes the text for those formats.
+- In Quarto or R Markdown, write `` `r knitr::inline_expr("ss_write(x)")` `` in the text.
+
+Studies with a fixed sample size get their own wording:
+
+```{r}
+ss_write(ss_casecontrol(p0 = 0.30, n = 200, or = NULL), outcome = "tuberculosis",
+         exposure = "smoking")
+```
+
+## Checklist and assumptions
+
+```{r}
+ss_checklist(x, outcome = "childhood tuberculosis", source = "immunisation records")
+ss_assumptions(x, source = list(p0 = "routine immunisation records 2023"))
+```
+
+## References
+
+```{r}
+ss_cite(x)
+ss_cite(x, style = "apa")
+```
+
+## Reviewer-style checks
+
+```{r}
+ss_check(x)
+ss_compare_methods(x)
+```
+
+## Report and bundle
+
+```{r, eval = FALSE}
+ss_report(x, "sample_size.docx", outcome = "childhood tuberculosis",
+          exposure = "BCG non-vaccination", source = "immunisation records")
+ss_bundle(x, "sample_size_bundle.zip")
+```
+
+The report contains the design, the paragraph, the assumptions and their
+sources, the formula and every step, the adjustments, scenario and
+uncertainty analyses if given, the checklist, references, and a
+reproducibility section with the R code, versions, seeds and a time stamp.
+
+## Editing the wording
+
+The sentences live in a plain text file. Copy it, edit it, and point the
+package at your copy:
+
+```{r, eval = FALSE}
+file.copy(system.file("templates", "methods_en.txt", package = "sscalc"), "my_templates.txt")
+options(sscalc.templates = "my_templates.txt")
+```
+
+## Checking a published paper
+
+```{r}
+ss_audit(278, ss_two_props, p1 = 0.25, p2 = 0.15)
+```

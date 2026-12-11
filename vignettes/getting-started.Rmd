@@ -1,0 +1,101 @@
+---
+title: "Getting started with sscalc"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with sscalc}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+```{r setup}
+library(sscalc)
+```
+
+sscalc calculates sample size, power and the smallest detectable effect,
+and then writes the sample size section of your protocol or paper. This
+page walks through one complete example.
+
+## 1. Find the right function
+
+If you are not sure which function you need, describe the study:
+
+```{r}
+ss_which(design = "trial", outcome = "proportion")
+```
+
+`ss_wizard()` asks the same questions in the console and `ss_app()` opens a
+point-and-click version.
+
+## 2. Calculate
+
+Every design function solves for whichever of `n`, `power` or the effect you
+leave as `NULL`.
+
+```{r}
+x <- ss_rct_binary(p_control = 0.25, p_treatment = 0.15, dropout = 0.10)
+x
+```
+
+The power with 200 per arm, and the smallest effect 200 per arm can detect:
+
+```{r}
+ss_rct_binary(p_control = 0.25, p_treatment = 0.15, n = 200, power = NULL)
+ss_rct_binary(p_control = 0.25, n = 200, power = 0.80, higher_better = FALSE)
+```
+
+`summary(x)` shows the formula and every step; `ss_explain(x)` substitutes
+the numbers into the formula, as in a textbook.
+
+```{r}
+ss_explain(ss_two_props(p1 = 0.15, p2 = 0.25))
+```
+
+## 3. Adjust
+
+Adjustments are applied in a fixed order (finite population, design effect,
+non-response or dropout) and each step is recorded:
+
+```{r}
+ss_prevalence(p = 0.20, d = 0.05) |>
+  ss_adjust(N = 5000, deff = 2, nonresponse = 0.10)
+```
+
+## 4. Write it up
+
+```{r}
+ss_write(x, outcome = "30-day surgical-site infection",
+         groups = c("chlorhexidine", "povidone-iodine"),
+         source = "the hospital's 2024 infection audit")
+```
+
+Anything you leave out becomes a visible placeholder rather than invented
+text. Check the paragraph against CONSORT, SPIRIT or STROBE:
+
+```{r}
+ss_checklist(x, outcome = "surgical-site infection", source = "2024 audit")
+```
+
+## 5. Keep a record
+
+```{r}
+ss_code(x)
+```
+
+`ss_report(x, "report.html")` writes a full justification (assumptions,
+formula, steps, adjustments, checklist, references and the R code), and
+`ss_bundle(x, "bundle.zip")` packs the report, a runnable script and the
+assumptions file together.
+
+## Where next
+
+- `vignette("which-function")`: the decision flowchart and a cheat sheet.
+- `vignette("observational")` and `vignette("rct")`: every design.
+- `vignette("scenarios-and-feasibility")`: tables and charts of many scenarios.
+- `vignette("uncertainty-and-bayesian")`: uncertain assumptions, assurance.
+- `vignette("comparing-designs")`: the cheapest design for a budget.
+- `vignette("writing-the-methods")`: the writer, checklists and reports.
+- `vignette("who-manual-reproduced")`: the 23 WHO worked examples.

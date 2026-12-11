@@ -1,0 +1,86 @@
+---
+title: "Scenarios and feasibility"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Scenarios and feasibility}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(sscalc)
+```
+
+`ss_scenarios()` runs any design over every combination of the values you
+give, marks which combinations fit your limits, and returns a table and a
+chart. Any argument given as a vector is varied; adjustments such as
+`nonresponse` or `dropout` can be varied too.
+
+## A proportion, precision-based
+
+```{r}
+sc1 <- ss_scenarios(ss_prevalence,
+  p = c(0.10, 0.20, 0.30, 0.50), d = c(0.03, 0.05, 0.07),
+  conf = c(0.90, 0.95, 0.99), nonresponse = 0.10,
+  feasible = ss_feasible(max_total = 600))
+summary(sc1)
+ss_wide(sc1, rows = c("conf", "d"), cols = "p")
+plot(sc1)
+```
+
+## A mean, power-based
+
+```{r}
+sc2 <- ss_scenarios(ss_rct_continuous,
+  delta = c(3, 4, 5), sd = 8, alpha = c(0.05, 0.01),
+  power = c(0.80, 0.90), dropout = 0.15,
+  feasible = ss_feasible(max_total = 300, recruit_per_month = 25, months = 12))
+sc2
+plot(sc2, type = "line", x_var = "delta", colour = "power", facet = "alpha")
+```
+
+## Choosing a scenario
+
+`ss_pick()` suggests one: `"conventional"` (alpha 0.05 with at least 80%
+power, or 95% confidence; the most demanding such scenario that fits),
+`"most_precise_feasible"` or `"smallest"`.
+
+```{r}
+best <- ss_pick(sc2)
+ss_write(best, outcome = "systolic blood pressure")
+```
+
+The paragraph ends with a sensitivity sentence summarising the other
+scenarios.
+
+## What a fixed sample size buys
+
+Fix `n` and vary the rest: the table then shows power (or precision, or the
+smallest detectable effect).
+
+```{r}
+rev <- ss_scenarios(ss_two_props, p1 = 0.25, p2 = c(0.15, 0.18, 0.20),
+                    n = c(150, 200, 300), power = NULL)
+ss_wide(rev, rows = "n", cols = "p2", value = "power")
+plot(rev, type = "power")
+```
+
+## Linked inputs
+
+`combine = "paired"` keeps values together row by row, for pairs taken
+from different studies:
+
+```{r}
+ss_scenarios(ss_two_props, p1 = c(0.20, 0.25, 0.30), p2 = c(0.12, 0.15, 0.20),
+             combine = "paired")
+```
+
+## Export
+
+```{r}
+ss_table(sc1)
+```
+
+`ss_export(sc1, "scenarios.xlsx")` writes Excel (with writexl) and
+`ss_export(sc1, "scenarios.docx")` writes Word (with flextable).

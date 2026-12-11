@@ -1,0 +1,56 @@
+Package: sscalc
+Type: Package
+Title: Sample Size and Power with Manuscript-Ready Reporting
+Version: 0.3.0
+Authors@R: person("Your", "Name", email = "your.name@example.com",
+    role = c("aut", "cre"))
+Description: Sample size, power and minimum detectable effect calculations for
+    observational studies (prevalence surveys, comparative cross-sectional,
+    unmatched and matched case-control, cohort, incidence-rate, means, lot
+    quality assurance sampling and survival studies), randomised controlled
+    trials (superiority, non-inferiority, equivalence, cluster, crossover,
+    repeated-measures and stepped-wedge designs), diagnostic accuracy and
+    agreement studies (sensitivity and specificity, ROC curve, kappa), and
+    the tests offered by G*Power (correlation, linear and logistic
+    regression, ANOVA, repeated-measures ANOVA, chi-square, Wilcoxon-Mann-
+    Whitney and McNemar), with Cohen's effect sizes and all five G*Power
+    analysis types. One front-door function, sample_size(), accepts designs
+    and arguments in plain words. Formulas follow Lwanga and Lemeshow (1991,
+    ISBN:9241544058), Faul et al. (2007) <doi:10.3758/BF03193146> and
+    standard texts, with every formula variant made explicit and several
+    shown side by side. The package explores scenarios and feasibility,
+    quantifies uncertainty in assumptions, offers Bayesian assurance,
+    compares designs under a budget, and writes the sample size paragraph,
+    checklist and a reproducibility report for protocols and manuscripts.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 4.1.0)
+Imports:
+    stats,
+    utils,
+    tools,
+    ggplot2
+Suggests:
+    testthat (>= 3.0.0),
+    knitr,
+    quarto (>= 1.4),
+    rmarkdown,
+    shiny,
+    bslib,
+    DT,
+    epiR,
+    pwr,
+    yaml,
+    jsonlite,
+    writexl,
+    flextable,
+    officer,
+    mvtnorm
+VignetteBuilder: knitr, quarto
+SystemRequirements: Quarto command line tool
+    (<https://github.com/quarto-dev/quarto-cli>), needed only to build the
+    'sscalc' vignette.
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
