@@ -37,11 +37,25 @@ An \code{ss} object.
 Precision-based: the confidence interval for p1 - p2 should have
 half-width \code{d} (WHO manual, two-sample situations).
 }
+\section{Formula}{
+
+\strong{Difference between two proportions: precision}
+
+\deqn{n_A = \frac{z^2\left(p_A q_A + p_B q_B / k\right)}{d^2}}{n_A = (z^2(p_A q_A + p_B q_B / k))/(d^2)}
+\itemize{
+\item \eqn{p_A, p_B}{p_A, p_B}: expected proportions; \eqn{q = 1 - p}{q = 1 - p}
+\item \eqn{d}{d}: half-width of the interval for \eqn{p_A - p_B}{p_A - p_B}
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
+}
+Source: Fleiss et al., 2003.
+}
+
 \examples{
 # WHO Example 9: 769 per group
 ss_two_props_precision(p1 = 0.5, p2 = 0.5, d = 0.05)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Fleiss JL, Levin B, Paik MC. Statistical methods for rates and proportions.
+3rd ed. Hoboken: Wiley; 2003.
 }

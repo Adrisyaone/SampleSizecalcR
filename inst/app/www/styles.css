@@ -1,9 +1,10 @@
-/* sscalc app */
+/* SampleSizeCalcR app */
 body { background: #F6F8FB; }
 .navbar .brand-sub { font-weight: 400; opacity: 0.75; font-size: 0.9em; }
 .hero { background: #fff; border: 1px solid #E3E8EF; border-radius: 0.75rem; padding: 1.25rem 1.5rem; margin: 1rem 0; }
 .hero h2 { font-size: 1.35rem; font-weight: 650; margin-bottom: 0.35rem; color: #1F3B5C; }
 .hero p { margin: 0; color: #4A5868; max-width: 70rem; }
+.hero p.hero-sub { margin-top: 0.35rem; font-size: 0.9rem; color: #6B7785; }
 .card { border-color: #E3E8EF; box-shadow: none; }
 .card-header { font-weight: 600; background: #fff; }
 .rec-title { font-size: 1.15rem; font-weight: 650; color: #1F3B5C; margin-bottom: 0.25rem; }
@@ -44,3 +45,11 @@ table.dataTable td { vertical-align: top; }
 /* Reference list under the sample size paragraph: keep its line breaks so Copy keeps them too */
 .methods-refs { white-space: pre-wrap; margin-top: .75rem; }
 .methods-refs::first-line { font-weight: 600; }
+
+/* Keep the menu on one line: the tagline after the package name shows only on wide screens */
+@media (max-width: 1599.98px) { .brand-sub { display: none; } }
+
+/* Formula and source tab: one block per formula */
+.formula-block { margin-bottom: 1.25rem; }
+.formula-block h6 { font-weight: 600; margin-bottom: .25rem; }
+.formula-block ul { margin-bottom: .25rem; }

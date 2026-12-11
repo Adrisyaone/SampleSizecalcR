@@ -23,10 +23,12 @@
 #' @param n Total number of people recruited.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_diagnostic")`
 #' @references
 #' Buderer NM. Statistical methodology: I. Incorporating the prevalence of
-#'   disease into the sample size calculation for sensitivity and
-#'   specificity. Acad Emerg Med. 1996;3(9):895-900.
+#'   disease into the sample size calculation for sensitivity and specificity.
+#'   Acad Emerg Med. 1996;3(9):895-900.
 #'
 #' Flahault A, Cadilhac M, Thomas G. Sample size calculation should be
 #'   performed for design accuracy in diagnostic test studies. J Clin
@@ -138,6 +140,8 @@ ss_diagnostic <- function(sens = NULL, spec = NULL, prev, d = NULL, conf = 0.95,
 #' @param n Number of people with the condition.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_auc")`
 #' @references
 #' Hanley JA, McNeil BJ. The meaning and use of the area under a receiver
 #'   operating characteristic (ROC) curve. Radiology. 1982;143(1):29-36.
@@ -217,6 +221,8 @@ ss_auc <- function(auc, auc0 = 0.5, d = NULL, aim = c("test", "estimate"), ratio
 #' @param n Number of subjects rated.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_kappa")`
 #' @references
 #' Donner A, Eliasziw M. A goodness-of-fit approach to inference procedures
 #'   for the kappa statistic: confidence interval construction,

@@ -15,10 +15,12 @@ reference:
     contents: [ss_rct_binary, ss_rct_continuous, ss_rct_survival, ss_rct_cluster, ss_coprimary,
                ss_crossover, ss_repeated_measures, ss_stepped_wedge]
   - title: Diagnostic accuracy and agreement
-    contents: [ss_diagnostic, ss_auc, ss_kappa]
+    contents: [ss_diagnostic, ss_auc, ss_kappa, ss_icc, ss_icc_precision, ss_agreement]
   - title: Correlation, regression and ANOVA (G*Power tests)
     contents: [ss_correlation, ss_correlation_precision, ss_two_correlations, ss_linear_regression,
                ss_logistic, ss_anova, ss_anova_rm, ss_chisq, ss_wilcoxon]
+  - title: Regression, prediction and phase II trials
+    contents: [ss_poisson, ss_cox, ss_ordinal, ss_prediction, ss_single_arm, ss_simon]
   - title: Effect sizes and G*Power analysis types
     contents: [effect-sizes, es_conventions, ss_power_analysis, ss_criterion, ss_protocol]
   - title: Adjust and explore
@@ -29,7 +31,7 @@ reference:
   - title: Optimise designs
     contents: [ss_compare_designs, ss_candidates, ss_costs, ss_optimal_ratio, ss_optimal_cluster]
   - title: Write and report
-    contents: [ss_write, ss_checklist, ss_assumptions, ss_cite, ss_report, ss_bundle, ss_table, ss_export]
+    contents: [ss_write, ss_formula, ss_checklist, ss_assumptions, ss_cite, ss_report, ss_bundle, ss_table, ss_export]
   - title: Reproduce, teach and check
     contents: [ss_code, ss_save, ss_explain, ss_compare_methods, ss_check, ss_audit, ss_verify_sim, ss_simulate]
   - title: Inputs from published studies
@@ -37,4 +39,4 @@ reference:
   - title: Book chapter names
     contents: [book-aliases]
   - title: Objects
-    contents: [ss-methods, ss-tidy, is_ss, sscalc-package]
+    contents: [ss-methods, ss-tidy, is_ss, SampleSizeCalcR-package]

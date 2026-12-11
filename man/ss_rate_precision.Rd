@@ -22,11 +22,24 @@ An \code{ss} object.
 n = (z / rel)^2 events. Under the WHO manual's assumptions (each subject
 followed until the event) this is also the number of subjects.
 }
+\section{Formula}{
+
+\strong{Incidence rate: relative precision}
+
+\deqn{E = \left(\frac{z}{\varepsilon}\right)^2}{E = ((z)/(eps))^2}
+\itemize{
+\item \eqn{E}{E}: number of events needed (also the number of subjects when each is followed to the event)
+\item \eqn{\varepsilon}{eps}: relative precision of the rate
+\item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
+}
+Source: Lemeshow et al., 1990.
+}
+
 \examples{
 # WHO Example 20: 385
 ss_rate_precision(rel = 0.10)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Lemeshow S, Hosmer DW, Klar J, Lwanga SK. Adequacy of sample size in health
+studies. Chichester: Wiley; 1990.
 }

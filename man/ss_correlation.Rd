@@ -35,12 +35,28 @@ An \code{ss} object.
 Tests H0: rho = \code{r0} (usually 0) with Fisher's z transformation.
 Leave one of \code{n}, \code{power} or \code{r} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Correlation (Fisher z)}
+
+\deqn{n = \left(\frac{z_{\alpha} + z_{\beta}}{\operatorname{atanh}(r) - \operatorname{atanh}(r_0)}\right)^2 + 3}{n = ((z_alpha + z_beta)/(atanh(r) - atanh(r_0)))^2 + 3}
+\itemize{
+\item \eqn{r}{r}: correlation to detect; \eqn{r_0}{r_0}: correlation under the null hypothesis
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Fisher, 1921.
+}
+
 \examples{
 ss_correlation(r = 0.3)                  # 85
 ss_correlation(r = "medium")             # Cohen's medium correlation
 ss_correlation(r = 0.3, n = 60, power = NULL)
 }
 \references{
+Fisher RA. On the "probable error" of a coefficient of correlation deduced
+from a small sample. Metron. 1921;1:3-32.
+
 Fisher RA. On the probable error of a coefficient of correlation deduced
 from a small sample. Metron. 1921;1:3-32.
 

@@ -9,7 +9,7 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-library(sscalc)
+library(SampleSizeCalcR)
 ```
 
 Trial functions put the intervention arm first; `n` is the control arm and

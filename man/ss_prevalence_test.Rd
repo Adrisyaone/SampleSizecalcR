@@ -43,6 +43,27 @@ Tests H0: P = p0 against an anticipated value pa (WHO manual, hypothesis
 tests for a population proportion). Leave one of \code{n}, \code{power} or \code{pa}
 as \code{NULL} to solve for it.
 }
+\section{Formula}{
+
+\strong{Test of one proportion: normal approximation}
+
+\deqn{n = \frac{\left(z_{\alpha}\sqrt{p_0 q_0} + z_{\beta}\sqrt{p_a q_a}\right)^2}{(p_a - p_0)^2}}{n = ((z_alpha sqrt(p_0 q_0) + z_beta sqrt(p_a q_a))^2)/((p_a - p_0)^2)}
+\itemize{
+\item \eqn{p_0}{p_0}: proportion under the null hypothesis; \eqn{p_a}{p_a}: anticipated proportion; \eqn{q = 1 - p}{q = 1 - p}
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Lachin, 1981.
+
+\strong{Test of one proportion: exact binomial}
+
+\deqn{\text{smallest } n \text{ with } \Pr\left(X \ge c \mid n, p_a\right) \ge 1 - \beta, \quad c: \Pr(X \ge c \mid n, p_0) \le \alpha}{smallest n with Pr(X >= c | n, p_a) >= 1 - beta, c: Pr(X >= c | n, p_0) <= alpha}
+\itemize{
+\item \eqn{X \sim \text{Binomial}(n, p)}{X sim Binomial(n, p)}; \eqn{p_0}{p_0}: null proportion; \eqn{p_a}{p_a}: anticipated proportion
+}
+Source: Lachin, 1981.
+}
+
 \examples{
 # WHO Example 5: 211
 ss_prevalence_test(p0 = 0.5, pa = 0.4, sides = 1, power = 0.9)
@@ -50,6 +71,6 @@ ss_prevalence_test(p0 = 0.5, pa = 0.4, sides = 1, power = 0.9)
 ss_prevalence_test(p0 = 0.5, pa = 0.4, sides = 1, n = 150, power = NULL)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Lachin JM. Introduction to sample size determination and power analysis for
+clinical trials. Control Clin Trials. 1981;2(2):93-113.
 }

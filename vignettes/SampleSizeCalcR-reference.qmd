@@ -1,8 +1,8 @@
 ---
-title: "Package {sscalc}"
-pagetitle: "Help for package sscalc"
+title: "Package {SampleSizeCalcR}"
+pagetitle: "Help for package SampleSizeCalcR"
 vignette: >
-  %\VignetteIndexEntry{sscalc reference manual}
+  %\VignetteIndexEntry{SampleSizeCalcR reference manual}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
@@ -27,7 +27,7 @@ table[role="presentation"] td p { margin: 0 0 0.3em; }
 
 # This page is built from the package's own help files (the same source as
 # ?function and CRAN's reference manual), so it always matches them.
-pkg <- "sscalc"
+pkg <- "SampleSizeCalcR"
 
 esc <- function(x) {
   x <- gsub("&", "&amp;", x, fixed = TRUE)
@@ -68,7 +68,7 @@ aliases <- lapply(db, function(rd) vapply(rd_tag(rd, "\\alias"), rd_text, ""))
 
 # Links between help pages point to topics on this page
 links <- unlist(unname(Map(function(a, t) {
-  stats::setNames(rep(paste0("sscalc-topic/", t, ".html"), length(a)), a)
+  stats::setNames(rep(paste0("SampleSizeCalcR-topic/", t, ".html"), length(a)), a)
 }, aliases, topic)))
 
 cat("## Contents {.unnumbered}\n\n")
@@ -82,7 +82,7 @@ for (i in seq_along(db)) {
     tools::Rd2HTML(db[[i]], out = f, package = pkg, Links = links, Links2 = character(0))
   )))
   h <- paste(readLines(f, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
-  h <- gsub("href=\"sscalc-topic/([^\"#]+)\\.html\"", "href=\"#topic-\\1\"", h)
+  h <- gsub("href=\"SampleSizeCalcR-topic/([^\"#]+)\\.html\"", "href=\"#topic-\\1\"", h)
   h <- gsub("<a href=\"(?!#|https?:|mailto:)[^\"]*\">(.*?)</a>", "\\1", h, perl = TRUE)
   body <- sub("(?s)^.*?</h2>", "", h, perl = TRUE)
   body <- sub("(?s)(<hr\\b.*)?</body>.*$", "", body, perl = TRUE)

@@ -50,6 +50,33 @@ f(lambda) = lambda^3 T / (lambda T - 1 + exp(-lambda T)). With
 \code{unit = "person-time"} (Poisson) n is person-time per group, which is
 what the book chapter's \code{who_two_incidence()} computes.
 }
+\section{Formula}{
+
+\strong{Two incidence rates: subjects}
+
+\deqn{n_1 = \frac{\left[z_{\alpha}\sqrt{(1 + k)\,f(\bar\lambda)} + z_{\beta}\sqrt{k\,f(\lambda_1) + f(\lambda_2)}\right]^2}{k\,(\lambda_1 - \lambda_2)^2}}{n_1 = ([z_alpha sqrt((1 + k) f(lambda)) + z_beta sqrt(k f(lambda_1) + f(lambda_2))]^2)/(k (lambda_1 - lambda_2)^2)}
+\deqn{f(\lambda) = \lambda^2 \text{ (open follow-up)}, \qquad f(\lambda) = \frac{\lambda^3 T}{\lambda T - 1 + e^{-\lambda T}} \text{ (fixed duration } T\text{)}}{f(lambda) = lambda^2 (open follow-up), f(lambda) = (lambda^3 T)/(lambda T - 1 + e^(-lambda T)) (fixed duration T)}
+\deqn{\bar\lambda = \frac{\lambda_1 + k\,\lambda_2}{1 + k}}{lambda = (lambda_1 + k lambda_2)/(1 + k)}
+\itemize{
+\item \eqn{\lambda_1, \lambda_2}{lambda_1, lambda_2}: incidence rates in the two groups (exponential survival)
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Lachin, 1981.
+
+\strong{Two incidence rates: person-time}
+
+\deqn{T_1 = \frac{\left[z_{\alpha}\sqrt{\left(1 + \tfrac{1}{k}\right)\bar\lambda} + z_{\beta}\sqrt{\lambda_1 + \lambda_2 / k}\right]^2}{(\lambda_1 - \lambda_2)^2}}{T_1 = ([z_alpha sqrt((1 + (1)/(k)) lambda) + z_beta sqrt(lambda_1 + lambda_2 / k)]^2)/((lambda_1 - lambda_2)^2)}
+\itemize{
+\item \eqn{T_1}{T_1}: person-time in the first group; \eqn{\lambda_1, \lambda_2}{lambda_1, lambda_2}: Poisson rates; \eqn{\bar\lambda = (\lambda_1 + k\lambda_2)/(1 + k)}{lambda = (lambda_1 + k lambda_2)/(1 + k)}
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Lachin, 1981.
+}
+
 \examples{
 # WHO Example 22: 23 per group; Example 23 (5-year study): 65 per group
 ss_two_rates(lambda1 = 0.25, lambda2 = 0.10)
@@ -58,9 +85,6 @@ ss_two_rates(lambda1 = 0.25, lambda2 = 0.10, duration = 5)
 ss_two_rates(lambda1 = 0.18, lambda2 = 0.08, unit = "person-time")
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
-
-Lachin JM. Introduction to sample size determination and power analysis
-for clinical trials. Control Clin Trials. 1981;2(2):93-113.
+Lachin JM. Introduction to sample size determination and power analysis for
+clinical trials. Control Clin Trials. 1981;2(2):93-113.
 }

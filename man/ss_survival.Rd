@@ -50,6 +50,34 @@ Number of events from Schoenfeld (1983) or Freedman (1982), converted to
 participants with the probability of the event in each group. Leave one
 of \code{n}, \code{power} or \code{hr} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Time to event: log-rank test (Schoenfeld)}
+
+\deqn{D = \frac{(z_{\alpha} + z_{\beta})^2\,(1 + k)^2}{k\,\left(\ln HR - \ln M\right)^2}}{D = ((z_alpha + z_beta)^2 (1 + k)^2)/(k (ln HR - ln M)^2)}
+\deqn{n_C = \frac{D}{p_C + k\,p_T}}{n_C = (D)/(p_C + k p_T)}
+\itemize{
+\item \eqn{D}{D}: number of events; \eqn{HR}{HR}: hazard ratio to detect; \eqn{M}{M}: non-inferiority margin on the hazard-ratio scale (\eqn{\ln M = 0}{ln M = 0} for superiority)
+\item \eqn{p_C, p_T}{p_C, p_T}: probabilities of an event during the study in each group
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Schoenfeld, 1983.
+
+\strong{Time to event: log-rank test (Freedman)}
+
+\deqn{D = \frac{(z_{\alpha} + z_{\beta})^2\,(1 + k\,HR)^2}{k\,(1 - HR)^2}}{D = ((z_alpha + z_beta)^2 (1 + k HR)^2)/(k (1 - HR)^2)}
+\deqn{n_C = \frac{D}{p_C + k\,p_T}}{n_C = (D)/(p_C + k p_T)}
+\itemize{
+\item \eqn{D}{D}: number of events; \eqn{HR}{HR}: hazard ratio; \eqn{p_C, p_T}{p_C, p_T}: event probabilities
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Freedman, 1982.
+}
+
 \examples{
 # Book chapter: Freedman, HR 1.5, 85\% power -> 225 events
 ss_survival(hr = 1.5, power = 0.85, method = "freedman")
@@ -57,8 +85,8 @@ ss_survival(hr = 1.5, power = 0.85, method = "freedman")
 ss_survival(hr = 1.5, power = 0.85, method = "freedman", p_event = c(0.55, 0.75))
 }
 \references{
-Schoenfeld DA. Sample-size formula for the proportional-hazards
-regression model. Biometrics. 1983;39(2):499-503.
+Schoenfeld DA. Sample-size formula for the proportional-hazards regression
+model. Biometrics. 1983;39(2):499-503.
 
 Freedman LS. Tables of the number of patients required in clinical trials
 using the logrank test. Stat Med. 1982;1(2):121-9.

@@ -50,16 +50,96 @@ Tests H0: RR = 1. Give the risk in the unexposed \code{p0} and either the
 relative risk \code{rr} or the risk in the exposed \code{p1}. Leave one of \code{n},
 \code{power} or the effect as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Cohort study: risk among the exposed from the relative risk}
+
+\deqn{p_1 = RR \cdot p_0}{p_1 = RR * p_0}
+\itemize{
+\item \eqn{p_0}{p_0}: risk among the unexposed; \eqn{RR}{RR}: relative risk to detect
+\item The group sizes then follow from the two-proportion formula below.
+}
+Source: Fleiss et al., 2003.
+
+\strong{Two proportions: pooled-variance normal approximation}
+
+\deqn{n_A = \frac{\left(z_{\alpha}\sqrt{\left(1 + \tfrac{1}{k}\right)\bar p \bar q} + z_{\beta}\sqrt{p_A q_A + p_B q_B / k}\right)^2}{(p_A - p_B)^2}}{n_A = ((z_alpha sqrt((1 + (1)/(k)) p q) + z_beta sqrt(p_A q_A + p_B q_B / k))^2)/((p_A - p_B)^2)}
+\deqn{\bar p = \frac{p_A + k\,p_B}{1 + k}, \qquad \bar q = 1 - \bar p}{p = (p_A + k p_B)/(1 + k), q = 1 - p}
+\itemize{
+\item \eqn{p_A, p_B}{p_A, p_B}: proportions in the two groups; \eqn{q = 1 - p}{q = 1 - p}
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+\item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
+}
+Source: Fleiss et al., 2003.
+
+\strong{Two proportions: with continuity correction}
+
+\deqn{n_A = \frac{\left(z_{\alpha}\sqrt{\left(1 + \tfrac{1}{k}\right)\bar p \bar q} + z_{\beta}\sqrt{p_A q_A + p_B q_B / k}\right)^2}{(p_A - p_B)^2}}{n_A = ((z_alpha sqrt((1 + (1)/(k)) p q) + z_beta sqrt(p_A q_A + p_B q_B / k))^2)/((p_A - p_B)^2)}
+\deqn{n_A' = \frac{n_A}{4}\left(1 + \sqrt{1 + \frac{2(k + 1)}{n_A\, k\, |p_A - p_B|}}\right)^2}{n_A' = (n_A)/(4)(1 + sqrt(1 + (2(k + 1))/(n_A k |p_A - p_B|)))^2}
+\itemize{
+\item \eqn{p_A, p_B}{p_A, p_B}: proportions in the two groups; \eqn{q = 1 - p}{q = 1 - p}
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+\item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
+}
+Source: Fleiss et al., 1980; Fleiss et al., 2003.
+
+\strong{Two proportions: pooled variance under both hypotheses}
+
+\deqn{n_A = \frac{(z_{\alpha} + z_{\beta})^2 \left(1 + \tfrac{1}{k}\right)\bar p \bar q}{(p_A - p_B)^2}}{n_A = ((z_alpha + z_beta)^2 (1 + (1)/(k)) p q)/((p_A - p_B)^2)}
+\deqn{\bar p = \frac{p_A + k\,p_B}{1 + k}}{p = (p_A + k p_B)/(1 + k)}
+\itemize{
+\item \eqn{p_A, p_B}{p_A, p_B}: proportions in the two groups; \eqn{q = 1 - p}{q = 1 - p}
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+\item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
+}
+Source: Kelsey et al., 1996.
+
+\strong{Two proportions: unpooled variance}
+
+\deqn{n_A = \frac{(z_{\alpha} + z_{\beta})^2\left(p_A q_A + p_B q_B / k\right)}{(p_A - p_B)^2}}{n_A = ((z_alpha + z_beta)^2(p_A q_A + p_B q_B / k))/((p_A - p_B)^2)}
+\itemize{
+\item \eqn{p_A, p_B}{p_A, p_B}: proportions in the two groups; \eqn{q = 1 - p}{q = 1 - p}
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+\item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
+}
+Source: Fleiss et al., 2003.
+
+\strong{Two proportions: arcsine transformation}
+
+\deqn{n_A = \frac{(z_{\alpha} + z_{\beta})^2\left(1 + \tfrac{1}{k}\right)}{h^2}, \qquad h = 2\arcsin\sqrt{p_A} - 2\arcsin\sqrt{p_B}}{n_A = ((z_alpha + z_beta)^2(1 + (1)/(k)))/(h^2), h = 2asin sqrt(p_A) - 2asin sqrt(p_B)}
+\itemize{
+\item \eqn{h}{h}: Cohen's effect size for two proportions
+\item \eqn{p_A, p_B}{p_A, p_B}: proportions in the two groups; \eqn{q = 1 - p}{q = 1 - p}
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+\item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
+}
+Source: Cohen, 1988.
+}
+
 \examples{
 # WHO Example 17: 131 per group (exact computation)
 ss_cohort(rr = 0.5, p0 = 0.35, power = 0.9)
 }
 \references{
-Fleiss JL, Levin B, Paik MC. Statistical methods for rates and
-proportions. 3rd ed. Hoboken: Wiley; 2003.
+Fleiss JL, Levin B, Paik MC. Statistical methods for rates and proportions.
+3rd ed. Hoboken: Wiley; 2003.
 
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Fleiss JL, Tytun A, Ury HK. A simple approximation for calculating sample
+sizes for comparing independent proportions. Biometrics.
+1980;36(2):343-6.
+
+Kelsey JL, Whittemore AS, Evans AS, Thompson WD. Methods in observational
+epidemiology. 2nd ed. New York: Oxford University Press; 1996.
 
 Cohen J. Statistical power analysis for the behavioral sciences. 2nd ed.
 Hillsdale: Lawrence Erlbaum; 1988.

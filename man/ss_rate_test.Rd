@@ -40,11 +40,34 @@ subject is followed until the event, assuming exponential survival
 times; with \code{unit = "person-time"} events follow a Poisson process and
 n is person-time.
 }
+\section{Formula}{
+
+\strong{Test of one incidence rate: subjects followed to the event}
+
+\deqn{n = \frac{\left(z_{\alpha}\lambda_0 + z_{\beta}\lambda_a\right)^2}{(\lambda_a - \lambda_0)^2}}{n = ((z_alpha lambda_0 + z_beta lambda_a)^2)/((lambda_a - lambda_0)^2)}
+\itemize{
+\item \eqn{\lambda_0}{lambda_0}: rate under the null hypothesis; \eqn{\lambda_a}{lambda_a}: anticipated rate (exponential survival)
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Lemeshow et al., 1990.
+
+\strong{Test of one incidence rate: person-time}
+
+\deqn{T = \frac{\left(z_{\alpha}\sqrt{\lambda_0} + z_{\beta}\sqrt{\lambda_a}\right)^2}{(\lambda_a - \lambda_0)^2}}{T = ((z_alpha sqrt(lambda_0) + z_beta sqrt(lambda_a))^2)/((lambda_a - lambda_0)^2)}
+\itemize{
+\item \eqn{T}{T}: person-time of follow-up; \eqn{\lambda_0, \lambda_a}{lambda_0, lambda_a}: null and anticipated rates (Poisson)
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Lemeshow et al., 1990.
+}
+
 \examples{
 # WHO Example 21: 169
 ss_rate_test(lambda0 = 0.4, lambdaa = 0.5, sides = 1, power = 0.9)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Lemeshow S, Hosmer DW, Klar J, Lwanga SK. Adequacy of sample size in health
+studies. Chichester: Wiley; 1990.
 }

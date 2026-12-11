@@ -9,7 +9,7 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-library(sscalc)
+library(SampleSizeCalcR)
 ```
 
 ## The paragraph
@@ -74,8 +74,8 @@ The sentences live in a plain text file. Copy it, edit it, and point the
 package at your copy:
 
 ```{r, eval = FALSE}
-file.copy(system.file("templates", "methods_en.txt", package = "sscalc"), "my_templates.txt")
-options(sscalc.templates = "my_templates.txt")
+file.copy(system.file("templates", "methods_en.txt", package = "SampleSizeCalcR"), "my_templates.txt")
+options(SampleSizeCalcR.templates = "my_templates.txt")
 ```
 
 ## Checking a published paper

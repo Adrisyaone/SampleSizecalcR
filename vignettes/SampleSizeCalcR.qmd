@@ -1,5 +1,5 @@
 ---
-title: "sscalc: sample size, power and the methods paragraph"
+title: "SampleSizeCalcR: sample size, power and the methods paragraph"
 subtitle: "A complete guide to the package"
 format:
   html:
@@ -16,7 +16,7 @@ knitr:
     fig.height: 4
     dpi: 96
 vignette: >
-  %\VignetteIndexEntry{sscalc: complete guide}
+  %\VignetteIndexEntry{SampleSizeCalcR: complete guide}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
@@ -29,19 +29,20 @@ options(width = 80)
 
 # Overview
 
-**sscalc** calculates the sample size, the power, or the smallest detectable
-effect for `r nrow(sscalc::ss_designs())` study designs: surveys, case-control and cohort studies,
+**SampleSizeCalcR** calculates the sample size, the power, or the smallest detectable
+effect for `r nrow(SampleSizeCalcR::ss_designs())` study designs: surveys, case-control and cohort studies,
 randomised trials of every common shape (parallel, cluster, crossover,
 repeated-measures, stepped-wedge), diagnostic accuracy and agreement studies,
 and the tests G\*Power covers. It then writes the sample size section of a
 protocol or manuscript, checks it against the reporting guideline, and keeps
 everything reproducible.
 
-The formulas follow the World Health Organization manual by @lwanga1991, and the
-package reproduces all 23 of its worked examples. Trial designs follow
-@fleiss2003, @chow2008 and @julious2023; the G\*Power tests follow @faul2007 and
-@cohen1988. Each result records the references it
-relies on, so the methods paragraph cites them for you.
+Each design cites the original paper or book that derived its formula, and
+`ss_formula()` shows the formula itself (all of them are listed in
+`vignette("formulas")`). The methods paragraph cites the same sources for you.
+As a check, the package reproduces all 23 worked examples of the World Health
+Organization manual by @lwanga1991; the G\*Power tests follow @faul2007 and
+@cohen1988.
 
 Every design function returns the same kind of result, an `ss` object. Every
 other function takes that object as input, so a plan grows step by step:
@@ -49,7 +50,7 @@ other function takes that object as input, so a plan grows step by step:
 | Step | Functions |
 |---|---|
 | Choose the design | `sample_size()`, `ss_which()`, `ss_wizard()`, `ss_designs()`, `ss_arguments()`, `ss_app()` |
-| Calculate | `r nrow(sscalc::ss_designs())` design functions, such as `ss_prevalence()`, `ss_casecontrol()`, `ss_rct_binary()`, `ss_anova()` |
+| Calculate | `r nrow(SampleSizeCalcR::ss_designs())` design functions, such as `ss_prevalence()`, `ss_casecontrol()`, `ss_rct_binary()`, `ss_anova()` |
 | Adjust | `ss_adjust()`, `ss_rct_cluster()`, `deff_cluster()`, `fpc()` |
 | Explore | `ss_power_curve()`, `ss_scenarios()`, `ss_feasible()`, `ss_pick()` |
 | Allow for uncertainty | `dist_*()`, `ss_uncertainty()`, `ss_assurance()`, `ss_bayes_n()` |
@@ -64,11 +65,11 @@ function.
 
 ```{r}
 #| eval: false
-install.packages("sscalc")
+install.packages("SampleSizeCalcR")
 ```
 
 ```{r}
-library(sscalc)
+library(SampleSizeCalcR)
 ```
 
 A two-arm trial expects 25% of patients in the control arm to have a surgical-site
@@ -246,7 +247,7 @@ ss_two_props(p1 = 0.15, p2 = 0.25)
 both hypotheses, @kelsey1996, as in OpenEpi and Epi Info], `"unpooled"` or
 `"arcsine"` (for small proportions). The printed result shows the other standard
 formulas side by side, as OpenEpi does, so you can see how much the choice
-matters (`options(sscalc.show_methods = FALSE)` hides that line;
+matters (`options(SampleSizeCalcR.show_methods = FALSE)` hides that line;
 `ss_compare_methods()` gives every variant with an explanation). `ratio` sets
 unequal group sizes (n2 / n1). To estimate the difference with a given precision
 instead:
@@ -593,7 +594,7 @@ G\*Power offers five types of analysis. The first three come from leaving one
 input out of any design; `ss_criterion()` and `ss_compromise()` add the others,
 and `ss_power_analysis()` runs any of them by name:
 
-| Type | Given | Computes | In sscalc |
+| Type | Given | Computes | In SampleSizeCalcR |
 |---|---|---|---|
 | A priori | alpha, power, effect | sample size | leave out `n` |
 | Post hoc | alpha, n, effect | power | give `n`, `power = NULL` |
@@ -643,7 +644,7 @@ deff_cluster(cluster_size = 20, icc = 0.05)
 fpc(n0 = 246, N = 1000)
 ```
 
-Results are rounded up by default. `ss_round()` and the option `sscalc.round`
+Results are rounded up by default. `ss_round()` and the option `SampleSizeCalcR.round`
 change that (`"nearest"` or `"none"`).
 
 # Scenarios and feasibility
@@ -885,15 +886,15 @@ The full list: `yamane()`, `sscal_oneprop_precision_based()`,
 
 | Option | Default | Effect |
 |---|---|---|
-| `sscalc.round` | `"ceiling"` | Rounding of sample sizes: `"ceiling"` (up), `"nearest"` or `"none"` |
-| `sscalc.ascii` | `FALSE` | Print plain ASCII instead of the plus-minus sign and rule lines |
-| `sscalc.templates` | the package's file | Path to your own copy of the paragraph templates, to change the wording or the language |
-| `sscalc.headline` | `TRUE` | Start printed results with the one-line answer |
-| `sscalc.show_methods` | `TRUE` | Show the other standard formulas side by side for two-group binary outcomes |
-| `sscalc.verbose` | `interactive()` | Let `sample_size()` say which function it ran, with which arguments |
+| `SampleSizeCalcR.round` | `"ceiling"` | Rounding of sample sizes: `"ceiling"` (up), `"nearest"` or `"none"` |
+| `SampleSizeCalcR.ascii` | `FALSE` | Print plain ASCII instead of the plus-minus sign and rule lines |
+| `SampleSizeCalcR.templates` | the package's file | Path to your own copy of the paragraph templates, to change the wording or the language |
+| `SampleSizeCalcR.headline` | `TRUE` | Start printed results with the one-line answer |
+| `SampleSizeCalcR.show_methods` | `TRUE` | Show the other standard formulas side by side for two-group binary outcomes |
+| `SampleSizeCalcR.verbose` | `interactive()` | Let `sample_size()` say which function it ran, with which arguments |
 
-The templates are in `system.file("templates", "methods_en.txt", package = "sscalc")`.
-Copy the file, edit it, and set `options(sscalc.templates = "my_templates.txt")`.
+The templates are in `system.file("templates", "methods_en.txt", package = "SampleSizeCalcR")`.
+Copy the file, edit it, and set `options(SampleSizeCalcR.templates = "my_templates.txt")`.
 
 # Function index
 
@@ -903,7 +904,7 @@ the arguments, the value, the references and examples.
 ```{r}
 #| label: function-index
 #| echo: false
-db <- tools::Rd_db("sscalc")
+db <- tools::Rd_db("SampleSizeCalcR")
 rd_tag <- function(rd, tag) Filter(function(x) identical(attr(x, "Rd_tag"), tag), rd)
 rd_text <- function(x) trimws(gsub("\\s+", " ", paste(unlist(x), collapse = "")))
 topics <- lapply(db, function(rd) list(
@@ -914,7 +915,7 @@ title_of <- function(f) {
   for (t in topics) if (f %in% t$aliases) return(t$title)
   ""
 }
-ex <- getNamespaceExports("sscalc")
+ex <- getNamespaceExports("SampleSizeCalcR")
 ex <- ex[order(tolower(ex))]
 index <- data.frame(
   Function = paste0("`", ex, "()`"),
@@ -930,18 +931,18 @@ The package has nine shorter guides on single topics:
 
 ```{r}
 #| eval: false
-vignette("getting-started", package = "sscalc")
-vignette("which-function", package = "sscalc")
-vignette("observational", package = "sscalc")
-vignette("rct", package = "sscalc")
-vignette("scenarios-and-feasibility", package = "sscalc")
-vignette("uncertainty-and-bayesian", package = "sscalc")
-vignette("comparing-designs", package = "sscalc")
-vignette("writing-the-methods", package = "sscalc")
-vignette("who-manual-reproduced", package = "sscalc")
+vignette("getting-started", package = "SampleSizeCalcR")
+vignette("which-function", package = "SampleSizeCalcR")
+vignette("observational", package = "SampleSizeCalcR")
+vignette("rct", package = "SampleSizeCalcR")
+vignette("scenarios-and-feasibility", package = "SampleSizeCalcR")
+vignette("uncertainty-and-bayesian", package = "SampleSizeCalcR")
+vignette("comparing-designs", package = "SampleSizeCalcR")
+vignette("writing-the-methods", package = "SampleSizeCalcR")
+vignette("who-manual-reproduced", package = "SampleSizeCalcR")
 ```
 
-To cite the package, use `citation("sscalc")`.
+To cite the package, use `citation("SampleSizeCalcR")`.
 
 # References {.unnumbered}
 

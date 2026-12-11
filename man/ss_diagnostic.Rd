@@ -55,6 +55,19 @@ value \code{sens0} (\code{spec0}), with a one-sided normal-approximation test
 Give \code{sens}, \code{spec} or both. With \code{n} instead of \code{d} (estimation) or
 \code{power = NULL} (test), the function returns what that sample size achieves.
 }
+\section{Formula}{
+
+\strong{Sensitivity and specificity: precision}
+
+\deqn{n_{\text{cases}} = \frac{z^2\, Se\,(1 - Se)}{d^2}, \qquad N = \frac{n_{\text{cases}}}{\text{prev}}}{n_cases = (z^2 Se (1 - Se))/(d^2), N = (n_cases)/(prev)}
+\deqn{n_{\text{non-cases}} = \frac{z^2\, Sp\,(1 - Sp)}{d^2}, \qquad N = \frac{n_{\text{non-cases}}}{1 - \text{prev}}}{n_(non-cases) = (z^2 Sp (1 - Sp))/(d^2), N = (n_(non-cases))/(1 - prev)}
+\itemize{
+\item \eqn{Se, Sp}{Se, Sp}: expected sensitivity and specificity; \eqn{d}{d}: half-width; prev: prevalence among those recruited
+\item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
+}
+Source: Buderer, 1996.
+}
+
 \examples{
 ss_diagnostic(sens = 0.90, spec = 0.85, prev = 0.20, d = 0.05)
 ss_diagnostic(sens = 0.90, prev = 0.20, n = 500)
@@ -62,8 +75,8 @@ ss_diagnostic(sens = 0.90, sens0 = 0.80, prev = 0.30)
 }
 \references{
 Buderer NM. Statistical methodology: I. Incorporating the prevalence of
-disease into the sample size calculation for sensitivity and
-specificity. Acad Emerg Med. 1996;3(9):895-900.
+disease into the sample size calculation for sensitivity and specificity.
+Acad Emerg Med. 1996;3(9):895-900.
 
 Flahault A, Cadilhac M, Thomas G. Sample size calculation should be
 performed for design accuracy in diagnostic test studies. J Clin

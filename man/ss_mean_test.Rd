@@ -41,14 +41,28 @@ An \code{ss} object.
 \description{
 Sample size or power for testing one mean
 }
+\section{Formula}{
+
+\strong{Test of one mean}
+
+\deqn{n = \left(\frac{(z_{\alpha} + z_{\beta})\,\sigma}{\mu_a - \mu_0}\right)^2}{n = (((z_alpha + z_beta) sigma)/(mu_a - mu_0))^2}
+\deqn{\text{t version: smallest } n \text{ whose noncentral } t_{n-1} \text{ power reaches } 1 - \beta}{t version: smallest n whose noncentral t_(n-1) power reaches 1 - beta}
+\itemize{
+\item \eqn{\mu_0}{mu_0}: mean under the null hypothesis; \eqn{\mu_a}{mu_a}: anticipated mean; \eqn{\sigma}{sigma}: standard deviation
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Lachin, 1981; Chow et al., 2008.
+}
+
 \examples{
 ss_mean_test(mu0 = 6000, mua = 7000, sd = 1800, power = 0.9)          # 37
 ss_mean_test(mu0 = 6000, mua = 7000, sd = 1800, power = 0.9, method = "z")  # 35
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Lachin JM. Introduction to sample size determination and power analysis for
+clinical trials. Control Clin Trials. 1981;2(2):93-113.
 
-Chow SC, Shao J, Wang H. Sample size calculations in clinical research.
-2nd ed. Boca Raton: Chapman & Hall/CRC; 2008.
+Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+ed. Boca Raton: Chapman & Hall/CRC; 2008.
 }

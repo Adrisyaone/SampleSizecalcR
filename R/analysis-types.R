@@ -11,7 +11,7 @@
   if (x$approach != "power") stop("This works for hypothesis tests (power-based designs), not precision-based ones.", call. = FALSE)
   if (x$family == "cluster") stop("Use the individually randomised design inside ss_rct_cluster() for this analysis.", call. = FALSE)
   if (x$family %in% c("survival", "rct_survival") && x$unit == "events") stop("Give `p_event` so the design has a sample size in participants.", call. = FALSE)
-  fun <- get(x$fun, envir = asNamespace("sscalc"))
+  fun <- get(x$fun, envir = asNamespace("SampleSizeCalcR"))
   a <- .args_for_n(x)
   a <- a[names(a) %in% names(formals(fun))]
   if (x$family == "stepped_wedge") {

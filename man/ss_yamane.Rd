@@ -22,6 +22,18 @@ p = 0.5, z = 2 (about 95.4\% confidence) and the finite population
 correction; \code{\link[=ss_prevalence]{ss_prevalence()}} is preferred because it states its
 assumptions.
 }
+\section{Formula}{
+
+\strong{Yamane's simplified formula}
+
+\deqn{n = \frac{N}{1 + N e^2}}{n = (N)/(1 + N e^2)}
+\itemize{
+\item \eqn{N}{N}: population size
+\item \eqn{e}{e}: margin of error (assumes \eqn{p = 0.5}{p = 0.5} and 95\\% confidence)
+}
+Source: Yamane, 1967.
+}
+
 \examples{
 ss_yamane(N = 12000, d = 0.05)
 }

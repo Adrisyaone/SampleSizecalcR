@@ -46,9 +46,11 @@
 #' @param direction When solving for hr: `"below"` or `"above"` 1.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_survival")`
 #' @references
-#' Schoenfeld DA. Sample-size formula for the proportional-hazards
-#'   regression model. Biometrics. 1983;39(2):499-503.
+#' Schoenfeld DA. Sample-size formula for the proportional-hazards regression
+#'   model. Biometrics. 1983;39(2):499-503.
 #'
 #' Freedman LS. Tables of the number of patients required in clinical trials
 #'   using the logrank test. Stat Med. 1982;1(2):121-9.

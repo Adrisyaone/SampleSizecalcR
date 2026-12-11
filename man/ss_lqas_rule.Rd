@@ -34,12 +34,26 @@ rejected with probability at least 1 - alpha and a lot with proportion
 Example 19). The lot is accepted if at most d* sampled individuals have
 the characteristic.
 }
+\section{Formula}{
+
+\strong{Lot quality assurance sampling: decision rule}
+
+\deqn{n = \frac{\left(z_{\alpha}\sqrt{p_0 q_0} + z_{\beta}\sqrt{p_a q_a}\right)^2}{(p_0 - p_a)^2}}{n = ((z_alpha sqrt(p_0 q_0) + z_beta sqrt(p_a q_a))^2)/((p_0 - p_a)^2)}
+\deqn{d^{*} = \left\lfloor n p_0 - z_{\alpha}\sqrt{n p_0 q_0} \right\rfloor}{d^(*) = floor( n p_0 - z_alpha sqrt(n p_0 q_0) )}
+\itemize{
+\item \eqn{p_0}{p_0}: upper threshold; \eqn{p_a}{p_a}: lower threshold; \eqn{q = 1 - p}{q = 1 - p}
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Lemeshow & Taber, 1991.
+}
+
 \examples{
 # WHO Example 19: n = 10, d* = 2
 ss_lqas_rule(p0 = 0.5, pa = 0.1, power = 0.9)
 ss_lqas_rule(p0 = 0.5, pa = 0.1, power = 0.9, method = "exact")
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Lemeshow S, Taber S. Lot quality assurance sampling: single- and
+double-sampling plans. World Health Stat Q. 1991;44(3):115-32.
 }

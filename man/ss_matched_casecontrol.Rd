@@ -40,11 +40,23 @@ Dupont's (1988) method for 1:\code{controls} matching, allowing for the
 correlation \code{phi} between the exposure of a case and of its matched
 controls. Leave \code{n} or \code{power} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Matched case-control study (1:M)}
+
+\deqn{n = \frac{\left(z_{\beta}\sqrt{v_{\psi}} + z_{\alpha}\sqrt{v_{1}}\right)^2}{(E_{1} - E_{\psi})^2}}{n = ((z_beta sqrt(v_psi) + z_alpha sqrt(v_1))^2)/((E_1 - E_psi)^2)}
+\itemize{
+\item \eqn{n}{n}: number of matched sets; \eqn{E_{\psi}, v_{\psi}}{E_psi, v_psi}: expected value and variance of the number of exposed cases in discordant sets when the odds ratio is \eqn{\psi}{psi} (\eqn{\psi = 1}{psi = 1} under the null)
+\item Computed from the control exposure \eqn{p_0}{p_0}, the odds ratio, \eqn{M}{M} controls per case and the exposure correlation \eqn{\phi}{phi} within sets.
+}
+Source: Dupont, 1988.
+}
+
 \examples{
 ss_matched_casecontrol(or = 2, p0 = 0.3)
 ss_matched_casecontrol(or = 2, p0 = 0.3, controls = 3, phi = 0.1)
 }
 \references{
-Dupont WD. Power calculations for matched case-control studies.
-Biometrics. 1988;44(4):1157-68.
+Dupont WD. Power calculations for matched case-control studies. Biometrics.
+1988;44(4):1157-68.
 }

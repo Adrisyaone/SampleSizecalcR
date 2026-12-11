@@ -74,7 +74,7 @@ ss_checklist <- function(x, guideline = c("auto", "CONSORT", "SPIRIT", "STROBE",
   }
   is_cl <- x$family %in% c("cluster", "stepped_wedge") || any(vapply(x$adjustments, function(a) a$type == "deff", logical(1)))
   add("Clustering: ICC, cluster size and design effect", is_cl, if (is_cl) "Included" else "", na = !is_cl)
-  add("Software and version", TRUE, paste0("R ", x$r_version, ", sscalc ", x$version))
+  add("Software and version", TRUE, paste0("R ", x$r_version, ", SampleSizeCalcR ", x$version))
   out <- do.call(rbind, rows)
   item_ref <- switch(guideline, CONSORT = "CONSORT 2010 item 7a", SPIRIT = "SPIRIT 2013 item 14", STROBE = "STROBE item 10",
                      STARD = "STARD 2015 item 18")

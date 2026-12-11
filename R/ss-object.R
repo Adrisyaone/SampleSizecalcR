@@ -26,7 +26,7 @@
     inputs = inputs, params = params, power = power,
     target_power = target_power, alpha = alpha, sides = sides, conf = conf,
     method = method, method_label = method_label, formula = formula,
-    steps = steps, refs = refs, notes = notes, effect = effect,
+    steps = if (isTRUE(.pkg_cache$light)) NULL else steps, refs = refs, notes = notes, effect = effect,
     precision = precision, extra = extra,
     rounding = rounding %||% .opt("round", "ceiling"),
     version = .pkg_version(), r_version = paste(R.version$major, R.version$minor, sep = "."),
@@ -38,7 +38,7 @@
 
 # Replace unresolved match.arg() choice vectors by their first element.
 .clean_args <- function(fun, args) {
-  f <- tryCatch(get(fun, envir = asNamespace("sscalc")), error = function(e) NULL)
+  f <- tryCatch(get(fun, envir = asNamespace("SampleSizeCalcR")), error = function(e) NULL)
   if (is.null(f)) return(args)
   fm <- formals(f)
   for (nm in intersect(names(args), names(fm))) {
@@ -175,8 +175,8 @@ is_ss <- function(x) inherits(x, "ss")
 #' For two-group binary outcomes (two proportions, case-control, cohort and
 #' binary-outcome trials) `print()` also shows what the other standard
 #' formulas give (Fleiss, Kelsey, Fleiss with continuity correction), side by
-#' side as in OpenEpi. Turn these off with `options(sscalc.show_methods =
-#' FALSE)`, and the answer line with `options(sscalc.headline = FALSE)`.
+#' side as in OpenEpi. Turn these off with `options(SampleSizeCalcR.show_methods =
+#' FALSE)`, and the answer line with `options(SampleSizeCalcR.headline = FALSE)`.
 #'
 #' @param x,object An `ss` object.
 #' @param ... Ignored.
@@ -285,7 +285,7 @@ update.ss <- function(object, ..., .adjust = TRUE) {
   for (nm in names(changes)) {
     if (is.null(changes[[nm]])) args[nm] <- list(NULL) else args[[nm]] <- changes[[nm]]
   }
-  fun <- get(object$fun, envir = asNamespace("sscalc"))
+  fun <- get(object$fun, envir = asNamespace("SampleSizeCalcR"))
   args <- args[names(args) %in% names(formals(fun))]
   out <- do.call(fun, args)
   if (.adjust && out$solved_for == "n" && length(object$adjust_calls)) {

@@ -39,12 +39,26 @@ An \code{ss} object.
 z test of H0: rho1 = rho2 on Fisher's z scale (G*Power's "two independent
 Pearson r's"). Leave one of \code{n}, \code{power} or \code{r2} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Two independent correlations}
+
+\deqn{z = \frac{\operatorname{atanh}(r_1) - \operatorname{atanh}(r_2)}{\sqrt{\dfrac{1}{n_1 - 3} + \dfrac{1}{n_2 - 3}}}}{z = (atanh(r_1) - atanh(r_2))/(sqrt((1)/(n_1 - 3) + (1)/(n_2 - 3)))}
+\itemize{
+\item \eqn{r_1, r_2}{r_1, r_2}: correlations in the two groups; power from the normal distribution of \eqn{z}{z}
+}
+Source: Cohen, 1988; Fisher, 1921.
+}
+
 \examples{
 ss_two_correlations(r1 = 0.5, r2 = 0.3)
 }
 \references{
 Cohen J. Statistical power analysis for the behavioral sciences. 2nd ed.
 Hillsdale: Lawrence Erlbaum; 1988.
+
+Fisher RA. On the "probable error" of a coefficient of correlation deduced
+from a small sample. Metron. 1921;1:3-32.
 
 Faul F, Erdfelder E, Buchner A, Lang AG. Statistical power analyses using
 G*Power 3.1: tests for correlation and regression analyses. Behav Res

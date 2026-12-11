@@ -58,7 +58,7 @@ test_that("every design in the registry runs from its example call", {
   reg <- .registry()
   for (f in names(reg)) {
     cl <- .example_call(f)
-    x <- eval(parse(text = cl), envir = asNamespace("sscalc"))
+    x <- eval(parse(text = cl), envir = asNamespace("SampleSizeCalcR"))
     expect_s3_class(x, "ss")
   }
 })
@@ -76,7 +76,7 @@ test_that("print() opens with the answer", {
   expect_output(print(ss_two_props(0.15, 0.25, n = 100, power = NULL)), "Answer: power is .* with 200 participants")
   expect_output(print(ss_mcnemar(p10 = 0.25, p01 = 0.10)), "Answer: 120 pairs")
   expect_output(print(ss_prevalence(p = 0.2, n = 300)), "Answer: a precision of")
-  old <- options(sscalc.headline = FALSE)
+  old <- options(SampleSizeCalcR.headline = FALSE)
   on.exit(options(old))
   expect_false(any(grepl("Answer:", capture.output(print(ss_two_props(0.15, 0.25))))))
 })

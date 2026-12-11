@@ -9,11 +9,11 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-library(sscalc)
+library(SampleSizeCalcR)
 ```
 
 All 23 worked examples of Lwanga & Lemeshow (1991), *Sample Size
-Determination in Health Studies*, recomputed with sscalc. Where the manual
+Determination in Health Studies*, recomputed with SampleSizeCalcR. Where the manual
 used a particular variant, the call names it.
 
 ```{r}
@@ -42,8 +42,8 @@ ex <- list(
   "21" = list(169,  n1(ss_rate_test(0.4, 0.5, sides = 1, power = 0.9))),
   "22" = list(23,   n1(ss_two_rates(0.25, 0.10))),
   "23" = list(65,   n1(ss_two_rates(0.25, 0.10, duration = 5))))
-tab <- data.frame(example = names(ex), WHO = sapply(ex, `[[`, 1), sscalc = sapply(ex, `[[`, 2))
-tab$difference <- tab$sscalc - tab$WHO
+tab <- data.frame(example = names(ex), WHO = sapply(ex, `[[`, 1), SampleSizeCalcR = sapply(ex, `[[`, 2))
+tab$difference <- tab$SampleSizeCalcR - tab$WHO
 knitr::kable(tab, row.names = FALSE)
 ```
 
@@ -59,7 +59,7 @@ knitr::kable(tab, row.names = FALSE)
   gives 141 per group, which is what epiR and the book chapter use.
 
 Examples 2-4 round to the nearest whole number, as Tables 1-2 do;
-sscalc rounds up by default (97, 385 and 4610).
+SampleSizeCalcR rounds up by default (97, 385 and 4610).
 
 Example 19 comes from a normal approximation. The rule it gives (accept if
 2 or fewer of 10) has an exact type I error of 5.5%:

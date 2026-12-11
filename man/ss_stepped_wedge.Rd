@@ -65,6 +65,19 @@ The variance of the treatment effect is
 (\code{sd^2 (1 - icc) / cluster_size}), \verb{t2 = sd^2 icc}, and \code{U}, \code{W}, \code{V}
 sums over the design matrix. For a binary outcome \code{sd^2 = pbar (1 - pbar)}.
 }
+\section{Formula}{
+
+\strong{Stepped-wedge cluster randomised trial}
+
+\deqn{\operatorname{Var}(\hat\theta) = \frac{I\,\sigma^2\left(\sigma^2 + T\tau^2\right)}{(IU - W)\,\sigma^2 + \left(U^2 + ITU - TW - IV\right)\tau^2}}{Var(theta) = (I sigma^2(sigma^2 + T tau^2))/((IU - W) sigma^2 + (U^2 + ITU - TW - IV) tau^2)}
+\deqn{1 - \beta = \Phi\!\left(\frac{|\theta|}{\sqrt{\operatorname{Var}(\hat\theta)}} - z_{\alpha}\right)}{1 - beta = Phi((|theta|)/(sqrt(Var(theta))) - z_alpha)}
+\itemize{
+\item \eqn{I}{I}: clusters; \eqn{T}{T}: periods; \eqn{\sigma^2 = \sigma_e^2 / m}{sigma^2 = sigma_e^2 / m} (individual variance over cluster-period size); \eqn{\tau^2}{tau^2}: between-cluster variance
+\item \eqn{U = \sum_{ij} X_{ij}}{U = sum_ij X_ij}, \eqn{W = \sum_j (\sum_i X_{ij})^2}{W = sum_j (sum_i X_ij)^2}, \eqn{V = \sum_i (\sum_j X_{ij})^2}{V = sum_i (sum_j X_ij)^2}, with \eqn{X_{ij} = 1}{X_ij = 1} when cluster \eqn{i}{i} is treated in period \eqn{j}{j}
+}
+Source: Hussey & Hughes, 2007.
+}
+
 \examples{
 ss_stepped_wedge(delta = 5, sd = 15, icc = 0.05, cluster_size = 20, steps = 4)
 ss_stepped_wedge(p1 = 0.30, p2 = 0.20, icc = 0.02, cluster_size = 30, steps = 3)

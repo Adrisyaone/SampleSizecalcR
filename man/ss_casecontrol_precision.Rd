@@ -36,11 +36,25 @@ An \code{ss} object.
 The estimate should fall within \code{rel} x 100\% of the true odds ratio
 (WHO manual, estimating an odds ratio with specified relative precision).
 }
+\section{Formula}{
+
+\strong{Odds ratio with relative precision}
+
+\deqn{n = \frac{z^2\left[\dfrac{1}{p_1 q_1} + \dfrac{1}{k\,p_0 q_0}\right]}{\left[\ln(1 - \varepsilon)\right]^2}}{n = (z^2[(1)/(p_1 q_1) + (1)/(k p_0 q_0)])/([ln(1 - eps)]^2)}
+\itemize{
+\item \eqn{p_0}{p_0}: exposure among controls; \eqn{p_1}{p_1}: exposure among cases, from the odds ratio; \eqn{q = 1 - p}{q = 1 - p}
+\item \eqn{\varepsilon}{eps}: relative precision of the odds ratio
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
+}
+Source: O'Neill, 1984.
+}
+
 \examples{
 # WHO Example 14: 408 per group
 ss_casecontrol_precision(or = 2, p0 = 0.30, rel = 0.25)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+O'Neill RT. Sample sizes for estimation of the odds ratio in unmatched
+case-control studies. Am J Epidemiol. 1984;120(1):145-53.
 }

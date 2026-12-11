@@ -48,9 +48,10 @@
 #' @param method `"z"` (normal, as in the book chapter) or `"t"`.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_mean_precision")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Cochran WG. Sampling techniques. 3rd ed. New York: Wiley; 1977.
 #' @examples
 #' ss_mean_precision(sd = 450, d = 100)          # 78
 #' ss_mean_precision(sd = 1.5, rel = 0.05, mean = 11)   # 29
@@ -70,8 +71,8 @@ ss_mean_precision <- function(sd, d = NULL, rel = NULL, mean = NULL, conf = 0.95
   common <- list(fun = "ss_mean_precision", args = args, family = "mean_precision",
                  title = "Estimating a mean (precision-based)", approach = "precision",
                  groups = "Sample", conf = conf, method = method,
-                 method_label = if (method == "z") "Normal approximation (Lwanga & Lemeshow 1991)" else "t distribution",
-                 formula = "n = z^2 sd^2 / d^2", refs = "lwanga1991")
+                 method_label = if (method == "z") "Normal approximation (Cochran 1977)" else "t distribution",
+                 formula = "n = z^2 sd^2 / d^2", refs = "cochran1977")
   if (is.null(n)) {
     if (is.null(d) && is.null(rel)) stop("Give `d` or `rel` to solve for n, or `n`.", call. = FALSE)
     if (!is.null(rel)) {
@@ -109,12 +110,14 @@ ss_mean_precision <- function(sd, d = NULL, rel = NULL, mean = NULL, conf = 0.95
 #' @param direction When solving for mua: `"above"` or `"below"` mu0.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_mean_test")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Lachin JM. Introduction to sample size determination and power analysis for
+#'   clinical trials. Control Clin Trials. 1981;2(2):93-113.
 #'
-#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research.
-#'   2nd ed. Boca Raton: Chapman & Hall/CRC; 2008.
+#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+#'   ed. Boca Raton: Chapman & Hall/CRC; 2008.
 #' @examples
 #' ss_mean_test(mu0 = 6000, mua = 7000, sd = 1800, power = 0.9)          # 37
 #' ss_mean_test(mu0 = 6000, mua = 7000, sd = 1800, power = 0.9, method = "z")  # 35
@@ -142,7 +145,7 @@ ss_mean_test <- function(mu0, mua = NULL, sd, alpha = 0.05, power = 0.80,
                  alpha = alpha, sides = sides, method = method,
                  method_label = .mean_method_label(method),
                  formula = "n = ((z_a + z_b) sd / (mua - mu0))^2 (z); t: iterate until power is reached",
-                 refs = c("lwanga1991", "chow2008"))
+                 refs = c("lachin1981", "chow2008"))
   if (target == "n") {
     if (mua == mu0) stop("`mua` must differ from `mu0`.", call. = FALSE)
     n0 <- .mean_n(mua - mu0, sd, sd, 1, alpha, sides, power, method, "one")
@@ -182,12 +185,14 @@ ss_mean_test <- function(mu0, mua = NULL, sd, alpha = 0.05, power = 0.80,
 #' @param labels Group names.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_two_means")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Lachin JM. Introduction to sample size determination and power analysis for
+#'   clinical trials. Control Clin Trials. 1981;2(2):93-113.
 #'
-#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research.
-#'   2nd ed. Boca Raton: Chapman & Hall/CRC; 2008.
+#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+#'   ed. Boca Raton: Chapman & Hall/CRC; 2008.
 #' @examples
 #' ss_two_means(mu1 = 8, mu2 = 5, sd = 6)                 # 64 per group
 #' ss_two_means(mu1 = 8, mu2 = 5, sd = 6, method = "z")   # 63 per group
@@ -225,7 +230,7 @@ ss_two_means <- function(delta = NULL, sd, sd2 = NULL, mu1 = NULL, mu2 = NULL,
                  alpha = alpha, sides = sides, method = method,
                  method_label = .mean_method_label(method),
                  formula = "n1 = (z_a + z_b)^2 (sd1^2 + sd2^2 / k) / delta^2 (z); t: iterate",
-                 refs = c("lwanga1991", "chow2008"))
+                 refs = c("lachin1981", "chow2008"))
   if (target == "n") {
     n1 <- .mean_n(delta, sd, sd2, k, alpha, sides, power, method, "two")
     x <- do.call(.new_ss, c(common, list(solved_for = "n", n_raw = c(n1, k * n1), rounding = rounding,
@@ -258,9 +263,11 @@ ss_two_means <- function(delta = NULL, sd, sd2 = NULL, mu1 = NULL, mu2 = NULL,
 #' @param labels Group names.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_two_means_precision")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Julious SA. Sample sizes for clinical trials with normal data. Stat Med.
+#'   2004;23(12):1921-86.
 #' @examples
 #' ss_two_means_precision(sd = 1.4, sd2 = 1.6, d = 0.5)   # 70 per group
 #' @export
@@ -281,8 +288,8 @@ ss_two_means_precision <- function(sd, sd2 = NULL, d = NULL, conf = 0.95,
   common <- list(fun = "ss_two_means_precision", args = args, family = "two_means_precision",
                  title = "Difference between two means (precision-based)", approach = "precision",
                  groups = labels, conf = conf, method = "z",
-                 method_label = "Normal approximation (Lwanga & Lemeshow 1991)",
-                 formula = "n = z^2 (sd1^2 + sd2^2 / k) / d^2", refs = "lwanga1991")
+                 method_label = "Normal approximation (Julious 2004)",
+                 formula = "n = z^2 (sd1^2 + sd2^2 / k) / d^2", refs = "julious2004")
   if (target == "n") {
     d <- .as_pos(d, "d")
     n1 <- z^2 * V / d^2
@@ -310,9 +317,11 @@ ss_two_means_precision <- function(sd, sd2 = NULL, d = NULL, conf = 0.95,
 #' @param method `"t"` or `"z"`.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_paired_means")`
 #' @references
-#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research.
-#'   2nd ed. Boca Raton: Chapman & Hall/CRC; 2008.
+#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+#'   ed. Boca Raton: Chapman & Hall/CRC; 2008.
 #' @examples
 #' ss_paired_means(delta = 2, sd = 5, rho = 0.6)
 #' @export

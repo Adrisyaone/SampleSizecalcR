@@ -1,8 +1,7 @@
 library(shiny)
 library(bslib)
-library(sscalc)
 
-options(sscalc.ascii = FALSE)
+options(SampleSizeCalcR.ascii = FALSE)
 has_dt <- requireNamespace("DT", quietly = TRUE)
 # Some DT builds (e.g. Debian's) lack the Bootstrap stylesheets; fall back to the plain DataTables style there
 dt_style <- if (has_dt && nzchar(system.file("htmlwidgets/lib/datatables/css/dataTables.bootstrap5.min.css", package = "DT"))) "auto" else "default"
@@ -28,7 +27,7 @@ render_tab <- function(f) {
 }
 
 js <- "
-function sscalcCopy(id){
+function appCopy(id){
   var el = document.getElementById(id);
   if (!el) return;
   navigator.clipboard.writeText(el.innerText).then(function(){
@@ -41,17 +40,20 @@ function sscalcCopy(id){
 page_start <- nav_panel("Start", value = "start", icon = icon("compass"),
   div(class = "hero",
     h2("Sample size, power and the methods paragraph"),
-    p("Describe your study and the app recommends a design, calculates the sample size, explores scenarios and uncertainty, and writes the sample size section for your protocol or paper. Formulas follow the WHO manual (Lwanga & Lemeshow, 1991); all 23 of its worked examples are reproduced (see About). G*Power's tests, diagnostic accuracy, agreement, crossover, matched and stepped-wedge designs are included too.")),
+    p("Describe your study below. The app recommends a design, calculates the sample size, and writes the sample size paragraph for your protocol or paper."),
+    p(class = "hero-sub", "Every result shows its formula and the original paper it comes from (Calculate page, Formula and source tab).")),
   layout_columns(col_widths = c(5, 7),
     card(card_header("1. Describe your study"),
       selectInput("a_design", "Study design",
         list("Observational" = c("Survey or cross-sectional" = "survey", "Case-control" = "case-control",
                                  "Matched case-control" = "matched case-control", "Cohort" = "cohort"),
              "Trials" = c("Randomised trial (parallel groups)" = "trial", "Crossover trial" = "crossover",
-                          "Stepped-wedge cluster trial" = "stepped wedge"),
-             "Diagnostic and agreement" = c("Diagnostic accuracy (sensitivity, specificity)" = "diagnostic",
-                                            "ROC curve (AUC)" = "roc", "Agreement between raters (kappa)" = "agreement"),
-             "Association" = c("Correlation" = "correlation", "Regression" = "regression"),
+                          "Stepped-wedge cluster trial" = "stepped wedge", "Single-arm phase II trial" = "phase2"),
+             "Diagnostic, reliability and agreement" = c("Diagnostic accuracy (sensitivity, specificity)" = "diagnostic",
+                                            "ROC curve (AUC)" = "roc", "Reliability (intraclass correlation)" = "reliability",
+                                            "Agreement (kappa, or Bland-Altman limits)" = "agreement"),
+             "Association and prediction" = c("Correlation" = "correlation", "Regression" = "regression",
+                                              "Developing a prediction model" = "prediction"),
              "Other" = c("Lot quality assurance sampling (LQAS)" = "lqas"))),
       # Each question below appears only when it can change the recommendation
       uiOutput("a_outcome_ui"),
@@ -93,6 +95,7 @@ page_calc <- nav_panel("Calculate", value = "calc", icon = icon("calculator"),
     card(card_header("Result"), verbatimTextOutput("result")),
     navset_card_tab(
       nav_panel("Power or precision curve", plotOutput("curve", height = "340px")),
+      nav_panel("Formula and source", withMathJax(uiOutput("formula_ui"))),
       nav_panel("Step by step", verbatimTextOutput("explain")),
       nav_panel("Formula variants", p(class = "text-muted small", "The same design under every available formula, so you can see how much the choice matters."), verbatimTextOutput("methods_cmp")),
       nav_panel("Reviewer checks", uiOutput("checks"))
@@ -294,24 +297,31 @@ page_report <- nav_panel("Report & code", value = "report", icon = icon("file-ex
 )
 
 page_about <- nav_panel("About", value = "about", icon = icon("circle-info"),
-  layout_columns(col_widths = c(5, 7),
-    card(card_header("About sscalc"),
+  layout_columns(col_widths = c(-2, 8, -2),
+    card(card_header("About SampleSizeCalcR"),
       p("Every design solves for the sample size, the power, or the smallest detectable effect. Adjustments (finite population, design effect, non-response, dropout) are applied in a fixed order and recorded for the methods text."),
       p("Formula variants are explicit: the default matches epiR and power.prop.test; the WHO variant reproduces the manual's tables; continuity-corrected, arcsine and exact versions are available."),
       p("Validation: all 23 WHO worked examples, every example in the Biostatistics with R chapter, cross-checks against stats::power.prop.test, power.t.test, epiR and pwr, and simulation."),
       verbatimTextOutput("about_version"),
-      h6("How to cite"), verbatimTextOutput("about_cite")),
-    card(card_header("The WHO manual's 23 worked examples"), tableOutput("who_tab")))
+      h6("How to cite"), verbatimTextOutput("about_cite"),
+      h6("Developer"),
+      p(class = "mb-1", tags$b("Bikram Adhikari"), br(), "PhD candidate, University of Memphis"),
+      p(icon("envelope"), " ", tags$a(href = "mailto:bikram.adhikariadhitya@gmail.com", "bikram.adhikariadhitya@gmail.com"), br(),
+        icon("github"), " ", tags$a(href = "https://github.com/Adrisyaone", target = "_blank", "github.com/Adrisyaone"))))
 )
 
-ui <- page_navbar(
-  id = "main", theme = theme, fillable = FALSE, collapsible = TRUE, bg = "#1F3B5C", inverse = TRUE,
-  title = tags$span(tags$b("sscalc"), tags$span(class = "brand-sub", " sample size & power")),
-  window_title = "sscalc: sample size and power",
+# bslib 0.9 moved the navbar colours into navbar_options(); older versions take them directly
+navbar_args <- if (utils::packageVersion("bslib") >= "0.9.0") {
+  list(navbar_options = bslib::navbar_options(bg = "#1F3B5C", theme = "dark", collapsible = TRUE))
+} else list(bg = "#1F3B5C", inverse = TRUE, collapsible = TRUE)
+ui <- do.call(page_navbar, c(navbar_args, list(
+  id = "main", theme = theme, fillable = FALSE,
+  title = tags$span(tags$b("SampleSizeCalcR"), tags$span(class = "brand-sub", " sample size & power")),
+  window_title = "SampleSizeCalcR: sample size and power",
   header = tags$head(tags$link(rel = "icon", href = "data:,"), tags$link(rel = "stylesheet", href = "styles.css"), tags$script(HTML(js))),
   page_start, page_calc, page_scen, page_unc, page_bayes, page_cmp, page_write, page_report,
   nav_spacer(), page_about
-)
+)))
 
 # ---- server ------------------------------------------------------------------------------
 
@@ -419,6 +429,17 @@ server <- function(input, output, session) {
       if (is.null(r)) w else conditionalPanel(arg_condition(r), w)
     }))
   })
+  # The formula behind the current result, typeset with MathJax, with its original source
+  output$formula_ui <- renderUI({
+    x <- ok_or_validate(current())
+    f <- ss_formula(x)
+    inline <- function(s) gsub("\\$([^$]+)\\$", "\\\\(\\1\\\\)", s)
+    withMathJax(tagList(lapply(f, function(e) div(class = "formula-block",
+      h6(e$title),
+      lapply(e$tex, function(t) div(paste0("$$", t, "$$"))),
+      if (length(e$where)) tags$ul(class = "small", lapply(e$where, function(w) tags$li(inline(w)))),
+      if (length(e$refs)) p(class = "small text-muted", "Source: ", paste(.ref_text_app(e$refs), collapse = "; "))))))
+  })
   output$solve_multi <- reactive(length(solve_choices(input$fun)) > 1)
   output$cl_able <- reactive(input$fun %in% cluster_funs)
   output$adj_any <- reactive(show_attr() || show_deff() || show_N())
@@ -476,7 +497,7 @@ server <- function(input, output, session) {
     a <- safely(args())
     if (is_err(a)) return(a)
     req(length(a) > 0)
-    f <- get(input$fun, envir = asNamespace("sscalc"))
+    f <- get(input$fun, envir = asNamespace("SampleSizeCalcR"))
     safely({
       x <- suppressMessages(do.call(f, a[names(a) %in% names(formals(f))]))
       if (x$solved_for == "n") {
@@ -688,7 +709,7 @@ server <- function(input, output, session) {
     x <- current()
     if (is.null(x) || is_err(x)) return(div(class = "alert alert-warning", "Set up a power-based design on the Calculate page."))
     base <- if (x$family == "cluster") x$extra$base else x
-    info <- safely(sscalc:::.effect_info(base))
+    info <- safely(pkg_internal(".effect_info")(base))
     if (is_err(info) || base$approach != "power") return(div(class = "alert alert-warning", "Assurance needs a power-based design with one effect (two groups, trials, case-control, cohort, survival)."))
     div(class = "alert alert-light small", sprintf("Effect: %s. Assumed value %s; null value %s.", effect_label(info$arg),
         format(signif(info$value, 4)), format(signif(info$null, 4))))
@@ -697,13 +718,13 @@ server <- function(input, output, session) {
     x <- current()
     if (is.null(x) || is_err(x)) return(FALSE)
     base <- if (x$family == "cluster") x$extra$base else x
-    base$approach == "power" && !is_err(safely(sscalc:::.effect_info(base)))
+    base$approach == "power" && !is_err(safely(pkg_internal(".effect_info")(base)))
   })
   outputOptions(output, "b_ok", suspendWhenHidden = FALSE)
   b_prior <- reactive({
     x <- current()
     base <- if (x$family == "cluster") x$extra$base else x
-    info <- sscalc:::.effect_info(base)
+    info <- pkg_internal(".effect_info")(base)
     m <- if (blank(input$b_mean)) info$value else input$b_mean
     s <- if (blank(input$b_sd)) abs(info$value - info$null) / 2 else input$b_sd
     list(base = base, prior = prior_for(info$arg, m, s))
@@ -727,11 +748,13 @@ server <- function(input, output, session) {
     if (is.null(b) || is_err(b)) return(NULL)
     tagList(stale_note(b, "Bayesian results"), h6("Paragraph"), div(class = "methods-text", p(ss_write(b, outcome = txt_or_null(input$w_outcome), source = txt_or_null(input$w_source)))))
   })
-  observeEvent(input$bp_run, {
-    output$bp_print <- renderPrint({
-      r <- safely(ss_bayes_precision("proportion", len = input$bp_len, level = input$bp_level, criterion = input$bp_crit, prior = c(input$bp_a, input$bp_b)))
-      if (is_err(r)) cat(r$msg) else print(r)
-    })
+  bp_res <- eventReactive(input$bp_run, {
+    safely(ss_bayes_precision("proportion", len = input$bp_len, level = input$bp_level, criterion = input$bp_crit, prior = c(input$bp_a, input$bp_b)))
+  })
+  output$bp_print <- renderPrint({
+    if (!isTruthy(input$bp_run)) return(cat("Set the interval and prior, then press Calculate."))
+    r <- bp_res()
+    if (is_err(r)) cat(r$msg) else print(r)
   })
 
   # Compare designs --------------------------------------------------------------------------------
@@ -841,7 +864,7 @@ server <- function(input, output, session) {
     x <- ok_or_validate(current())
     cat(unclass(ss_code(x)))
     sc <- sc_res()
-    if (fresh(sc)) cat("\n\n# Scenarios\n", sub("^library\\(sscalc\\)\n", "", unclass(ss_code(sc))), sep = "")
+    if (fresh(sc)) cat("\n\n# Scenarios\n", sub("^library\\(SampleSizeCalcR\\)\n", "", unclass(ss_code(sc))), sep = "")
   })
   # Offer to include only the analyses that have been run on the current design
   output$r_include_ui <- renderUI({
@@ -868,18 +891,18 @@ server <- function(input, output, session) {
     content = function(file) {
       x <- ok_or_validate(current())
       withProgress(message = "Writing the report", {
-        out <- do.call(ss_report, c(list(x, file.path(tempdir(), paste0("sscalc_report.", input$r_format)),
+        out <- do.call(ss_report, c(list(x, file.path(tempdir(), paste0("SampleSizeCalcR_report.", input$r_format)),
                                          title = input$r_title, author = txt_or_null(input$r_author), open = FALSE),
                                     writer_args(), report_extras()))
       })
       file.copy(out, file, overwrite = TRUE)
     })
   output$r_bundle <- downloadHandler(
-    filename = "sscalc_bundle.zip",
+    filename = "SampleSizeCalcR_bundle.zip",
     content = function(file) {
       x <- ok_or_validate(current())
       withProgress(message = "Preparing the bundle", {
-        z <- do.call(ss_bundle, c(list(x, file.path(tempdir(), "sscalc_bundle.zip")), writer_args(), report_extras()))
+        z <- do.call(ss_bundle, c(list(x, file.path(tempdir(), "SampleSizeCalcR_bundle.zip")), writer_args(), report_extras()))
       })
       file.copy(z, file, overwrite = TRUE)
     })
@@ -926,9 +949,8 @@ server <- function(input, output, session) {
   output$load_msg <- renderText(load_msg())
 
   # About ------------------------------------------------------------------------------------------
-  output$about_version <- renderText(paste0("sscalc ", as.character(utils::packageVersion("sscalc")), " | ", R.version.string))
+  output$about_version <- renderText(paste0("SampleSizeCalcR ", as.character(utils::packageVersion("SampleSizeCalcR")), " | ", R.version.string))
   output$about_cite <- renderText(paste(unclass(ss_cite(character(), style = "apa")), collapse = "\n"))
-  output$who_tab <- renderTable(who_table(), digits = 0, striped = TRUE, hover = TRUE, spacing = "s")
 }
 
 shinyApp(ui, server)

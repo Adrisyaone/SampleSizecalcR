@@ -49,6 +49,31 @@ Hsieh, Bloch and Larsen (1998): the odds ratio for a continuous predictor
 covariates through the variance inflation \code{1 / (1 - r2_other)}.
 Leave one of \code{n}, \code{power} or \code{or} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Logistic regression: continuous predictor}
+
+\deqn{n = \frac{(z_{\alpha} + z_{\beta})^2}{p\,(1 - p)\,\beta^{*2}} \cdot \frac{1}{1 - R^2}}{n = ((z_alpha + z_beta)^2)/(p (1 - p) beta^(*2)) * (1)/(1 - R^2)}
+\itemize{
+\item \eqn{p}{p}: event probability at the mean of the predictor; \eqn{\beta^{*} = \ln OR}{beta^(*) = ln OR} per standard deviation of the predictor
+\item \eqn{R^2}{R^2}: squared multiple correlation of the predictor with the other covariates
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Hsieh et al., 1998.
+
+\strong{Logistic regression: binary predictor}
+
+\deqn{n = \frac{\left(z_{\alpha}\sqrt{\bar p \bar q / B} + z_{\beta}\sqrt{p_1 q_1 + p_2 q_2 (1 - B)/B}\right)^2}{(p_1 - p_2)^2\,(1 - B)} \cdot \frac{1}{1 - R^2}}{n = ((z_alpha sqrt( p q / B) + z_beta sqrt(p_1 q_1 + p_2 q_2 (1 - B)/B))^2)/((p_1 - p_2)^2 (1 - B)) * (1)/(1 - R^2)}
+\deqn{\bar p = (1 - B)\,p_1 + B\,p_2}{p = (1 - B) p_1 + B p_2}
+\itemize{
+\item \eqn{p_1, p_2}{p_1, p_2}: event probabilities in the unexposed and exposed; \eqn{B}{B}: proportion exposed
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Hsieh et al., 1998.
+}
+
 \examples{
 ss_logistic(or = 1.5, p0 = 0.2)
 ss_logistic(or = 2, p0 = 0.1, predictor = "binary", prop_exposed = 0.3)

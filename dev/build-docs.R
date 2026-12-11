@@ -1,12 +1,12 @@
 #!/usr/bin/env Rscript
-# Build the sscalc reference manual: one self-contained HTML file and a PDF.
+# Build the SampleSizeCalcR reference manual: one self-contained HTML file and a PDF.
 #
 # Run from the package folder (the one holding DESCRIPTION), after installing
 # the package, because the examples and the validation appendix run it:
 #
 #   Rscript dev/build-docs.R
 #
-# Output: docs-build/sscalc-reference.html and docs-build/sscalc-reference.pdf
+# Output: docs-build/SampleSizeCalcR-reference.html and docs-build/SampleSizeCalcR-reference.pdf
 #
 # Everything comes from the package itself: the help files in man/ (run
 # roxygen2::roxygenise() first so they match the code), the groups in
@@ -112,7 +112,7 @@ cite_cell <- function(t) {
 alias_topic <- unlist(lapply(topics, function(t) stats::setNames(rep(t, length(aliases[[t]])), aliases[[t]])))
 # A neutral target, rewritten to an in-document anchor below (R's own "../../pkg/html/" form is resolved
 # against an installed help system and fails for a standalone file)
-Links <- stats::setNames(paste0("sscalc-topic/", alias_topic, ".html"), names(alias_topic))
+Links <- stats::setNames(paste0("SampleSizeCalcR-topic/", alias_topic, ".html"), names(alias_topic))
 topic_html <- function(t) {
   f <- tempfile(fileext = ".html")
   utils::capture.output(suppressWarnings(suppressMessages(
@@ -121,7 +121,7 @@ topic_html <- function(t) {
   h <- sub("(?s)^.*?(<h2)", "\\1", h, perl = TRUE)
   h <- sub("(?s)<hr />\\s*<div style=\"text-align: center;\">\\[Package.*$", "", h, perl = TRUE)
   h <- sub("(?s)</div>\\s*</body>.*$", "", h, perl = TRUE)
-  h <- gsub("href=\"sscalc-topic/([^\"#]+)\\.html\"", "href=\"#topic-\\1\"", h)
+  h <- gsub("href=\"SampleSizeCalcR-topic/([^\"#]+)\\.html\"", "href=\"#topic-\\1\"", h)
   h <- gsub("<a href=\"[^#][^\"]*\">([^<]*)</a>", "\\1", h)
   h <- gsub("<h3", "<h4", h, fixed = TRUE)
   h <- gsub("</h3>", "</h4>", h, fixed = TRUE)
@@ -221,7 +221,7 @@ references <- paste0(
 
 # ---- 5 Appendices -------------------------------------------------------------------------------
 opts <- data.frame(
-  Option = c("<code>sscalc.round</code>", "<code>sscalc.ascii</code>", "<code>sscalc.templates</code>"),
+  Option = c("<code>SampleSizeCalcR.round</code>", "<code>SampleSizeCalcR.ascii</code>", "<code>SampleSizeCalcR.templates</code>"),
   Default = c("<code>\"ceiling\"</code>", "<code>FALSE</code>", "the package's <code>methods_en.txt</code>"),
   Effect = c("How sample sizes are rounded: <code>\"ceiling\"</code> (up), <code>\"nearest\"</code> or <code>\"none\"</code>.",
              "Print plain ASCII instead of the plus-minus sign and rule lines.",
@@ -232,9 +232,9 @@ who <- tryCatch({
   env <- new.env()
   sys.source(file.path("inst", "app", "R", "helpers.R"), envir = env)
   w <- env$who_table()
-  w$Match <- ifelse(w$`WHO manual` == w$sscalc, "same", "see note")
+  w$Match <- ifelse(w$`WHO manual` == w$SampleSizeCalcR, "same", "see note")
   w$`WHO manual` <- format(w$`WHO manual`, big.mark = ",")
-  w$sscalc <- format(w$sscalc, big.mark = ",")
+  w$SampleSizeCalcR <- format(w$SampleSizeCalcR, big.mark = ",")
   html_table(w, "who")
 }, error = function(e) paste0("<p>Could not compute the table: ", esc(conditionMessage(e)), "</p>"))
 
@@ -250,7 +250,7 @@ vig_df <- data.frame(
 appendix <- paste0(
   tag("h1", "5. Appendices", id = "appendices"),
   tag("h2", "A. Options", id = "app-options"),
-  "<p>Set with <code>options()</code>, for example <code>options(sscalc.round = \"nearest\")</code>.</p>",
+  "<p>Set with <code>options()</code>, for example <code>options(SampleSizeCalcR.round = \"nearest\")</code>.</p>",
   html_table(opts),
   tag("h2", "B. Validation against the WHO manual", id = "app-who"),
   "<p>The 23 worked examples of Lwanga and Lemeshow (1991), recalculated by this version of ", pkg,

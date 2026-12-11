@@ -6,7 +6,7 @@
 }
 
 .call_string <- function(fun, args) {
-  f <- get(fun, envir = asNamespace("sscalc"))
+  f <- get(fun, envir = asNamespace("SampleSizeCalcR"))
   fm <- formals(f)
   keep <- character()
   for (nm in names(args)) {
@@ -25,14 +25,14 @@
 #' R code that reproduces a result
 #'
 #' @param x An `ss` or `ss_scenarios` object.
-#' @param library Include `library(sscalc)`?
+#' @param library Include `library(SampleSizeCalcR)`?
 #' @return A character string of class `ss_code` (prints as code).
 #' @examples
 #' x <- ss_two_props(p1 = 0.15, p2 = 0.25) |> ss_adjust(dropout = 0.1)
 #' ss_code(x)
 #' @export
 ss_code <- function(x, library = TRUE) {
-  lines <- if (library) "library(sscalc)" else character()
+  lines <- if (library) "library(SampleSizeCalcR)" else character()
   if (inherits(x, "ss_scenarios")) {
     dots <- c(attr(x, "fixed"), lapply(attr(x, "varied"), function(v) {
       vals <- unique(as.data.frame(unclass(x))[[v]])
@@ -78,11 +78,11 @@ print.ss_code <- function(x, ...) {
   a <- x$args
   is_null <- vapply(a, is.null, logical(1))
   # NULLs that differ from the default (e.g. power = NULL to solve for power) must survive the round trip
-  fm <- tryCatch(formals(get(x$fun, envir = asNamespace("sscalc"))), error = function(e) list())
+  fm <- tryCatch(formals(get(x$fun, envir = asNamespace("SampleSizeCalcR"))), error = function(e) list())
   keep_null <- names(a)[is_null & names(a) %in% names(fm) &
                           !vapply(names(a), function(nm) nm %in% names(fm) && is.null(fm[[nm]]), logical(1))]
   a <- a[!is_null]
-  out <- list(sscalc_version = x$version, created = format(x$created, "%Y-%m-%d %H:%M:%S %Z"),
+  out <- list(SampleSizeCalcR_version = x$version, created = format(x$created, "%Y-%m-%d %H:%M:%S %Z"),
               fun = x$fun, args = a, adjust = x$adjust_calls)
   if (length(keep_null)) out$null_args <- keep_null
   if (x$family == "cluster") {
@@ -138,7 +138,7 @@ ss_load <- function(file) {
 }
 
 .rebuild <- function(lst) {
-  f <- get(lst$fun, envir = asNamespace("sscalc"))
+  f <- get(lst$fun, envir = asNamespace("SampleSizeCalcR"))
   a <- lst$args
   for (nm in lst$null_args) a[nm] <- list(NULL)
   if (!is.null(lst$base)) a$x <- .rebuild(lst$base)

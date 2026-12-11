@@ -39,6 +39,19 @@ pairs). Give the proportions of discordant pairs \code{p10} and \code{p01}, or t
 odds ratio \code{or = p10 / p01} with the total discordant proportion \code{p_disc}.
 Leave \code{n} or \code{power} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Paired proportions (McNemar test)}
+
+\deqn{n = \frac{\left(z_{\alpha}\sqrt{\psi} + z_{\beta}\sqrt{\psi - \delta^2}\right)^2}{\delta^2}, \qquad \psi = p_{10} + p_{01}, \quad \delta = p_{10} - p_{01}}{n = ((z_alpha sqrt(psi) + z_beta sqrt(psi - delta^2))^2)/(delta^2), psi = p_10 + p_01, delta = p_10 - p_01}
+\itemize{
+\item \eqn{p_{10}, p_{01}}{p_10, p_01}: probabilities of the two kinds of discordant pair
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Connor, 1987.
+}
+
 \examples{
 ss_mcnemar(p10 = 0.25, p01 = 0.10)
 ss_mcnemar(or = 2.5, p_disc = 0.35)

@@ -9,7 +9,7 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
-library(sscalc)
+library(SampleSizeCalcR)
 ```
 
 `ss_scenarios()` runs any design over every combination of the values you

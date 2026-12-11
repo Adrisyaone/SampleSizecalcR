@@ -52,6 +52,17 @@ the within and interaction effects and \verb{f^2 N m / (1 + (m - 1) rho)} for
 the between effect, with \code{N} the total sample size and \code{m} the number of
 measurements (Faul et al. 2007).
 }
+\section{Formula}{
+
+\strong{Repeated-measures ANOVA}
+
+\deqn{\lambda_{\text{within}} = \frac{f^2 N m\,\epsilon}{1 - \rho}, \qquad \lambda_{\text{between}} = \frac{f^2 N m}{1 + (m - 1)\rho}}{lambda_within = (f^2 N m eps)/(1 - rho), lambda_between = (f^2 N m)/(1 + (m - 1) rho)}
+\itemize{
+\item \eqn{m}{m}: measurements per person; \eqn{\rho}{rho}: correlation between them; \eqn{\epsilon}{eps}: nonsphericity correction; power from the noncentral F
+}
+Source: Faul et al., 2007.
+}
+
 \examples{
 ss_anova_rm(f = 0.25, measures = 3)
 ss_anova_rm(f = 0.25, groups = 2, measures = 4, effect = "interaction")

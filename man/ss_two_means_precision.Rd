@@ -36,10 +36,24 @@ An \code{ss} object.
 \description{
 Sample size to estimate a difference between two means (precision-based)
 }
+\section{Formula}{
+
+\strong{Difference between two means: precision}
+
+\deqn{n_A = \frac{z^2\left(\sigma_A^2 + \sigma_B^2 / k\right)}{d^2}}{n_A = (z^2(sigma_A^2 + sigma_B^2 / k))/(d^2)}
+\itemize{
+\item \eqn{\sigma_A, \sigma_B}{sigma_A, sigma_B}: standard deviations
+\item \eqn{d}{d}: half-width of the interval for the difference
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
+}
+Source: Julious, 2004.
+}
+
 \examples{
 ss_two_means_precision(sd = 1.4, sd2 = 1.6, d = 0.5)   # 70 per group
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Julious SA. Sample sizes for clinical trials with normal data. Stat Med.
+2004;23(12):1921-86.
 }

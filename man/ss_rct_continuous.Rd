@@ -79,19 +79,64 @@ An \code{ss} object.
 Superiority, non-inferiority or equivalence on the difference in means,
 with optional baseline adjustment (ANCOVA) or change scores.
 }
+\section{Formula}{
+
+\strong{Two means}
+
+\deqn{n_A = \frac{(z_{\alpha} + z_{\beta})^2\left(\sigma_A^2 + \sigma_B^2 / k\right)}{\Delta^2}}{n_A = ((z_alpha + z_beta)^2(sigma_A^2 + sigma_B^2 / k))/(Delta^2)}
+\deqn{\text{t version: smallest } n_A \text{ whose noncentral } t \text{ power reaches } 1 - \beta}{t version: smallest n_A whose noncentral t power reaches 1 - beta}
+\itemize{
+\item \eqn{\Delta}{Delta}: difference in means to detect; \eqn{\sigma_A, \sigma_B}{sigma_A, sigma_B}: standard deviations
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Lachin, 1981; Chow et al., 2008.
+
+\strong{Adjustment for a baseline measurement}
+
+\deqn{\sigma^2_{\text{ANCOVA}} = \sigma^2\,(1 - \rho^2), \qquad \sigma^2_{\text{change}} = 2\,\sigma^2\,(1 - \rho)}{sigma^2_ANCOVA = sigma^2 (1 - rho^2), sigma^2_change = 2 sigma^2 (1 - rho)}
+\itemize{
+\item \eqn{\rho}{rho}: correlation between baseline and follow-up; the adjusted variance replaces \eqn{\sigma^2}{sigma^2} in the formula above
+}
+Source: Borm et al., 2007.
+
+\strong{Non-inferiority, two means}
+
+\deqn{n_C = \frac{(z_{1-\alpha} + z_{1-\beta})^2\left(\sigma_C^2 + \sigma_T^2 / k\right)}{(\Delta + M)^2}}{n_C = ((z_(1-alpha) + z_(1-beta))^2(sigma_C^2 + sigma_T^2 / k))/((Delta + M)^2)}
+\itemize{
+\item \eqn{\Delta}{Delta}: expected difference (intervention minus control, higher is better); \eqn{M}{M}: margin
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item With the t distribution, n is the smallest value whose noncentral t power reaches the target.
+}
+Source: Julious, 2004; Chow et al., 2008.
+
+\strong{Equivalence, two means (two one-sided tests)}
+
+\deqn{1 - \beta = \Phi\!\left(\frac{M - \Delta}{\mathrm{SE}} - z_{1-\alpha}\right) + \Phi\!\left(\frac{M + \Delta}{\mathrm{SE}} - z_{1-\alpha}\right) - 1}{1 - beta = Phi((M - Delta)/(SE) - z_(1-alpha)) + Phi((M + Delta)/(SE) - z_(1-alpha)) - 1}
+\deqn{\mathrm{SE} = \sqrt{\frac{\sigma_C^2}{n_C} + \frac{\sigma_T^2}{k\,n_C}}}{SE = sqrt((sigma_C^2)/(n_C) + (sigma_T^2)/(k n_C))}
+\itemize{
+\item \eqn{M}{M}: equivalence margin; with the t distribution \eqn{\Phi}{Phi} and \eqn{z}{z} are replaced by \eqn{t}{t} with \eqn{n_C(1+k) - 2}{n_C(1+k) - 2} df
+}
+Source: Julious, 2004; Chow et al., 2008.
+}
+
 \examples{
 ss_rct_continuous(delta = 5, sd = 12)
 ss_rct_continuous(delta = 5, sd = 12, analysis = "ancova", rho = 0.5)
 ss_rct_continuous(delta = 0, sd = 10, hypothesis = "equivalence", margin = 5)
 }
 \references{
-Chow SC, Shao J, Wang H. Sample size calculations in clinical research.
-2nd ed. Boca Raton: Chapman & Hall/CRC; 2008.
+Lachin JM. Introduction to sample size determination and power analysis for
+clinical trials. Control Clin Trials. 1981;2(2):93-113.
 
-Julious SA. Sample sizes for clinical trials. 2nd ed. Boca Raton: Chapman
-& Hall/CRC; 2023.
+Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+ed. Boca Raton: Chapman & Hall/CRC; 2008.
 
 Borm GF, Fransen J, Lemmens WA. A simple sample size formula for analysis
 of covariance in randomized clinical trials. J Clin Epidemiol.
 2007;60(12):1234-8.
+
+Julious SA. Sample sizes for clinical trials with normal data. Stat Med.
+2004;23(12):1921-86.
 }

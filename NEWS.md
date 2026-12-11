@@ -1,4 +1,53 @@
-# sscalc 0.3.0
+# SampleSizeCalcR 0.4.0
+
+## Formulas and their sources
+
+* Every design now cites the original paper or book that derived its formula
+  (for example Fleiss, Tytun and Ury 1980 for the continuity correction,
+  O'Neill 1984 for the precision of an odds ratio, Blackwelder 1982 for
+  non-inferiority, Cochran 1977 for survey estimation), instead of citing the
+  WHO manual, which collects the formulas. The WHO manual is still cited for
+  its own variant (`method = "who"` in `ss_casecontrol()`).
+* New `ss_formula()` shows the formulas behind any result in LaTeX, with a
+  key to the symbols and the source; `format = "markdown"` and `"rd"` too.
+* Each design's help page has a *Formula* section, the app's Calculate page
+  a *Formula and source* tab, and `FORMULAS.md` and
+  `vignette("formulas")` list every formula in one place.
+
+## New designs
+
+* `ss_poisson()`: Poisson regression for count outcomes (Signorini 1991),
+  with overdispersion.
+* `ss_cox()`: Cox proportional hazards regression with a binary or continuous
+  predictor (Hsieh and Lavori 2000).
+* `ss_ordinal()`: two groups with an ordered categorical outcome (Whitehead
+  1993).
+* `ss_prediction()`: the minimum sample size for developing a clinical
+  prediction model with a binary outcome (Riley et al. 2019, 2020); matches
+  `pmsampsize`.
+* `ss_single_arm()` (A'Hern 2001) and `ss_simon()` (Simon 1989, optimal and
+  minimax): single-arm phase II trials; match `clinfun`.
+* `ss_icc()` (Walter, Eliasziw and Donner 1998) and `ss_icc_precision()`
+  (Bonett 2002): reliability studies.
+* `ss_agreement()`: method-comparison studies with Bland-Altman limits of
+  agreement (Bland and Altman 1986).
+* All of them are in `sample_size()`, `ss_which()`, the app (Start and
+  Calculate pages) and `ss_write()`.
+
+## Faster
+
+* Bayesian assurance, `ss_bayes_n()` and `ss_uncertainty()` run 2-3 times
+  faster, with identical results.
+
+# SampleSizeCalcR 0.3.0
+
+## Renamed
+
+* The package is now called **SampleSizeCalcR** (previously `sscalc`). Load it with
+  `library(SampleSizeCalcR)`; options are now named `SampleSizeCalcR.*`
+  (for example `options(SampleSizeCalcR.round = "ceiling")`). Remove the old
+  installation with `remove.packages("sscalc")`.
+* The app can be published to shinyapps.io with `dev/deploy-shinyapps.R`.
 
 ## Easier to use
 
@@ -16,7 +65,7 @@
 * Printed results open with the answer, for example
   `Answer: 500 participants (250 per group)`, or the power, smallest
   detectable effect or precision. Turn off with
-  `options(sscalc.headline = FALSE)`.
+  `options(SampleSizeCalcR.headline = FALSE)`.
 * Error messages say which input is missing, what it means, and give a
   working call to copy, e.g. "ss_two_props() needs `p1`, the proportion in
   group 1. A working example: ss_two_props(p1 = 0.15, p2 = 0.25)".
@@ -34,7 +83,7 @@
   as in OpenEpi and Epi Info), and `print()` shows what Fleiss, Kelsey and
   Fleiss with continuity correction give, as OpenEpi does (OpenEpi's
   example, OR 2 with 40% exposed: 133 / 134 / 144 per group).
-  `options(sscalc.show_methods = FALSE)` hides the line.
+  `options(SampleSizeCalcR.show_methods = FALSE)` hides the line.
 * Diagnostic accuracy and agreement: `ss_diagnostic()` (sensitivity and
   specificity, by precision (Buderer) or against a minimum value),
   `ss_auc()` (area under the ROC curve, Hanley and McNeil) and `ss_kappa()`
@@ -78,7 +127,7 @@
   (logistic regression).
 * Methods-paragraph templates for every new design.
 
-# sscalc 0.2.0
+# SampleSizeCalcR 0.2.0
 
 * New Shiny app (`ss_app()`), rebuilt with bslib. Nine pages follow the
   planning workflow: Start (design assistant), Calculate, Scenarios,
@@ -112,19 +161,19 @@
   instead of raw backticks and brackets.
 * 37 help pages now list the methodological references behind their formulas,
   taken from the package's own reference list (the same text `ss_cite()` prints).
-* New Quarto vignette, `vignette("sscalc")`: a complete guide with runnable
+* New Quarto vignette, `vignette("SampleSizeCalcR")`: a complete guide with runnable
   examples for every function and a formatted reference list
-  (`vignettes/sscalc.qmd`, `vignettes/references.bib`). Building it needs the
+  (`vignettes/SampleSizeCalcR.qmd`, `vignettes/references.bib`). Building it needs the
   Quarto command line tool and the quarto R package (>= 1.4); where Quarto is
   missing, `R CMD check` skips rebuilding it instead of failing.
-* New Quarto vignette, `vignette("sscalc-reference")`: the reference manual in
+* New Quarto vignette, `vignette("SampleSizeCalcR-reference")`: the reference manual in
   the layout of CRAN's HTML reference manuals (DESCRIPTION table, contents,
   then every help page), generated from the help files when it is built.
 * New `dev/build-docs.R` (not installed) builds a reference manual, one HTML file
   and a PDF, from the help files, `_pkgdown.yml`, the reference list and the
   vignettes, with the WHO validation table recalculated live.
 
-# sscalc 0.1.0
+# SampleSizeCalcR 0.1.0
 
 First release.
 

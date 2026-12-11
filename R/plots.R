@@ -41,7 +41,7 @@ ss_power_curve <- function(x, n = NULL) {
   }
   n0 <- unname(x$n_unadjusted[x$extra$n_ref %||% 1])
   if (is.null(n)) n <- unique(round(seq(max(3, n0 / 4), n0 * 2.5, length.out = 60)))
-  fun <- get(x$fun, envir = asNamespace("sscalc"))
+  fun <- get(x$fun, envir = asNamespace("SampleSizeCalcR"))
   a <- .args_for_n(x)
   a <- a[names(a) %in% names(formals(fun))]
   if (x$approach == "power") {

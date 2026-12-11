@@ -45,6 +45,18 @@ omnibus, one-way"); with \code{covariates}, the ANCOVA version. Give Cohen's
 \code{f}, \code{"small"}/\code{"medium"}/\code{"large"}, or the group \code{means} with a common
 \code{sd}. Leave one of \code{n}, \code{power} or \code{f} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{One-way ANOVA / ANCOVA (F test)}
+
+\deqn{\lambda = f^2 N}{lambda = f^2 N}
+\deqn{1 - \beta = \Pr\left(F_{g - 1,\,N - g - c}(\lambda) > F_{1-\alpha;\,g - 1,\,N - g - c}\right)}{1 - beta = Pr(F_(g - 1, N - g - c)(lambda) > F_(1-alpha; g - 1, N - g - c))}
+\itemize{
+\item \eqn{f}{f}: Cohen's effect size; \eqn{g}{g}: groups; \eqn{c}{c}: covariates; \eqn{N}{N}: total size
+}
+Source: Cohen, 1988.
+}
+
 \examples{
 ss_anova(f = 0.25, k = 3)
 ss_anova(means = c(10, 12, 15), sd = 6)
@@ -54,7 +66,7 @@ ss_anova(f = "medium", k = 4, covariates = 2)
 Cohen J. Statistical power analysis for the behavioral sciences. 2nd ed.
 Hillsdale: Lawrence Erlbaum; 1988.
 
-Faul F, Erdfelder E, Lang AG, Buchner A. G*Power 3: a flexible statistical
-power analysis program for the social, behavioral, and biomedical
-sciences. Behav Res Methods. 2007;39(2):175-91.
+Faul F, Erdfelder E, Lang AG, Buchner A. G*Power 3: a flexible
+statistical power analysis program for the social, behavioral, and
+biomedical sciences. Behav Res Methods. 2007;39(2):175-91.
 }

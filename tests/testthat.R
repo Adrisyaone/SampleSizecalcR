@@ -1,4 +1,4 @@
 library(testthat)
-library(sscalc)
+library(SampleSizeCalcR)
 
-test_check("sscalc")
+test_check("SampleSizeCalcR")

@@ -19,6 +19,7 @@ S3method(print,ss_costs)
 S3method(print,ss_design_comparison)
 S3method(print,ss_dist)
 S3method(print,ss_feasible)
+S3method(print,ss_formula)
 S3method(print,ss_methods)
 S3method(print,ss_optimal_cluster)
 S3method(print,ss_optimal_ratio)
@@ -71,6 +72,7 @@ export(sd_from_iqr)
 export(sd_from_range)
 export(sd_from_se)
 export(ss_adjust)
+export(ss_agreement)
 export(ss_anova)
 export(ss_anova_rm)
 export(ss_app)
@@ -99,6 +101,7 @@ export(ss_coprimary)
 export(ss_correlation)
 export(ss_correlation_precision)
 export(ss_costs)
+export(ss_cox)
 export(ss_criterion)
 export(ss_crossover)
 export(ss_designs)
@@ -106,7 +109,10 @@ export(ss_diagnostic)
 export(ss_explain)
 export(ss_export)
 export(ss_feasible)
+export(ss_formula)
 export(ss_glance)
+export(ss_icc)
+export(ss_icc_precision)
 export(ss_kappa)
 export(ss_linear_regression)
 export(ss_load)
@@ -119,10 +125,13 @@ export(ss_mean_precision)
 export(ss_mean_test)
 export(ss_optimal_cluster)
 export(ss_optimal_ratio)
+export(ss_ordinal)
 export(ss_paired_means)
 export(ss_pick)
+export(ss_poisson)
 export(ss_power_analysis)
 export(ss_power_curve)
+export(ss_prediction)
 export(ss_prevalence)
 export(ss_prevalence_test)
 export(ss_protocol)
@@ -137,7 +146,9 @@ export(ss_report)
 export(ss_round)
 export(ss_save)
 export(ss_scenarios)
+export(ss_simon)
 export(ss_simulate)
+export(ss_single_arm)
 export(ss_stepped_wedge)
 export(ss_survival)
 export(ss_table)
@@ -168,27 +179,31 @@ export(who_two_incidence)
 export(who_two_mean_absolute)
 export(who_two_mean_test)
 export(yamane)
-importFrom(stats,median)
-importFrom(stats,optimize)
-importFrom(stats,pbeta)
-importFrom(stats,pbinom)
-importFrom(stats,phyper)
-importFrom(stats,pnorm)
-importFrom(stats,pt)
-importFrom(stats,qbeta)
-importFrom(stats,qchisq)
-importFrom(stats,qgamma)
-importFrom(stats,qnorm)
-importFrom(stats,qt)
-importFrom(stats,quantile)
-importFrom(stats,rbinom)
-importFrom(stats,rnorm)
-importFrom(stats,runif)
-importFrom(stats,sd)
-importFrom(stats,uniroot)
-importFrom(stats,update)
-importFrom(utils,head)
-importFrom(utils,modifyList)
-importFrom(utils,packageVersion)
-importFrom(utils,tail)
-importFrom(utils,write.csv)
+importFrom(stats,
+  median,
+  optimize,
+  pbeta,
+  pbinom,
+  phyper,
+  pnorm,
+  pt,
+  qbeta,
+  qchisq,
+  qgamma,
+  qnorm,
+  qt,
+  quantile,
+  rbinom,
+  rnorm,
+  runif,
+  sd,
+  uniroot,
+  update
+)
+importFrom(utils,
+  head,
+  modifyList,
+  packageVersion,
+  tail,
+  write.csv
+)

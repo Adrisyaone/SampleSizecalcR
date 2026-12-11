@@ -10,7 +10,7 @@ ss_round(x, how = NULL)
 \item{x}{Numeric sample size(s).}
 
 \item{how}{\code{"ceiling"}, \code{"nearest"} or \code{"none"}. Defaults to
-\code{getOption("sscalc.round", "ceiling")}.}
+\code{getOption("SampleSizeCalcR.round", "ceiling")}.}
 }
 \value{
 Numeric vector.

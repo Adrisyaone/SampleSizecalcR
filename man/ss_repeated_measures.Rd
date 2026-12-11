@@ -67,11 +67,43 @@ a single measurement is multiplied by
 \item ANCOVA: \verb{(1 + (r - 1) rho) / r - p rho^2 / (1 + (p - 1) rho)}
 }
 }
+\section{Formula}{
+
+\strong{Two means}
+
+\deqn{n_A = \frac{(z_{\alpha} + z_{\beta})^2\left(\sigma_A^2 + \sigma_B^2 / k\right)}{\Delta^2}}{n_A = ((z_alpha + z_beta)^2(sigma_A^2 + sigma_B^2 / k))/(Delta^2)}
+\deqn{\text{t version: smallest } n_A \text{ whose noncentral } t \text{ power reaches } 1 - \beta}{t version: smallest n_A whose noncentral t power reaches 1 - beta}
+\itemize{
+\item \eqn{\Delta}{Delta}: difference in means to detect; \eqn{\sigma_A, \sigma_B}{sigma_A, sigma_B}: standard deviations
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Lachin, 1981; Chow et al., 2008.
+
+\strong{Repeated measurements: mean summary statistic}
+
+\deqn{\text{posttest: } \frac{1 + (r - 1)\rho}{r}}{posttest: (1 + (r - 1) rho)/(r)}
+\deqn{\text{change: } \frac{1 + (r - 1)\rho}{r} + \frac{1 + (p - 1)\rho}{p} - 2\rho}{change: (1 + (r - 1) rho)/(r) + (1 + (p - 1) rho)/(p) - 2 rho}
+\deqn{\text{ANCOVA: } \frac{1 + (r - 1)\rho}{r} - \frac{p\,\rho^2}{1 + (p - 1)\rho}}{ANCOVA: (1 + (r - 1) rho)/(r) - (p rho^2)/(1 + (p - 1) rho)}
+\itemize{
+\item \eqn{p}{p}: baseline measurements; \eqn{r}{r}: follow-up measurements; \eqn{\rho}{rho}: correlation between measurements
+\item The variance factor multiplies \eqn{\sigma^2}{sigma^2} in the two-means formula.
+}
+Source: Frison & Pocock, 1992.
+}
+
 \examples{
 ss_repeated_measures(delta = 5, sd = 12, baseline = 1, followup = 3, rho = 0.6)
 ss_repeated_measures(delta = 5, sd = 12, followup = 3, rho = 0.6, analysis = "posttest")
 }
 \references{
+Lachin JM. Introduction to sample size determination and power analysis for
+clinical trials. Control Clin Trials. 1981;2(2):93-113.
+
+Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+ed. Boca Raton: Chapman & Hall/CRC; 2008.
+
 Frison L, Pocock SJ. Repeated measures in clinical trials: analysis using
 mean summary statistics and its implications for design. Stat Med.
 1992;11(13):1685-704.

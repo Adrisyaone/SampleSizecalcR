@@ -60,21 +60,30 @@
 #' @param labels Names of the intervention and control arms.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_rct_binary")`
 #' @references
-#' Fleiss JL, Levin B, Paik MC. Statistical methods for rates and
-#'   proportions. 3rd ed. Hoboken: Wiley; 2003.
+#' Fleiss JL, Levin B, Paik MC. Statistical methods for rates and proportions.
+#'   3rd ed. Hoboken: Wiley; 2003.
 #'
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Fleiss JL, Tytun A, Ury HK. A simple approximation for calculating sample
+#'   sizes for comparing independent proportions. Biometrics.
+#'   1980;36(2):343-6.
 #'
-#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research.
-#'   2nd ed. Boca Raton: Chapman & Hall/CRC; 2008.
-#'
-#' Julious SA. Sample sizes for clinical trials. 2nd ed. Boca Raton: Chapman
-#'   & Hall/CRC; 2023.
+#' Kelsey JL, Whittemore AS, Evans AS, Thompson WD. Methods in observational
+#'   epidemiology. 2nd ed. New York: Oxford University Press; 1996.
 #'
 #' Cohen J. Statistical power analysis for the behavioral sciences. 2nd ed.
 #'   Hillsdale: Lawrence Erlbaum; 1988.
+#'
+#' Blackwelder WC. "Proving the null hypothesis" in clinical trials. Control
+#'   Clin Trials. 1982;3(4):345-53.
+#'
+#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+#'   ed. Boca Raton: Chapman & Hall/CRC; 2008.
+#'
+#' Julious SA. Sample sizes for clinical trials. 2nd ed. Boca Raton: Chapman &
+#'   Hall/CRC; 2023.
 #' @examples
 #' ss_rct_binary(p_control = 0.25, p_treatment = 0.15, dropout = 0.10)
 #' ss_rct_binary(p_control = 0.80, p_treatment = 0.80, hypothesis = "noninferiority", margin = 0.10)
@@ -136,9 +145,9 @@ ss_rct_binary <- function(p_control, p_treatment = NULL, alpha = NULL, power = 0
     if (hypothesis == "equivalence" && abs(d) >= margin) stop("The expected difference is outside the equivalence margin.", call. = FALSE)
     se_fun <- function(nc) sqrt(pc * (1 - pc) / nc + pt * (1 - pt) / (k * nc))
     pfun <- function(nc) .ni_eq_power(dist_ni, d, margin, se_fun(nc), alpha, hypothesis)
-    method_label <- "Unpooled-variance normal approximation for the risk difference (Chow et al. 2008)"
+    method_label <- "Unpooled-variance normal approximation for the risk difference (Blackwelder 1982)"
     formula <- if (hypothesis == "noninferiority") "n_c = (z_(1-a) + z_(1-b))^2 (pc qc + pt qt / k) / (d + M)^2" else "TOST: power = Phi((M - d)/se - z) + Phi((M + d)/se - z) - 1"
-    refs <- c("chow2008", "julious2023")
+    refs <- c("blackwelder1982", "chow2008")
     if (target == "n") {
       nc <- if (hypothesis == "noninferiority") (.z_alpha(alpha, 1) + .z_beta(power))^2 * (pc * (1 - pc) + pt * (1 - pt) / k) / dist_ni^2
             else .root(function(v) pfun(v) - power, c(2, 1e8))
@@ -192,16 +201,21 @@ ss_rct_binary <- function(p_control, p_treatment = NULL, alpha = NULL, power = 0
 #' @param method `"t"` or `"z"`.
 #' @inheritParams ss_rct_binary
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_rct_continuous")`
 #' @references
-#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research.
-#'   2nd ed. Boca Raton: Chapman & Hall/CRC; 2008.
+#' Lachin JM. Introduction to sample size determination and power analysis for
+#'   clinical trials. Control Clin Trials. 1981;2(2):93-113.
 #'
-#' Julious SA. Sample sizes for clinical trials. 2nd ed. Boca Raton: Chapman
-#'   & Hall/CRC; 2023.
+#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+#'   ed. Boca Raton: Chapman & Hall/CRC; 2008.
 #'
 #' Borm GF, Fransen J, Lemmens WA. A simple sample size formula for analysis
 #'   of covariance in randomized clinical trials. J Clin Epidemiol.
 #'   2007;60(12):1234-8.
+#'
+#' Julious SA. Sample sizes for clinical trials with normal data. Stat Med.
+#'   2004;23(12):1921-86.
 #' @examples
 #' ss_rct_continuous(delta = 5, sd = 12)
 #' ss_rct_continuous(delta = 5, sd = 12, analysis = "ancova", rho = 0.5)
@@ -244,7 +258,7 @@ ss_rct_continuous <- function(delta = NULL, sd, sd2 = NULL, alpha = NULL, power 
               .rct_common_params(hypothesis, margin, alpha, sides, power, k, labels, target))
   if (analysis != "posttest") params <- c(params, "Analysis" = paste0(if (analysis == "ancova") "ANCOVA" else "change scores", ", baseline correlation ", .fmt_num(rho)))
   if (alpha_adjust != "none") params <- c(params, "Multiplicity" = paste0(alpha_adjust, " for ", comparisons, " comparisons (nominal alpha ", .fmt_num(alpha_nom), ")"))
-  refs <- c("chow2008", if (analysis == "ancova") "borm2007")
+  refs <- c(if (analysis == "ancova") "borm2007", if (hypothesis == "superiority") "lachin1981" else "julious2004", "chow2008")
   if (hypothesis == "superiority") {
     pw_fun <- function(nc, dl) .mean_power(nc, dl, sdc, sdt, k, alpha, sides, method, "two")
     formula <- "n_c = (z_a + z_b)^2 (sd_c^2 + sd_t^2 / k) / delta^2 (z); t: iterate"
@@ -261,7 +275,6 @@ ss_rct_continuous <- function(delta = NULL, sd, sd2 = NULL, alpha = NULL, power 
       .ni_eq_power(dist_ni, delta, margin, se, alpha, hypothesis, df)
     }
     formula <- if (hypothesis == "noninferiority") "n_c = (z_(1-a) + z_(1-b))^2 (sd_c^2 + sd_t^2 / k) / (delta + M)^2" else "TOST power = P((M - d)/se - t) + P((M + d)/se - t) - 1"
-    refs <- c(refs, "julious2023")
   }
   method_label <- paste0(.mean_method_label(method), if (hypothesis == "equivalence") ", two one-sided tests" else "")
   if (target == "n") {
@@ -318,15 +331,17 @@ ss_rct_continuous <- function(delta = NULL, sd, sd2 = NULL, alpha = NULL, power 
 #'   accrual ends, in the same time unit as the medians.
 #' @inheritParams ss_rct_binary
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_rct_survival")`
 #' @references
-#' Schoenfeld DA. Sample-size formula for the proportional-hazards
-#'   regression model. Biometrics. 1983;39(2):499-503.
+#' Schoenfeld DA. Sample-size formula for the proportional-hazards regression
+#'   model. Biometrics. 1983;39(2):499-503.
 #'
 #' Freedman LS. Tables of the number of patients required in clinical trials
 #'   using the logrank test. Stat Med. 1982;1(2):121-9.
 #'
-#' Lachin JM, Foulkes MA. Evaluation of sample size and power for analyses
-#'   of survival with allowance for nonuniform patient entry, losses to
+#' Lachin JM, Foulkes MA. Evaluation of sample size and power for analyses of
+#'   survival with allowance for nonuniform patient entry, losses to
 #'   follow-up, noncompliance, and stratification. Biometrics.
 #'   1986;42(3):507-19.
 #' @examples
@@ -440,7 +455,12 @@ ss_rct_survival <- function(hr = NULL, median_control = NULL, median_treatment =
 #' @param clusters Number of clusters available per arm.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object; `x$extra$clusters` holds clusters per arm.
+#' @section Formula:
+#' `r .rd_formula("ss_rct_cluster")`
 #' @references
+#' Donner A, Birkett N, Buck C. Randomization by cluster: sample size
+#'   requirements and analysis. Am J Epidemiol. 1981;114(6):906-14.
+#'
 #' Eldridge SM, Ashby D, Kerry S. Sample size for cluster randomized trials:
 #'   effect of coefficient of variation of cluster size and analysis method.
 #'   Int J Epidemiol. 2006;35(5):1292-300.
@@ -461,7 +481,7 @@ ss_rct_cluster <- function(x, cluster_size = NULL, icc, cv = 0, clusters = NULL,
   base_n <- x$n_unadjusted
   attr_adj <- Filter(function(a) a$type %in% c("dropout", "nonresponse"), x$adjustments)
   att <- if (length(attr_adj)) 1 - prod(1 - vapply(attr_adj, function(a) a$value, numeric(1))) else 0
-  refs <- c(x$refs, "eldridge2006")
+  refs <- c(x$refs, "donner1981", "eldridge2006")
   if (!is.null(cluster_size) && !is.null(clusters)) {
     # power with a fixed design
     deff <- deff_cluster(cluster_size, icc, cv)

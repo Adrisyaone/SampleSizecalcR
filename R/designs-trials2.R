@@ -28,12 +28,14 @@
 #' @details The variance of the estimated effect is `sd_within^2 / n` with
 #'   `n` per sequence and `2n - 2` degrees of freedom, so the power equals
 #'   that of `power.t.test(n = n, delta = delta, sd = sd_within / sqrt(2))`.
+#' @section Formula:
+#' `r .rd_formula("ss_crossover")`
 #' @references
 #' Senn S. Cross-over trials in clinical research. 2nd ed. Chichester: Wiley;
 #'   2002.
 #'
-#' Julious SA. Sample sizes for clinical trials. 2nd ed. Boca Raton: Chapman
-#'   & Hall/CRC; 2023.
+#' Julious SA. Sample sizes for clinical trials with normal data. Stat Med.
+#'   2004;23(12):1921-86.
 #' @examples
 #' ss_crossover(delta = 5, sd_within = 10)
 #' ss_crossover(delta = 5, sd = 15, rho = 0.7)
@@ -135,9 +137,11 @@ ss_crossover <- function(delta = NULL, sd_within = NULL, sd_diff = NULL, sd = NU
 #' @param n Number of cases (matched sets).
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_matched_casecontrol")`
 #' @references
-#' Dupont WD. Power calculations for matched case-control studies.
-#'   Biometrics. 1988;44(4):1157-68.
+#' Dupont WD. Power calculations for matched case-control studies. Biometrics.
+#'   1988;44(4):1157-68.
 #' @examples
 #' ss_matched_casecontrol(or = 2, p0 = 0.3)
 #' ss_matched_casecontrol(or = 2, p0 = 0.3, controls = 3, phi = 0.1)
@@ -208,7 +212,15 @@ ss_matched_casecontrol <- function(or, p0, controls = 1, phi = 0.2, alpha = 0.05
 #'   * posttest: `(1 + (r - 1) rho) / r`
 #'   * change: `(1 + (r - 1) rho) / r + (1 + (p - 1) rho) / p - 2 rho`
 #'   * ANCOVA: `(1 + (r - 1) rho) / r - p rho^2 / (1 + (p - 1) rho)`
+#' @section Formula:
+#' `r .rd_formula("ss_repeated_measures")`
 #' @references
+#' Lachin JM. Introduction to sample size determination and power analysis for
+#'   clinical trials. Control Clin Trials. 1981;2(2):93-113.
+#'
+#' Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+#'   ed. Boca Raton: Chapman & Hall/CRC; 2008.
+#'
 #' Frison L, Pocock SJ. Repeated measures in clinical trials: analysis using
 #'   mean summary statistics and its implications for design. Stat Med.
 #'   1992;11(13):1685-704.
@@ -320,6 +332,8 @@ ss_repeated_measures <- function(delta = NULL, sd, baseline = 1, followup = 1, r
 #'   `I` clusters, `T` periods, `s2` the variance of a cluster-period mean
 #'   (`sd^2 (1 - icc) / cluster_size`), `t2 = sd^2 icc`, and `U`, `W`, `V`
 #'   sums over the design matrix. For a binary outcome `sd^2 = pbar (1 - pbar)`.
+#' @section Formula:
+#' `r .rd_formula("ss_stepped_wedge")`
 #' @references
 #' Hussey MA, Hughes JP. Design and analysis of stepped wedge cluster
 #'   randomized trials. Contemp Clin Trials. 2007;28(2):182-91.

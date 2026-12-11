@@ -15,7 +15,7 @@ ss_app(launch.browser = TRUE, ...)
 Called for its side effect.
 }
 \description{
-Opens the sscalc Shiny app. Its pages follow the planning workflow:
+Opens the SampleSizeCalcR Shiny app. Its pages follow the planning workflow:
 }
 \details{
 \itemize{
@@ -46,7 +46,7 @@ out of the paragraph and report until they are run again.
 The app needs shiny and bslib; DT is used for tables when installed.
 It is also available from the RStudio Addins menu. To deploy it (for
 example to shinyapps.io or Posit Connect), copy the folder returned by
-\code{system.file("app", package = "sscalc")}; the server must have sscalc
+\code{system.file("app", package = "SampleSizeCalcR")}; the server must have SampleSizeCalcR
 installed.
 }
 \examples{

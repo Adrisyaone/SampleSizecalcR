@@ -43,6 +43,18 @@ regression: fixed model". Give the effect as Cohen's \code{f2}, as \code{r2} (wi
 \code{r2_reduced} for an increase), or as \code{"small"}, \code{"medium"} or \code{"large"}.
 Leave one of \code{n}, \code{power} or the effect as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Multiple linear regression (F test on R-squared)}
+
+\deqn{\lambda = f^2 N, \qquad f^2 = \frac{R^2_{\text{full}} - R^2_{\text{reduced}}}{1 - R^2_{\text{full}}}}{lambda = f^2 N, f^2 = (R^2_full - R^2_reduced)/(1 - R^2_full)}
+\deqn{1 - \beta = \Pr\left(F_{u,\,N - p - 1}(\lambda) > F_{1-\alpha;\,u,\,N - p - 1}\right)}{1 - beta = Pr(F_(u, N - p - 1)(lambda) > F_(1-alpha; u, N - p - 1))}
+\itemize{
+\item \eqn{u}{u}: predictors tested; \eqn{p}{p}: predictors in the model; \eqn{F(\lambda)}{F(lambda)}: noncentral F
+}
+Source: Cohen, 1988.
+}
+
 \examples{
 ss_linear_regression(f2 = 0.15, predictors = 5)
 ss_linear_regression(r2 = 0.10, predictors = 3)

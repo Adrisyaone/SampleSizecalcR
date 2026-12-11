@@ -1,4 +1,4 @@
-#' sscalc: sample size and power with manuscript-ready reporting
+#' SampleSizeCalcR: sample size and power with manuscript-ready reporting
 #'
 #' Every design function solves for whichever of `n`, `power` or the effect
 #' you leave as `NULL`, and returns an `ss` object. Downstream tools read
@@ -9,7 +9,7 @@
 #' run [ss_wizard()] / [ss_app()] for a guided route.
 #'
 #' @section Rounding:
-#' Sample sizes are rounded up by default. Set `options(sscalc.round =
+#' Sample sizes are rounded up by default. Set `options(SampleSizeCalcR.round =
 #' "nearest")` to reproduce tables that round to the nearest whole number
 #' (for example Tables 1-2 of the WHO manual).
 #'

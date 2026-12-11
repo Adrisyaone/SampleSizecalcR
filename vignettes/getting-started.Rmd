@@ -1,8 +1,8 @@
 ---
-title: "Getting started with sscalc"
+title: "Getting started with SampleSizeCalcR"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Getting started with sscalc}
+  %\VignetteIndexEntry{Getting started with SampleSizeCalcR}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -12,10 +12,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
 ```{r setup}
-library(sscalc)
+library(SampleSizeCalcR)
 ```
 
-sscalc calculates sample size, power and the smallest detectable effect,
+SampleSizeCalcR calculates sample size, power and the smallest detectable effect,
 and then writes the sample size section of your protocol or paper. This
 page walks through one complete example.
 

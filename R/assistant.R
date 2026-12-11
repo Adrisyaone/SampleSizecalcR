@@ -172,7 +172,58 @@
                     epsilon = .inp("Nonsphericity correction (1 = sphericity)", "num", 1),
                     effect = .inp("Effect tested", "choice", "within", c("within", "between", "interaction")),
                     alpha = alpha, power = power),
-      n_label = "Size of each group")
+      n_label = "Size of each group"),
+    ss_poisson = list(label = "Poisson regression (count outcome, rate ratio)", approach = "power", effect = NULL,
+      inputs = list(rr = .inp("Rate ratio (exposed vs unexposed, or per SD)", "num", 1.5),
+                    rate0 = .inp("Event rate per unit time (unexposed, or at the mean)", "num", 0.5),
+                    exposure = .inp("Mean follow-up time per participant", "num", 1),
+                    predictor = .inp("Predictor", "choice", "binary", c("binary", "continuous")),
+                    prop_exposed = .inp("Proportion exposed (binary predictor)", "prop", 0.5),
+                    dispersion = .inp("Overdispersion (1 = Poisson)", "num", 1),
+                    alpha = alpha, power = power, sides = sides),
+      n_label = "Total sample size"),
+    ss_cox = list(label = "Cox regression (time to event, hazard ratio)", approach = "power", effect = NULL,
+      inputs = list(hr = .inp("Hazard ratio (exposed vs unexposed, or per SD)", "num", 1.5),
+                    p_event = .inp("Probability of the event during the study", "prop", 0.3),
+                    predictor = .inp("Predictor", "choice", "binary", c("binary", "continuous")),
+                    prop_exposed = .inp("Proportion exposed (binary predictor)", "prop", 0.5),
+                    r2_other = .inp("R-squared of the predictor on other covariates", "prop0", 0),
+                    alpha = alpha, power = power, sides = sides),
+      n_label = "Total sample size"),
+    ss_ordinal = list(label = "Ordinal outcome, two groups (proportional odds)", approach = "power", effect = NULL,
+      inputs = list(p_control = .inp("Control proportions per category, comma-separated (sum to 1)", "numvec", c(0.2, 0.3, 0.3, 0.2)),
+                    or = .inp("Common odds ratio", "num", 2), alpha = alpha, power = power, sides = sides,
+                    ratio = .inp("Allocation ratio (intervention : control)", "num", 1))),
+    ss_prediction = list(label = "Develop a clinical prediction model (binary outcome)", approach = "precision", effect = NULL,
+      inputs = list(parameters = .inp("Candidate predictor parameters", "int", 10),
+                    prevalence = .inp("Outcome prevalence", "prop", 0.2),
+                    r2_cs = .inp("Anticipated Cox-Snell R-squared (blank = conservative default)", "numnull", NULL),
+                    shrinkage = .inp("Target shrinkage factor", "prop", 0.9),
+                    optimism = .inp("Acceptable optimism in R-squared", "prop", 0.05),
+                    margin = .inp("Margin of error for the outcome proportion", "prop", 0.05)),
+      n_label = "Total sample size"),
+    ss_single_arm = list(label = "Single-arm phase II trial, one stage (A'Hern)", approach = "power", effect = NULL,
+      inputs = list(p0 = .inp("Response rate of no interest", "prop", 0.1), p1 = .inp("Response rate of interest", "prop", 0.3),
+                    alpha = .inp("Significance level (one-sided)", "prop", 0.05), power = power),
+      n_label = "Patients"),
+    ss_simon = list(label = "Single-arm phase II trial, two stages (Simon)", approach = "power", effect = NULL,
+      inputs = list(p0 = .inp("Response rate of no interest", "prop", 0.1), p1 = .inp("Response rate of interest", "prop", 0.3),
+                    alpha = .inp("Significance level (one-sided)", "prop", 0.05), power = power,
+                    design = .inp("Design", "choice", "optimal", c("optimal", "minimax"))),
+      n_label = "Patients"),
+    ss_icc = list(label = "Reliability: test an intraclass correlation", approach = "power", effect = NULL,
+      inputs = list(rho = .inp("Anticipated ICC", "prop", 0.8), rho0 = .inp("Lowest acceptable ICC (null hypothesis)", "prop", 0.6),
+                    raters = .inp("Ratings per subject", "int", 2), alpha = alpha, power = power,
+                    sides = .inp("One- or two-sided test", "choice", 1, c(1, 2))),
+      n_label = "Subjects"),
+    ss_icc_precision = list(label = "Reliability: estimate an intraclass correlation", approach = "precision", effect = NULL,
+      inputs = list(rho = .inp("Anticipated ICC", "prop", 0.7), d = .inp("Precision (half-width of the interval)", "prop", 0.1),
+                    raters = .inp("Ratings per subject", "int", 2), conf = conf),
+      n_label = "Subjects"),
+    ss_agreement = list(label = "Method comparison: Bland-Altman limits of agreement", approach = "precision", effect = NULL,
+      inputs = list(sd_diff = .inp("SD of the differences between methods", "num", 5),
+                    d = .inp("Half-width of the interval for each limit of agreement", "num", 2), conf = conf),
+      n_label = "Subjects")
   )
 }
 
@@ -197,7 +248,12 @@
          ss_kappa = "Diagnostic accuracy and agreement",
          ss_correlation = "Correlation, regression and ANOVA", ss_two_correlations = "Correlation, regression and ANOVA",
          ss_linear_regression = "Correlation, regression and ANOVA", ss_logistic = "Correlation, regression and ANOVA",
-         ss_anova = "Correlation, regression and ANOVA", ss_anova_rm = "Correlation, regression and ANOVA")
+         ss_anova = "Correlation, regression and ANOVA", ss_anova_rm = "Correlation, regression and ANOVA",
+         ss_poisson = "Correlation, regression and ANOVA", ss_cox = "Correlation, regression and ANOVA",
+         ss_prediction = "Correlation, regression and ANOVA", ss_ordinal = "Tests and group comparisons",
+         ss_single_arm = "Randomised trials", ss_simon = "Randomised trials",
+         ss_icc = "Diagnostic accuracy and agreement", ss_icc_precision = "Diagnostic accuracy and agreement",
+         ss_agreement = "Diagnostic accuracy and agreement")
   unname(ifelse(fun %in% names(g), g[fun], "Other designs"))
 }
 
@@ -206,7 +262,7 @@
 
 .norm_word <- function(x, map) {
   if (is.null(x)) return(NULL)
-  x <- tolower(gsub("[^a-z]", "", tolower(x)))
+  x <- tolower(gsub("[^a-z0-9]", "", tolower(x)))
   for (k in names(map)) if (any(startsWith(x, map[[k]])) || x %in% map[[k]]) return(k)
   x
 }
@@ -252,24 +308,30 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
                                     cohort = c("cohort", "followup", "longitudinal"), steppedwedge = c("stepped", "wedge", "sw"),
                                     trial = c("trial", "rct", "random", "experiment"),
                                     diagnostic = c("diagnos", "accura", "screen", "sensitiv", "specific"), roc = c("roc", "auc", "areaunder"),
-                                    agreement = c("agree", "reliab", "kappa", "rater", "interrater", "interobserver"),
-                                    regression = c("regress", "predict", "model", "multivar"), correlation = c("correl"),
+                                    reliability = c("reliab", "icc", "intraclass", "testretest", "repeatab"),
+                                    agreement = c("agree", "kappa", "rater", "interrater", "interobserver", "bland", "methodcompar"),
+                                    prediction = c("predict", "prognos", "riskmodel", "clinicalpred", "riley"),
+                                    phase2 = c("phase2", "phaseii", "singlearm", "onearm", "simon", "ahern"),
+                                    regression = c("regress", "model", "multivar"), correlation = c("correl"),
                                     lqas = c("lqas", "lot")))
   outcome <- .norm_word(outcome, list(proportion = c("prop", "binary", "binom", "dichot", "yesno", "prevalence", "risk", "oddsratio", "relativerisk"),
                                       mean = c("mean", "contin", "numeric", "score", "measure"), rate = c("rate", "incid", "count", "poisson"),
-                                      survival = c("time", "surv", "hazard", "event"), correlation = c("correl")))
+                                      survival = c("time", "surv", "hazard", "event"), correlation = c("correl"),
+                                      ordinal = c("ordin", "ordered", "likert", "categ")))
   if (identical(outcome, "correlation") && is.null(design)) design <- "correlation"
   if (!is.null(groups)) groups <- .as_pos(groups, "groups")
   aim <- .norm_word(aim, list(estimate = c("estim", "precis", "describe", "ci"), compare = c("compar", "test", "differ", "superior", "detect"),
-                              noninferiority = c("noninf", "ni"), equivalence = c("equiv")))
+                              noninferiority = c("noninf", "ni"), equivalence = c("equiv"),
+                              twostage = c("twostage", "2stage", "simon"), onestage = c("onestage", "1stage", "single", "ahern")))
   reasons <- character()
   why <- function(...) reasons <<- c(reasons, paste0(...))
   if (identical(design, "casecontrol") && is.null(outcome)) outcome <- "proportion"
-  one_group <- c("diagnostic", "roc", "agreement", "regression", "correlation")
+  one_group <- c("diagnostic", "roc", "agreement", "regression", "correlation", "reliability", "prediction", "phase2")
   if (is.null(groups)) groups <- if (identical(design, "crosssectional") && !identical(aim, "compare")) 1 else if (is.null(design) && identical(aim, "estimate")) 1
                                  else if (!is.null(design) && design %in% one_group) 1 else 2
-  if (is.null(aim) && !is.null(design) && design %in% c("diagnostic", "roc", "agreement", "regression", "correlation", "crossover", "steppedwedge", "matchedcasecontrol")) {
-    aim <- if (identical(design, "diagnostic")) "estimate" else "compare"
+  if (is.null(aim) && !is.null(design) && design %in% c("diagnostic", "roc", "agreement", "regression", "correlation", "crossover", "steppedwedge",
+                                                         "matchedcasecontrol", "reliability", "prediction", "phase2")) {
+    aim <- if (design %in% c("diagnostic", "prediction")) "estimate" else if (identical(design, "phase2")) "onestage" else "compare"
   }
   if (is.null(aim)) {
     aim <- if (identical(design, "crosssectional") && groups == 1) "estimate" else "compare"
@@ -285,7 +347,7 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
   } else if (identical(design, "roc")) {
     fun <- "ss_auc"
     why("Area under the ROC curve: discrimination of a continuous test or score (Hanley and McNeil standard error).")
-  } else if (identical(design, "agreement")) {
+  } else if (identical(design, "agreement") && !identical(outcome, "mean")) {
     fun <- "ss_kappa"
     why("Agreement between two raters on a yes/no rating: Cohen's kappa against a minimum acceptable value.")
   } else if (identical(design, "crossover")) {
@@ -298,9 +360,25 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
   } else if (identical(design, "matchedcasecontrol") || (identical(design, "casecontrol") && paired)) {
     fun <- "ss_matched_casecontrol"
     why("Matched case-control study: analysed with conditional logistic regression; the correlation of exposure within matched sets matters (Dupont).")
+  } else if (identical(design, "prediction")) {
+    fun <- "ss_prediction"
+    why("Developing a prediction model: the minimum sample size meets the three criteria of Riley et al. (overfitting, optimism and precision of the overall risk).")
+  } else if (identical(design, "phase2")) {
+    fun <- if (identical(aim, "twostage")) "ss_simon" else "ss_single_arm"
+    why(if (fun == "ss_simon") "Single-arm phase II trial with an interim look: Simon's two-stage design, which can stop early for futility."
+        else "Single-arm phase II trial in one stage: exact binomial design (A'Hern).")
+  } else if (identical(design, "reliability")) {
+    fun <- if (aim == "estimate") "ss_icc_precision" else "ss_icc"
+    why("Reliability of a measurement: intraclass correlation, ", if (fun == "ss_icc") "tested against a lowest acceptable value (Walter et al.)." else "estimated with a given precision (Bonett).")
+  } else if (identical(design, "agreement") && identical(outcome, "mean")) {
+    fun <- "ss_agreement"
+    why("Agreement between two methods of measurement: Bland-Altman limits of agreement.")
   } else if (identical(design, "regression")) {
-    fun <- if (identical(outcome, "proportion")) "ss_logistic" else "ss_linear_regression"
-    why(if (fun == "ss_logistic") "Binary outcome with a predictor: logistic regression (Hsieh et al.)." else "Continuous outcome with several predictors: F test on R-squared (as in G*Power).")
+    fun <- switch(outcome %||% "mean", proportion = "ss_logistic", rate = "ss_poisson", survival = "ss_cox", "ss_linear_regression")
+    why(switch(fun, ss_logistic = "Binary outcome with a predictor: logistic regression (Hsieh et al.).",
+               ss_poisson = "Count outcome with a predictor: Poisson regression (Signorini).",
+               ss_cox = "Time-to-event outcome with a predictor: Cox regression (Hsieh and Lavori).",
+               "Continuous outcome with several predictors: F test on R-squared (as in G*Power)."))
   } else if (identical(design, "correlation")) {
     fun <- if (aim == "estimate") "ss_correlation_precision" else if (groups >= 2) "ss_two_correlations" else "ss_correlation"
     why("Correlation between two measurements: Fisher's z transformation.")
@@ -310,7 +388,7 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
   } else if (identical(design, "trial")) {
     if (is.null(outcome)) stop("For a trial, say whether the outcome is a proportion, a mean or time to event.", call. = FALSE)
     fun <- switch(outcome, proportion = "ss_rct_binary", mean = "ss_rct_continuous", survival = "ss_rct_survival",
-                  rate = "ss_two_rates", correlation = "ss_two_correlations")
+                  rate = "ss_two_rates", correlation = "ss_two_correlations", ordinal = "ss_ordinal")
     why("Randomised trial with a ", if (outcome == "survival") "time-to-event" else if (outcome == "mean") "continuous" else outcome, " outcome.")
     if (fun == "ss_rct_continuous" && repeated) {
       fun <- "ss_repeated_measures"
@@ -344,6 +422,8 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
     if (is.null(outcome)) outcome <- "proportion"
     if (outcome == "survival") {
       fun <- "ss_survival"
+    } else if (outcome == "ordinal") {
+      fun <- "ss_ordinal"
     } else if (outcome == "rate") {
       fun <- if (groups == 1) (if (aim == "estimate") "ss_rate_precision" else "ss_rate_test") else "ss_two_rates"
     } else if (outcome == "mean") {
@@ -369,8 +449,8 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
   why("Approach: ", approach, "-based (", if (approach == "precision") "the confidence interval should have a given width" else "the test should detect the effect with a given power", ").")
   method_note <- switch(fun,
     ss_two_props = "Formula: pooled-variance (Fleiss); method = \"kelsey\" matches OpenEpi and Epi Info, \"arcsine\" suits proportions below 5%.",
-    ss_casecontrol = "Formula: Fleiss (matches epiR); method = \"kelsey\" matches OpenEpi, \"who\" reproduces WHO Table 7.",
-    ss_prevalence = "Formula: normal approximation (WHO); method = \"wilson\" or \"exact\" for small proportions.",
+    ss_casecontrol = "Formula: Fleiss (matches epiR); method = \"kelsey\" matches OpenEpi, \"who\" reproduces the WHO manual's Table 7.",
+    ss_prevalence = "Formula: normal approximation (Cochran 1977); method = \"wilson\" or \"exact\" for small proportions.",
     ss_two_means = , ss_rct_continuous = , ss_mean_test = "Formula: t-test (matches power.t.test); method = \"z\" gives the normal approximation.",
     ss_survival = , ss_rct_survival = "Formula: Schoenfeld events; method = \"freedman\" as an alternative.",
     NULL)
@@ -388,7 +468,8 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
   inputs_call <- inputs[!vapply(inputs, function(i) identical(i$default, "auto"), logical(1))]
   call_args <- vapply(names(inputs_call), function(nm) {
     d <- inputs_call[[nm]]$default
-    paste0(nm, " = ", if (is.null(d)) "NULL" else if (is.character(d)) paste0("\"", d, "\"") else format(d))
+    paste0(nm, " = ", if (is.null(d)) "NULL" else if (is.character(d)) paste0("\"", d, "\"")
+                      else if (length(d) > 1) paste0("c(", paste(format(d), collapse = ", "), ")") else format(d))
   }, character(1))
   if (fixed_n && approach == "power") {
     call_args <- c(call_args[names(call_args) != "power"], "n = <your n>", "power = NULL")
@@ -475,7 +556,7 @@ ss_wizard <- function(ask = NULL) {
     args$n <- as.numeric(ask("Sample size (first group, or control arm)", NULL, 100))
     if (rec$approach == "power") args["power"] <- list(NULL)
   }
-  f <- get(rec$fun, envir = asNamespace("sscalc"))
+  f <- get(rec$fun, envir = asNamespace("SampleSizeCalcR"))
   x <- do.call(f, args[names(args) %in% names(formals(f))])
   if (clustered && rec$fun %in% c("ss_rct_binary", "ss_rct_continuous") && x$solved_for == "n") {
     m <- as.numeric(ask("Mean cluster size", NULL, 20))

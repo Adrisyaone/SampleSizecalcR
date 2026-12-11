@@ -39,10 +39,24 @@ An \code{ss} object.
 One-sample test on within-pair differences. Give \code{sd_diff}, or \code{sd}
 and the within-pair correlation \code{rho} (then sd_diff = sd sqrt(2(1 - rho))).
 }
+\section{Formula}{
+
+\strong{Paired means}
+
+\deqn{n = \left(\frac{(z_{\alpha} + z_{\beta})\,\sigma_d}{\Delta}\right)^2}{n = (((z_alpha + z_beta) sigma_d)/(Delta))^2}
+\deqn{\text{t version: iterate with } t_{n-1}}{t version: iterate with t_(n-1)}
+\itemize{
+\item \eqn{\Delta}{Delta}: mean difference to detect; \eqn{\sigma_d}{sigma_d}: standard deviation of the paired differences
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Chow et al., 2008.
+}
+
 \examples{
 ss_paired_means(delta = 2, sd = 5, rho = 0.6)
 }
 \references{
-Chow SC, Shao J, Wang H. Sample size calculations in clinical research.
-2nd ed. Boca Raton: Chapman & Hall/CRC; 2008.
+Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+ed. Boca Raton: Chapman & Hall/CRC; 2008.
 }

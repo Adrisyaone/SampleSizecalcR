@@ -1,0 +1,12 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+deploy/
+docs-build/
+sscalc-reference.html
+sscalc-vignette.html
+vignettes/*.html
+vignettes/*_files/
+vignettes/.quarto/
+*.tar.gz

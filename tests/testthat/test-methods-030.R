@@ -9,7 +9,7 @@ test_that("Kelsey, Fleiss and Fleiss-CC reproduce OpenEpi's case-control example
   expect_equal(n1(ss_casecontrol(or = 2, p0 = 0.40, method = "fleiss")), 133)
   expect_equal(n1(ss_casecontrol(or = 2, p0 = 0.40, method = "fleiss_cc")), 144)
   expect_output(print(ss_casecontrol(or = 2, p0 = 0.40)), "Other formulas +Kelsey 134, Fleiss with CC 144 per group")
-  old <- options(sscalc.show_methods = FALSE)
+  old <- options(SampleSizeCalcR.show_methods = FALSE)
   on.exit(options(old))
   expect_false(any(grepl("Other formulas", capture.output(print(ss_casecontrol(or = 2, p0 = 0.40))))))
 })

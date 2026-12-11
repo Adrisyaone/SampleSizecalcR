@@ -1,8 +1,14 @@
-# Helpers for the sscalc app (sourced automatically by Shiny).
+# Internal SampleSizeCalcR functions used by the app
+pkg_internal <- function(name) get(name, envir = asNamespace("SampleSizeCalcR"))
 
-reg <- sscalc:::.registry()
-reg_groups <- sscalc:::.design_group(names(reg))
-fun_choices <- lapply(stats::setNames(nm = intersect(sscalc:::.group_order, reg_groups)), function(g) {
+# Full (Vancouver) references for a set of reference keys
+.ref_text_app <- function(keys) pkg_internal(".ref_text")(keys, "vancouver")
+
+# Helpers for the SampleSizeCalcR app (sourced automatically by Shiny).
+
+reg <- pkg_internal(".registry")()
+reg_groups <- pkg_internal(".design_group")(names(reg))
+fun_choices <- lapply(stats::setNames(nm = intersect(pkg_internal(".group_order"), reg_groups)), function(g) {
   f <- names(reg)[reg_groups == g]
   stats::setNames(f, vapply(reg[f], function(r) r$label, ""))
 })
@@ -10,7 +16,7 @@ fun_choices <- lapply(stats::setNames(nm = intersect(sscalc:::.group_order, reg_
 
 solve_choices <- function(fun) {
   s <- reg[[fun]]
-  if (fun %in% c("ss_lqas", "ss_lqas_rule")) return(c("Sample size" = "n"))
+  if (fun %in% c("ss_lqas", "ss_lqas_rule", "ss_single_arm", "ss_simon", "ss_prediction")) return(c("Sample size" = "n"))
   if (s$approach == "precision") return(c("Sample size" = "n", "Precision achieved (n fixed)" = "power"))
   out <- c("Sample size" = "n", "Power (n fixed)" = "power")
   if (!is.null(s$effect)) out <- c(out, "Smallest detectable effect (n fixed)" = "effect")
@@ -35,32 +41,36 @@ start_fields <- function(design = NULL, outcome = NULL, aim = NULL, groups = NUL
                          repeated = FALSE, nonpar = FALSE, clustered = FALSE, fixed = FALSE) {
   design <- if (blank(design)) "survey" else design
   out_all <- c("Yes/no (a proportion)" = "proportion", "A measurement (a mean)" = "mean",
-               "An incidence rate" = "rate", "Time to an event" = "survival")
+               "An incidence rate" = "rate", "Time to an event" = "survival", "Ordered categories (e.g. a Likert scale)" = "ordinal")
   outcome_ch <- switch(design,
-    survey = out_all[c("Yes/no (a proportion)", "A measurement (a mean)", "An incidence rate")],
+    survey = out_all[c("Yes/no (a proportion)", "A measurement (a mean)", "An incidence rate", "Ordered categories (e.g. a Likert scale)")],
     cohort = out_all[c("Yes/no (a proportion)", "An incidence rate", "Time to an event")],
     trial = out_all,
-    regression = c("Yes/no (logistic regression)" = "proportion", "A measurement (linear regression)" = "mean"),
+    regression = c("Yes/no (logistic regression)" = "proportion", "A measurement (linear regression)" = "mean",
+                   "A count (Poisson regression)" = "rate", "Time to an event (Cox regression)" = "survival"),
+    agreement = c("Categories from two raters (kappa)" = "proportion", "Measurements by two methods (Bland-Altman)" = "mean"),
     NULL)
   o <- pick_choice(outcome, outcome_ch)
 
   trial_aims <- c("Show a difference (superiority)" = "compare", "Show non-inferiority" = "noninferiority",
                   "Show equivalence" = "equivalence")
   aim_ch <- switch(design,
-    survey = c("Estimate with a given precision" = "estimate", "Compare groups or test a value" = "compare"),
+    survey = if (!identical(o, "ordinal")) c("Estimate with a given precision" = "estimate", "Compare groups or test a value" = "compare"),
     "case-control" = c("Estimate the odds ratio with a given precision" = "estimate", "Test for an association" = "compare"),
     cohort = if (identical(o, "proportion")) c("Estimate the relative risk with a given precision" = "estimate", "Test for an association" = "compare"),
-    trial = if (identical(o, "survival")) trial_aims[1:2] else if (!identical(o, "rate")) trial_aims,
+    trial = if (identical(o, "survival")) trial_aims[1:2] else if (!identical(o, "rate") && !identical(o, "ordinal")) trial_aims,
     crossover = trial_aims,
     correlation = c("Estimate with a given precision" = "estimate", "Test a correlation" = "compare"),
     lqas = c("Accept a lot when the prevalence is below a threshold" = "estimate",
              "Decision rule to accept or reject each lot" = "compare"),
+    reliability = c("Show the ICC exceeds a lowest acceptable value" = "compare", "Estimate the ICC with a given precision" = "estimate"),
+    phase2 = c("One stage (A'Hern, exact)" = "onestage", "Two stages, can stop early for futility (Simon)" = "twostage"),
     NULL)
-  a <- if (is.null(aim_ch)) (if (design == "diagnostic") "estimate" else "compare") else pick_choice(aim, aim_ch)
+  a <- if (is.null(aim_ch)) (if (design %in% c("diagnostic", "prediction")) "estimate" else "compare") else pick_choice(aim, aim_ch)
 
   groups_ch <- NULL
   groups_label <- "Number of groups"
-  if (design == "survey") {
+  if (design == "survey" && !identical(o, "ordinal")) {
     groups_ch <- if (a == "estimate") (if (identical(o, "rate")) NULL else c("One" = 1, "Two" = 2))
                  else if (identical(o, "rate")) c("One" = 1, "Two" = 2)
                  else c("One" = 1, "Two" = 2, "Three or more" = 3)
@@ -81,7 +91,7 @@ start_fields <- function(design = NULL, outcome = NULL, aim = NULL, groups = NUL
     paired = design == "survey" && a == "compare" && isTRUE(o %in% c("proportion", "mean")) && !g_is(3),
     nonpar = mean_test && !g_is(3),
     clustered = design == "survey" || (design == "trial" && isTRUE(o %in% c("proportion", "mean")) && !g_is(3)),
-    fixed = design != "lqas")
+    fixed = !design %in% c("lqas", "phase2", "prediction"))
   # A ticked 'repeated' box replaces the other analyses, so they are hidden while it is ticked
   cond <- list(
     paired = if (show$repeated) "!input.a_repeated",
@@ -103,7 +113,9 @@ arg_rules <- list(
   ss_rct_continuous = list(margin = list(on = "hypothesis", values = c("noninferiority", "equivalence")),
                            rho = list(on = "analysis", values = c("ancova", "change"))),
   ss_crossover = list(margin = list(on = "hypothesis", values = c("noninferiority", "equivalence"))),
-  ss_logistic = list(prop_exposed = list(on = "predictor", values = "binary")))
+  ss_logistic = list(prop_exposed = list(on = "predictor", values = "binary")),
+  ss_poisson = list(prop_exposed = list(on = "predictor", values = "binary")),
+  ss_cox = list(prop_exposed = list(on = "predictor", values = "binary")))
 
 arg_rule <- function(fun, nm) arg_rules[[fun]][[nm]]
 arg_active <- function(fun, nm, input) {
@@ -118,23 +130,23 @@ cluster_funs <- c("ss_rct_binary", "ss_rct_continuous")
 exposure_label <- function(fun) {
   if (fun %in% c("ss_diagnostic", "ss_auc")) "Test being evaluated"
   else if (fun %in% c("ss_correlation", "ss_correlation_precision", "ss_two_correlations")) "Second variable (correlated with the outcome)"
-  else if (fun == "ss_logistic") "Predictor"
+  else if (fun %in% c("ss_logistic", "ss_poisson", "ss_cox")) "Predictor"
   else "Exposure"
 }
 
 # Write up page: the reference list for the paragraph. It lists the works the paragraph
-# cites (the source of the method used, matched on its in-text citation) and the sscalc
+# cites (the source of the method used, matched on its in-text citation) and the SampleSizeCalcR
 # package when the paragraph names it; other formula variants of the design are left out.
 cited_refs <- function(x, paragraph, style = c("apa", "vancouver")) {
   style <- match.arg(style)
   short <- unclass(ss_cite(x, style = "short", numbered = FALSE))
   full <- unclass(ss_cite(x, style = style, numbered = FALSE))
-  pkg <- grepl("^sscalc", short)
+  pkg <- grepl("^SampleSizeCalcR", short)
   used <- !pkg & vapply(short, function(s) grepl(s, paragraph, fixed = TRUE), logical(1))
   if (!any(used)) used <- !pkg                  # no in-text match: keep every method source
   method <- full[used]
   if (style == "apa") method <- sort(method)
-  c(method, if (grepl("sscalc", paragraph, fixed = TRUE)) full[pkg])
+  c(method, if (grepl("SampleSizeCalcR", paragraph, fixed = TRUE)) full[pkg])
 }
 
 # The reference list written in the same format as the paragraph
@@ -179,6 +191,7 @@ input_widget <- function(id, spec, value = NULL) {
     int = numericInput(id, lab, v, min = 0, step = 1),
     choice = selectInput(id, lab, choices = spec$choices, selected = v),
     numnull = numericInput(id, if (grepl("blank", lab)) lab else paste(lab, "(blank = not used)"), if (is.null(v)) NA else v),
+    numvec = textInput(id, lab, paste(v, collapse = ", ")),
     {
       if (is.numeric(v) && is.infinite(v)) numericInput(id, paste(lab), NA) else numericInput(id, lab, v)
     })
@@ -186,6 +199,7 @@ input_widget <- function(id, spec, value = NULL) {
 
 read_value <- function(v, spec) {
   if (blank(v)) return(NULL)
+  if (spec$type == "numvec") return(parse_values(v))
   if (spec$type == "choice") {
     if (identical(v, "auto")) return(NULL)
     num <- suppressWarnings(as.numeric(v))
@@ -230,43 +244,7 @@ status_badge <- function(status) {
 
 copy_button <- function(target, label = "Copy") {
   tags$button(type = "button", class = "btn btn-sm btn-outline-primary copy-btn",
-              onclick = sprintf("sscalcCopy('%s')", target), shiny::icon("copy"), label)
-}
-
-# WHO manual examples, computed once for the About page
-who_table <- function() {
-  n1 <- function(x) unname(x$n[1])
-  ex <- list(
-    c("1", "Prevalence, absolute precision", 246, n1(ss_prevalence(p = 0.20, d = 0.05))),
-    c("2", "Prevalence, unknown P (nearest)", 96, n1(ss_prevalence(p = 0.50, d = 0.10, rounding = "nearest"))),
-    c("3", "Prevalence, relative precision (nearest)", 384, n1(ss_prevalence(p = 0.50, rel = 0.10, rounding = "nearest"))),
-    c("4", "Prevalence, P = 25% (nearest)", 4610, n1(ss_prevalence(p = 0.25, rel = 0.05, rounding = "nearest"))),
-    c("5", "Test of one proportion", 211, n1(ss_prevalence_test(p0 = 0.5, pa = 0.4, sides = 1, power = 0.9))),
-    c("6", "Test of one proportion", 601, n1(ss_prevalence_test(p0 = 0.25, pa = 0.2, sides = 1, power = 0.9))),
-    c("7", "Test of one proportion, two-sided", 233, n1(ss_prevalence_test(p0 = 0.7, pa = 0.6, power = 0.9))),
-    c("8", "Test of one proportion, two-sided", 1022, n1(ss_prevalence_test(p0 = 0.4, pa = 0.45, power = 0.9))),
-    c("9", "Difference of two proportions, precision", 769, n1(ss_two_props_precision(0.5, 0.5, d = 0.05))),
-    c("10", "Difference of two proportions, precision", 707, n1(ss_two_props_precision(0.4, 0.32, d = 0.05))),
-    c("11", "Test of two proportions", 153, n1(ss_two_props(0.05, 0.15, sides = 1, power = 0.9))),
-    c("12", "Test of two proportions", 519, n1(ss_two_props(0.6, 0.5, power = 0.9))),
-    c("13", "Two small proportions (arcsine)", 45770, n1(ss_two_props(0.0005, 0.0002, sides = 1, power = 0.8, method = "arcsine"))),
-    c("14", "Odds ratio, precision", 408, n1(ss_casecontrol_precision(or = 2, p0 = 0.3, rel = 0.25))),
-    c("15", "Odds ratio test (WHO variant)", 130, n1(ss_casecontrol(or = 2, p0 = 0.3, method = "who"))),
-    c("16", "Relative risk, precision", 44, n1(ss_cohort_precision(rr = 2, p0 = 0.2, rel = 0.5))),
-    c("17", "Relative risk test", 131, n1(ss_cohort(rr = 0.5, p0 = 0.35, power = 0.9))),
-    c("18", "LQAS acceptance", 61, n1(ss_lqas(p = 0.1, d_star = 2, N = 2500))),
-    c("19", "LQAS decision rule", 10, n1(ss_lqas_rule(p0 = 0.5, pa = 0.1, power = 0.9))),
-    c("20", "Incidence rate, precision", 385, n1(ss_rate_precision(rel = 0.1))),
-    c("21", "Test of one incidence rate", 169, n1(ss_rate_test(0.4, 0.5, sides = 1, power = 0.9))),
-    c("22", "Two incidence rates, open follow-up", 23, n1(ss_two_rates(0.25, 0.1))),
-    c("23", "Two incidence rates, 5-year study", 65, n1(ss_two_rates(0.25, 0.1, duration = 5))))
-  df <- as.data.frame(do.call(rbind, ex), stringsAsFactors = FALSE)
-  names(df) <- c("Example", "Design", "WHO manual", "sscalc")
-  df$`WHO manual` <- as.numeric(df$`WHO manual`)
-  df$sscalc <- as.numeric(df$sscalc)
-  df$Note <- ifelse(df$Example == "10", "WHO rounded V to 0.46",
-             ifelse(df$Example == "13", "WHO table used z rounded to 3 decimals", ""))
-  df
+              onclick = sprintf("appCopy('%s')", target), shiny::icon("copy"), label)
 }
 
 effect_label <- function(arg) {

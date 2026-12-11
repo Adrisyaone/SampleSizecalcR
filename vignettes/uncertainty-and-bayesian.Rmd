@@ -9,7 +9,7 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
-library(sscalc)
+library(SampleSizeCalcR)
 ```
 
 A sample size rests on guesses: the SD, the control-group rate, the ICC,

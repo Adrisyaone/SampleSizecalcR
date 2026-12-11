@@ -3,8 +3,8 @@
 .PM <- "<<PM>>"
 
 .load_templates <- function() {
-  path <- getOption("sscalc.templates")
-  if (is.null(path)) path <- system.file("templates", "methods_en.txt", package = "sscalc")
+  path <- getOption("SampleSizeCalcR.templates")
+  if (is.null(path)) path <- system.file("templates", "methods_en.txt", package = utils::packageName())
   if (!nzchar(path) || !file.exists(path)) stop("Template file not found.", call. = FALSE)
   lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
   lines <- lines[nzchar(trimws(lines)) & !grepl("^\\s*#", lines)]
@@ -30,7 +30,9 @@
 
 .unit_word <- function(x, n) {
   u <- x$unit
-  if (u %in% c("participants", "subjects")) return(if (n == 1) "participant" else "participants")
+  if (u == "participants") return(if (n == 1) "participant" else "participants")
+  if (u == "subjects") return(if (n == 1) "subject" else "subjects")
+  if (u == "patients") return(if (n == 1) "patient" else "patients")
   if (u == "events") return(if (n == 1) "event" else "events")
   if (u == "pairs") return(if (n == 1) "pair" else "pairs")
   if (u == "cases") return(if (n == 1) "case" else "cases")
@@ -100,10 +102,13 @@
     logistic = "p0", anova = "f", anova_rm = "f", chisq = "w", wilcoxon = "sd", mcnemar = "p10",
     diagnostic = , diagnostic_test = if (!is.null(x$inputs[["sens"]])) "sens" else "spec",
     auc = , auc_precision = "auc", kappa = "kappa", crossover = "sd_within", matched_casecontrol = "p0",
-    repeated_measures = "sd", stepped_wedge = if (!is.null(x$inputs[["p1"]])) "p1" else "sd", "p")
+    repeated_measures = "sd", stepped_wedge = if (!is.null(x$inputs[["p1"]])) "p1" else "sd",
+    poisson = "rate0", cox = "p_event", ordinal = "p_control", prediction = "r2_cs",
+    single_arm = , simon = "p0", icc = , icc_precision = "rho", agreement = "sd_diff", "p")
 }
 
-.num_src_keys <- c("sd", "sd_diff", "hr", "lambda0", "lambda1", "r", "r1", "f2", "f", "w", "auc", "kappa", "sd_within", "icc")
+.num_src_keys <- c("sd", "sd_diff", "hr", "lambda0", "lambda1", "r", "r1", "f2", "f", "w", "auc", "kappa", "sd_within", "icc",
+                   "rate0", "r2_cs", "rho")
 
 .effect_text <- function(x, i, g) {
   switch(x$family,
@@ -132,6 +137,10 @@
     diagnostic_test = .diag_values(i, null = FALSE, against = TRUE),
     stepped_wedge = if (!is.null(i[["p1"]])) sprintf("a change in the proportion from %s to %s", .pct(i[["p1"]]), .pct(i[["p2"]]))
                     else sprintf("a difference in means of %s", .fmt_num(i[["delta"]], 2)),
+    poisson = sprintf("a rate ratio of %s", .fmt_num(i[["rr"]], 3)),
+    cox = sprintf("a hazard ratio of %s", .fmt_num(i[["hr"]], 3)),
+    ordinal = sprintf("a common odds ratio of %s", .fmt_num(i[["or"]], 3)),
+    icc = sprintf("an intraclass correlation of %s against %s", .fmt_num(i[["rho"]], 3), .fmt_num(i[["rho0"]], 3)),
     "the anticipated effect")
 }
 
@@ -205,6 +214,67 @@
     tok$control_word <- if (isTRUE(i[["controls"]] == 1)) "control" else "controls"
     tok$controls_text <- paste0(" (with ", .fmt_int(x$extra$controls %||% (i[["controls"]] * x$n_unadjusted[1])), " matched controls)")
   }
+  if (fam == "poisson") {
+    cont <- identical(i[["predictor"]], "continuous")
+    tok$rr <- .fmt_num(i[["rr"]], 3)
+    tok$rr_unit <- if (cont) "per standard deviation increase in the predictor" else "for exposed versus unexposed"
+    tok$poisson_text <- paste0("an event rate of ", .fmt_num(i[["rate0"]], 3), if (cont) " at the mean of the predictor" else " among the unexposed",
+                               if (!cont) paste0(", ", .pct(i[["prop_exposed"]]), " exposed") else "",
+                               " and a mean follow-up of ", .fmt_num(i[["exposure"]], 3),
+                               if (isTRUE(i[["dispersion"]] != 1)) paste0(", with overdispersion of ", .fmt_num(i[["dispersion"]], 3)) else "")
+  }
+  if (fam == "cox") {
+    cont <- identical(i[["predictor"]], "continuous")
+    tok$hr <- .fmt_num(i[["hr"]], 3)
+    tok$hr_unit <- if (cont) "per standard deviation increase in the predictor" else paste0("for exposed versus unexposed (", .pct(i[["prop_exposed"]]), " exposed)")
+    tok$p_event <- .pct(i[["p_event"]])
+    tok$events <- .fmt_int(x$extra$events)
+    tok$r2_other_text <- if (isTRUE(i[["r2_other"]] > 0)) paste0(", allowing for the predictor's correlation with the other covariates (R-squared ", .fmt_num(i[["r2_other"]], 2), ")") else ""
+  }
+  if (fam == "ordinal") {
+    tok$categories <- .fmt_int(length(i[["p_control"]]))
+    tok$pc_text <- paste(vapply(i[["p_control"]], .pct, ""), collapse = ", ")
+    tok$group_name_1 <- paste("in", g[1])
+    tok$or <- .fmt_num(i[["or"]], 3)
+  }
+  if (fam == "prediction") {
+    cr <- x$extra$criteria
+    tok$parameters <- .fmt_int(i[["parameters"]])
+    tok$prevalence <- .pct(i[["prevalence"]])
+    tok$r2cs <- .fmt_num(i[["r2_cs"]], 3)
+    tok$r2_note <- if (identical(x$extra$r2_source, "given")) "" else paste0(" (", x$extra$r2_source, ")")
+    tok$events <- .fmt_int(ceiling(x$extra$events))
+    tok$epp <- .fmt_num(x$extra$epp, 1)
+    tok$shrinkage <- .fmt_num(i[["shrinkage"]], 2)
+    tok$optimism <- .fmt_num(i[["optimism"]], 2)
+    tok$margin <- .fmt_num(i[["margin"]], 2)
+    tok$n_c1 <- .fmt_int(cr[["shrinkage"]]); tok$n_c2 <- .fmt_int(cr[["optimism"]]); tok$n_c3 <- .fmt_int(cr[["prevalence"]])
+  }
+  if (fam %in% c("single_arm", "simon")) {
+    manuscript <- ctx$stage == "manuscript"
+    tok$p0 <- .pct(i[["p0"]]); tok$p1 <- .pct(i[["p1"]])
+    tok$would_be <- if (manuscript) "was to be" else "will be"
+    tok$would_be_pl <- if (manuscript) "were to be" else "will be"
+    tok$responded <- if (manuscript) "responded" else "respond"
+    if (fam == "single_arm") tok$r_resp <- .fmt_int(x$extra$r)
+    else {
+      e <- x$extra
+      tok$design <- e$design %||% i[["design"]]
+      tok$n1 <- .fmt_int(e$n1); tok$r1 <- .fmt_int(e$r1); tok$n2 <- .fmt_int(e$n - e$n1)
+      tok$n_max <- .fmt_int(e$n); tok$r <- .fmt_int(e$r)
+      tok$en <- .fmt_num(e$en, 1); tok$pet <- .pct(e$pet)
+    }
+  }
+  if (fam %in% c("icc", "icc_precision")) {
+    tok$raters <- .fmt_int(i[["raters"]])
+    tok$rho <- .fmt_num(i[["rho"]], 3)
+    if (!is.null(i[["rho0"]])) tok$rho0 <- .fmt_num(i[["rho0"]], 3)
+    if (fam == "icc_precision") tok$d <- .fmt_num(i[["d"]], 3)
+  }
+  if (fam == "agreement") {
+    tok$sd_diff <- .fmt_num(i[["sd_diff"]], 3)
+    tok$d <- .fmt_num(i[["d"]], 3)
+  }
   if (fam == "repeated_measures") {
     tok$rm_analysis <- switch(i[["analysis"]], ancova = "analysis of covariance on the baseline mean",
                               change = "the change from the baseline mean", posttest = "the mean of the follow-up measurements")
@@ -236,7 +306,8 @@
   }
   src_key <- .main_src_key(x)
   main_val <- i[[src_key]]
-  main_txt <- if (is.null(main_val)) "assumed" else if (src_key %in% .num_src_keys) .fmt_num(main_val, 3) else .pct(main_val)
+  main_txt <- if (is.null(main_val)) "assumed" else if (length(main_val) > 1) "category proportions"
+              else if (src_key %in% .num_src_keys) .fmt_num(main_val, 3) else .pct(main_val)
   tok <- list(
     pm = .PM,
     were = if (manuscript) "were" else "are",
@@ -261,7 +332,7 @@
   if (!is.null(i[["p"]])) tok$p <- .pct(i[["p"]])
   if (!is.null(i[["d"]])) tok$d <- if (x$family %in% c("mean_precision", "two_means_precision")) .fmt_num(i[["d"]], 3) else .fmt_num(100 * i[["d"]], 1)
   if (!is.null(i[["rel"]])) tok$rel <- .pct(i[["rel"]])
-  for (nm in c("p0", "pa", "p1", "p2", "p_control", "p_treatment")) if (!is.null(i[[nm]])) tok[[nm]] <- .pct(i[[nm]])
+  for (nm in c("p0", "pa", "p1", "p2", "p_control", "p_treatment")) if (length(i[[nm]]) == 1) tok[[nm]] <- .pct(i[[nm]])
   for (nm in c("or", "rr", "hr")) if (!is.null(i[[nm]])) tok[[nm]] <- .fmt_num(i[[nm]], 1)
   for (nm in c("lambda0", "lambdaa", "lambda1", "lambda2", "sd", "sd2", "sd_diff", "mu0", "mua", "delta", "rho", "icc")) {
     if (!is.null(i[[nm]])) tok[[nm]] <- .fmt_num(i[[nm]], 2)
@@ -343,7 +414,7 @@
 #' @param cluster_unit What the clusters are (e.g. "clinic"), for cluster designs.
 #' @param stage `"manuscript"` (past tense) or `"protocol"` (present/future).
 #' @param format `"text"`, `"markdown"`, `"latex"` or `"html"`.
-#' @param software Add the sentence naming R and sscalc versions?
+#' @param software Add the sentence naming R and SampleSizeCalcR versions?
 #' @param citations Cite the formula's source in the text?
 #' @param chosen For `ss_scenarios` input: the scenario (row number or an
 #'   `ss` object from [ss_pick()]). The other scenarios become a

@@ -25,7 +25,7 @@ test_that("protocol stage uses present tense; formats escape correctly", {
 })
 
 test_that("generated paragraphs are stable", {
-  local_options <- options(sscalc.round = "ceiling", sscalc.ascii = TRUE)
+  local_options <- options(SampleSizeCalcR.round = "ceiling", SampleSizeCalcR.ascii = TRUE)
   on.exit(options(local_options))
   expect_snapshot(cat(ss_write(ss_prevalence(p = 0.2, d = 0.05, deff = 2, nonresponse = 0.1),
                                outcome = "tuberculosis", population = "children under five",

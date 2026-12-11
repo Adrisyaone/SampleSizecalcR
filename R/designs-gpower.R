@@ -45,7 +45,12 @@
 #' @param direction When solving for `r`: `"above"` or `"below"` `r0`.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_correlation")`
 #' @references
+#' Fisher RA. On the "probable error" of a coefficient of correlation deduced
+#'   from a small sample. Metron. 1921;1:3-32.
+#'
 #' Fisher RA. On the probable error of a coefficient of correlation deduced
 #'   from a small sample. Metron. 1921;1:3-32.
 #'
@@ -111,7 +116,12 @@ ss_correlation <- function(r = NULL, r0 = 0, alpha = 0.05, power = 0.80, n = NUL
 #' @param n Sample size, to solve for the precision instead.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_correlation_precision")`
 #' @references
+#' Fisher RA. On the "probable error" of a coefficient of correlation deduced
+#'   from a small sample. Metron. 1921;1:3-32.
+#'
 #' Fisher RA. On the probable error of a coefficient of correlation deduced
 #'   from a small sample. Metron. 1921;1:3-32.
 #' @examples
@@ -159,9 +169,14 @@ ss_correlation_precision <- function(r, d = NULL, conf = 0.95, n = NULL, roundin
 #' @param labels Group names.
 #' @inheritParams ss_correlation
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_two_correlations")`
 #' @references
 #' Cohen J. Statistical power analysis for the behavioral sciences. 2nd ed.
 #'   Hillsdale: Lawrence Erlbaum; 1988.
+#'
+#' Fisher RA. On the "probable error" of a coefficient of correlation deduced
+#'   from a small sample. Metron. 1921;1:3-32.
 #'
 #' Faul F, Erdfelder E, Buchner A, Lang AG. Statistical power analyses using
 #'   G&#42;Power 3.1: tests for correlation and regression analyses. Behav Res
@@ -241,6 +256,8 @@ ss_two_correlations <- function(r1, r2 = NULL, alpha = 0.05, power = 0.80, n = N
 #' @param n Total sample size.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_linear_regression")`
 #' @references
 #' Cohen J. Statistical power analysis for the behavioral sciences. 2nd ed.
 #'   Hillsdale: Lawrence Erlbaum; 1988.
@@ -317,6 +334,8 @@ ss_linear_regression <- function(f2 = NULL, r2 = NULL, r2_reduced = 0, predictor
 #' @param direction When solving for the odds ratio: `"above"` or `"below"` 1.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_logistic")`
 #' @references
 #' Hsieh FY, Bloch DA, Larsen MD. A simple method of sample size calculation
 #'   for linear and logistic regression. Stat Med. 1998;17(14):1623-34.
@@ -406,13 +425,15 @@ ss_logistic <- function(or = NULL, p0, predictor = c("continuous", "binary"), pr
 #' @param n Size of each group.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_anova")`
 #' @references
 #' Cohen J. Statistical power analysis for the behavioral sciences. 2nd ed.
 #'   Hillsdale: Lawrence Erlbaum; 1988.
 #'
-#' Faul F, Erdfelder E, Lang AG, Buchner A. G&#42;Power 3: a flexible statistical
-#'   power analysis program for the social, behavioral, and biomedical
-#'   sciences. Behav Res Methods. 2007;39(2):175-91.
+#' Faul F, Erdfelder E, Lang AG, Buchner A. G&#42;Power 3: a flexible
+#'   statistical power analysis program for the social, behavioral, and
+#'   biomedical sciences. Behav Res Methods. 2007;39(2):175-91.
 #' @examples
 #' ss_anova(f = 0.25, k = 3)
 #' ss_anova(means = c(10, 12, 15), sd = 6)
@@ -487,8 +508,10 @@ ss_anova <- function(f = NULL, k = 3, means = NULL, sd = NULL, covariates = 0, d
 #'   the within and interaction effects and `f^2 N m / (1 + (m - 1) rho)` for
 #'   the between effect, with `N` the total sample size and `m` the number of
 #'   measurements (Faul et al. 2007).
+#' @section Formula:
+#' `r .rd_formula("ss_anova_rm")`
 #' @references
-#' Faul F, Erdfelder E, Lang AG, Buchner A. G&#42;Power 3: a flexible statistical
+#' Faul F, Erdfelder E, Lang AG, Buchner A. G*Power 3: a flexible statistical
 #'   power analysis program for the social, behavioral, and biomedical
 #'   sciences. Behav Res Methods. 2007;39(2):175-91.
 #' @examples
@@ -568,6 +591,8 @@ ss_anova_rm <- function(f = NULL, groups = 1, measures = 3, rho = 0.5, epsilon =
 #' @param n Total sample size.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_chisq")`
 #' @references
 #' Cohen J. Statistical power analysis for the behavioral sciences. 2nd ed.
 #'   Hillsdale: Lawrence Erlbaum; 1988.
@@ -625,11 +650,13 @@ ss_chisq <- function(w = NULL, df = 1, alpha = 0.05, power = 0.80, n = NULL, rou
 #' @param labels Group names.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_wilcoxon")`
 #' @references
 #' Lehmann EL. Nonparametrics: statistical methods based on ranks. San
 #'   Francisco: Holden-Day; 1975.
 #'
-#' Faul F, Erdfelder E, Lang AG, Buchner A. G&#42;Power 3: a flexible statistical
+#' Faul F, Erdfelder E, Lang AG, Buchner A. G*Power 3: a flexible statistical
 #'   power analysis program for the social, behavioral, and biomedical
 #'   sciences. Behav Res Methods. 2007;39(2):175-91.
 #' @examples
@@ -697,6 +724,8 @@ ss_wilcoxon <- function(delta = NULL, sd, paired = FALSE, parent = c("normal", "
 #' @param n Number of pairs.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_mcnemar")`
 #' @references
 #' Connor RJ. Sample size for testing differences in proportions for the
 #'   paired-sample design. Biometrics. 1987;43(1):207-11.

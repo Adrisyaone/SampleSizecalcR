@@ -1,6 +1,6 @@
 #' Point-and-click sample size app
 #'
-#' Opens the sscalc Shiny app. Its pages follow the planning workflow:
+#' Opens the SampleSizeCalcR Shiny app. Its pages follow the planning workflow:
 #'
 #' * **Start**: a design assistant that recommends the method ([ss_which()]).
 #' * **Calculate**: any of the 22 designs, solving for the sample size, the
@@ -28,7 +28,7 @@
 #' The app needs shiny and bslib; DT is used for tables when installed.
 #' It is also available from the RStudio Addins menu. To deploy it (for
 #' example to shinyapps.io or Posit Connect), copy the folder returned by
-#' `system.file("app", package = "sscalc")`; the server must have sscalc
+#' `system.file("app", package = "SampleSizeCalcR")`; the server must have SampleSizeCalcR
 #' installed.
 #'
 #' @param launch.browser Open in a browser?
@@ -42,8 +42,8 @@ ss_app <- function(launch.browser = TRUE, ...) {
   miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
   if (length(miss)) stop("ss_app() needs ", paste(miss, collapse = " and "), ": install.packages(c(",
                          paste0("\"", miss, "\"", collapse = ", "), ")).", call. = FALSE)
-  dir <- system.file("app", package = "sscalc")
-  if (!nzchar(dir)) stop("App files not found; reinstall sscalc.", call. = FALSE)
+  dir <- system.file("app", package = utils::packageName())
+  if (!nzchar(dir)) stop("App files not found; reinstall SampleSizeCalcR.", call. = FALSE)
   shiny::runApp(dir, launch.browser = launch.browser, display.mode = "normal", ...)
 }
 

@@ -24,11 +24,28 @@ An \code{ss} object.
 The confidence interval for the correlation, built on Fisher's z scale,
 should be no wider than \code{2 * d}.
 }
+\section{Formula}{
+
+\strong{Correlation: precision}
+
+\deqn{\text{CI} = \tanh\!\left(\operatorname{atanh}(r) \pm \frac{z}{\sqrt{n - 3}}\right)}{CI = tanh(atanh(r) +/- (z)/(sqrt(n - 3)))}
+\deqn{\text{smallest } n \text{ with interval width} \le 2d}{smallest n with interval width <= 2d}
+\itemize{
+\item \eqn{r}{r}: expected correlation
+\item \eqn{d}{d}: required half-width
+\item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
+}
+Source: Fisher, 1921.
+}
+
 \examples{
 ss_correlation_precision(r = 0.5, d = 0.1)
 ss_correlation_precision(r = 0.5, n = 100)
 }
 \references{
+Fisher RA. On the "probable error" of a coefficient of correlation deduced
+from a small sample. Metron. 1921;1:3-32.
+
 Fisher RA. On the probable error of a coefficient of correlation deduced
 from a small sample. Metron. 1921;1:3-32.
 }

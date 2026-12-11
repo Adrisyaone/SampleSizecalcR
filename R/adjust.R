@@ -31,9 +31,10 @@ deff_cluster <- function(cluster_size, icc, cv = 0) {
 #' @param n0 Sample size for an infinite population.
 #' @param N Population size.
 #' @return Corrected sample size (not rounded).
+#' @section Formula:
+#' `r .rd_formula("ss_adjust")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Cochran WG. Sampling techniques. 3rd ed. New York: Wiley; 1977.
 #' @examples
 #' fpc(864.36, 1500)
 #' @export
@@ -59,9 +60,13 @@ fpc <- function(n0, N) {
 #' @param round_each Round up after every step (as most textbooks do)?
 #'   If `FALSE`, rounds only at the end.
 #' @return The `ss` object with adjusted `n`.
+#' @section Formula:
+#' `r .rd_formula("ss_adjust")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Cochran WG. Sampling techniques. 3rd ed. New York: Wiley; 1977.
+#'
+#' Donner A, Birkett N, Buck C. Randomization by cluster: sample size
+#'   requirements and analysis. Am J Epidemiol. 1981;114(6):906-14.
 #'
 #' Eldridge SM, Ashby D, Kerry S. Sample size for cluster randomized trials:
 #'   effect of coefficient of variation of cluster size and analysis method.

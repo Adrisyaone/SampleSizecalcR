@@ -1,6 +1,6 @@
 # Internal utilities -------------------------------------------------------
 
-.opt <- function(name, default) getOption(paste0("sscalc.", name), default)
+.opt <- function(name, default) getOption(paste0("SampleSizeCalcR.", name), default)
 
 #' Round a sample size
 #'
@@ -10,7 +10,7 @@
 #'
 #' @param x Numeric sample size(s).
 #' @param how `"ceiling"`, `"nearest"` or `"none"`. Defaults to
-#'   `getOption("sscalc.round", "ceiling")`.
+#'   `getOption("SampleSizeCalcR.round", "ceiling")`.
 #' @return Numeric vector.
 #' @examples
 #' ss_round(384.16)
@@ -239,12 +239,27 @@ ss_round <- function(x, how = NULL) {
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+# The version is looked up once per session: every ss object records it, and reading the
+# package's DESCRIPTION each time made simulation-based functions (assurance, uncertainty)
+# several times slower.
+.pkg_cache <- new.env(parent = emptyenv())
 .pkg_version <- function() {
-  v <- tryCatch(as.character(utils::packageVersion("sscalc")), error = function(e) "dev")
-  v
+  if (is.null(.pkg_cache$version))
+    .pkg_cache$version <- tryCatch(as.character(utils::packageVersion("SampleSizeCalcR")), error = function(e) "dev")
+  .pkg_cache$version
 }
 
-.utf8 <- function() isTRUE(l10n_info()[["UTF-8"]]) && !isTRUE(getOption("sscalc.ascii"))
+# Evaluates expr in light mode: ss objects built inside skip their step-by-step
+# explanation, which is never shown for the intermediate objects of a simulation
+# (one per prior draw in ss_assurance()). Results are unchanged.
+.light <- function(expr) {
+  old <- .pkg_cache$light
+  .pkg_cache$light <- TRUE
+  on.exit(.pkg_cache$light <- old)
+  expr
+}
+
+.utf8 <- function() isTRUE(l10n_info()[["UTF-8"]]) && !isTRUE(getOption("SampleSizeCalcR.ascii"))
 .pm <- function() if (.utf8()) "\u00b1" else "+/-"
 .hr_char <- function() if (.utf8()) "\u2500" else "-"
 
@@ -275,7 +290,7 @@ ss_round <- function(x, how = NULL) {
 
 # The design function that is running, if any (also through do.call).
 .caller_fun <- function() {
-  ns <- asNamespace("sscalc")
+  ns <- asNamespace("SampleSizeCalcR")
   cand <- names(.registry())
   for (i in rev(seq_len(sys.nframe()))) {
     cl <- sys.call(i)[[1]]
@@ -292,14 +307,15 @@ ss_round <- function(x, how = NULL) {
 .example_call <- function(fun) {
   reg <- .registry()[[fun]]
   if (is.null(reg)) return(NULL)
-  fm <- formals(get(fun, envir = asNamespace("sscalc")))
+  fm <- formals(get(fun, envir = asNamespace("SampleSizeCalcR")))
   need <- names(reg$inputs)[vapply(names(reg$inputs), function(nm) {
     nm %in% names(fm) && (identical(fm[[nm]], quote(expr = )) || is.null(fm[[nm]]))
   }, logical(1))]
   need <- need[vapply(need, function(nm) !is.null(reg$inputs[[nm]]$default) && !identical(reg$inputs[[nm]]$default, "auto"), logical(1))]
   vals <- vapply(need, function(nm) {
     d <- reg$inputs[[nm]]$default
-    if (is.character(d)) paste0("\"", d, "\"") else format(d)
+    v <- if (is.character(d)) paste0("\"", d, "\"") else format(d)
+    if (length(v) > 1) paste0("c(", paste(v, collapse = ", "), ")") else v
   }, character(1))
   paste0(fun, "(", paste(paste(need, "=", vals), collapse = ", "), ")")
 }

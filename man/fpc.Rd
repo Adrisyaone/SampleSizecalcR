@@ -17,10 +17,35 @@ Corrected sample size (not rounded).
 \description{
 \code{n0 * N / (n0 + N - 1)}.
 }
+\section{Formula}{
+
+\strong{Finite population correction}
+
+\deqn{n = \frac{n_0\,N}{n_0 + N - 1}}{n = (n_0 N)/(n_0 + N - 1)}
+\itemize{
+\item \eqn{N}{N}: population size; \eqn{n_0}{n_0}: size for an infinite population
+}
+Source: Cochran, 1977.
+
+\strong{Design effect}
+
+\deqn{n = n_0 \times \text{DEFF}}{n = n_0 x DEFF}
+\itemize{
+\item DEFF: variance inflation from cluster sampling, e.g. \eqn{1 + (m - 1)\rho}{1 + (m - 1) rho}
+}
+Source: Donner et al., 1981.
+
+\strong{Non-response or dropout}
+
+\deqn{n = \frac{n_0}{1 - r}}{n = (n_0)/(1 - r)}
+\itemize{
+\item \eqn{r}{r}: expected proportion lost
+}
+}
+
 \examples{
 fpc(864.36, 1500)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Cochran WG. Sampling techniques. 3rd ed. New York: Wiley; 1977.
 }

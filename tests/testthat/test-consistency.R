@@ -54,7 +54,7 @@ test_that("rounding options", {
   expect_equal(ss_round(384.16), 385)
   expect_equal(ss_round(384.16, "nearest"), 384)
   expect_equal(ss_round(246), 246)
-  withr_old <- options(sscalc.round = "nearest")
+  withr_old <- options(SampleSizeCalcR.round = "nearest")
   on.exit(options(withr_old))
   expect_equal(unname(ss_prevalence(p = 0.5, d = 0.1)$n), 96)
 })

@@ -1,0 +1,49 @@
+---
+title: "Formulas and their sources"
+output:
+  rmarkdown::html_vignette:
+    math_method: mathjax
+vignette: >
+  %\VignetteIndexEntry{Formulas and their sources}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, results = "asis")
+library(SampleSizeCalcR)
+```
+
+Every design's sample size formula, with a key to the symbols and the paper or
+book that first derived it. `ss_formula()` shows the formulas behind any
+result:
+
+```{r, echo = TRUE, results = "markup"}
+x <- ss_two_props(p1 = 0.30, p2 = 0.20)
+ss_formula(x)
+```
+
+The same formulas appear in each function's help page (for example
+`?ss_two_props`) and on the app's Calculate page, under *Formula and source*.
+The app runs at <https://bikram-adhikari.shinyapps.io/SampleSizeCalcR/>.
+
+```{r catalogue}
+ns <- asNamespace("SampleSizeCalcR")
+reg <- ns$.registry()
+funs <- c(names(reg), "ss_rct_cluster", "ss_yamane", "ss_adjust")
+groups <- c(ns$.design_group(names(reg)), "Randomised trials", "Surveys and estimation", "Adjustments")
+label <- function(f) if (!is.null(reg[[f]])) reg[[f]]$label else
+  switch(f, ss_rct_cluster = "Cluster randomised trial (design effect)", ss_yamane = "Yamane's formula",
+         ss_adjust = "Finite population, design effect and attrition")
+for (g in c(ns$.group_order, "Adjustments")) {
+  if (!g %in% groups) next
+  cat("\n## ", g, "\n\n", sep = "")
+  for (f in funs[groups == g]) {
+    cat("### ", label(f), " (`", f, "()`)\n\n", sep = "")
+    cat(ns$.format_formulas(ns$.formula_db()[ns$.fun_formula_keys(f)], "markdown"), sep = "\n")
+  }
+}
+cat("\n## References\n\n")
+refs <- unique(unlist(lapply(ns$.formula_db(), `[[`, "refs")))
+cat(paste0("- ", sort(ns$.ref_text(refs, "apa"))), sep = "\n")
+```

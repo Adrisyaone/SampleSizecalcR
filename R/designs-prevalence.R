@@ -38,15 +38,19 @@
 #'   `"wilson"` or `"exact"` (Clopper-Pearson) confidence interval.
 #' @param rounding Rounding rule; see [ss_round()].
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_prevalence")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Cochran WG. Sampling techniques. 3rd ed. New York: Wiley; 1977.
 #'
 #' Wilson EB. Probable inference, the law of succession, and statistical
 #'   inference. J Am Stat Assoc. 1927;22(158):209-12.
 #'
 #' Clopper CJ, Pearson ES. The use of confidence or fiducial limits
 #'   illustrated in the case of the binomial. Biometrika. 1934;26(4):404-13.
+#'
+#' Donner A, Birkett N, Buck C. Randomization by cluster: sample size
+#'   requirements and analysis. Am J Epidemiol. 1981;114(6):906-14.
 #' @examples
 #' # WHO Example 1: 246 children
 #' ss_prevalence(p = 0.20, d = 0.05)
@@ -71,10 +75,10 @@ ss_prevalence <- function(p, d = NULL, rel = NULL, conf = 0.95, N = Inf,
   if (!is.null(d) && !is.null(rel)) stop("Give `d` or `rel`, not both.", call. = FALSE)
   z <- .z_conf(conf)
   method_label <- switch(method,
-    wald = "Normal approximation (Lwanga & Lemeshow 1991)",
+    wald = "Normal approximation (Cochran 1977)",
     wilson = "Wilson score interval",
     exact = "Exact (Clopper-Pearson) interval")
-  refs <- c("lwanga1991", switch(method, wilson = "wilson1927", exact = "clopper1934", NULL))
+  refs <- c(switch(method, wilson = "wilson1927", exact = "clopper1934", NULL), "cochran1977")
   params <- c("Expected prevalence" = .fmt_pct(p), "Confidence level" = .fmt_pct(conf))
 
   if (is.null(n)) {
@@ -146,6 +150,8 @@ ss_prevalence <- function(p, d = NULL, rel = NULL, conf = 0.95, N = Inf,
 #' @param d Absolute precision (margin of error).
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_yamane")`
 #' @references
 #' Yamane T. Statistics: an introductory analysis. 2nd ed. New York: Harper
 #'   and Row; 1967.
@@ -218,9 +224,11 @@ ss_yamane <- function(N, d = 0.05, rounding = NULL) {
 #' @param direction When solving for `pa`: look `"above"` or `"below"` p0.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_prevalence_test")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Lachin JM. Introduction to sample size determination and power analysis for
+#'   clinical trials. Control Clin Trials. 1981;2(2):93-113.
 #' @examples
 #' # WHO Example 5: 211
 #' ss_prevalence_test(p0 = 0.5, pa = 0.4, sides = 1, power = 0.9)
@@ -247,7 +255,7 @@ ss_prevalence_test <- function(p0, pa = NULL, alpha = 0.05, power = 0.80,
   target <- .solve_target(n = n, power = power, pa = pa)
   if (!is.null(pa) && pa == p0) stop("`pa` must differ from `p0`.", call. = FALSE)
   za <- .z_alpha(alpha, sides)
-  method_label <- if (method == "normal") "Normal approximation (Lwanga & Lemeshow 1991)" else "Exact binomial test"
+  method_label <- if (method == "normal") "Normal approximation (Lachin 1981)" else "Exact binomial test"
   base_params <- function(pa) c("Null proportion (p0)" = .fmt_pct(p0),
                                 "Anticipated proportion (pa)" = if (is.null(pa)) "to solve" else .fmt_pct(pa),
                                 "Alpha" = paste(.fmt_num(alpha), .ordinal_side(sides)))
@@ -256,7 +264,7 @@ ss_prevalence_test <- function(p0, pa = NULL, alpha = 0.05, power = 0.80,
                  groups = "Sample", alpha = alpha, sides = sides,
                  method = method, method_label = method_label,
                  formula = "n = (z_a sqrt(p0 q0) + z_b sqrt(pa qa))^2 / (pa - p0)^2",
-                 refs = "lwanga1991")
+                 refs = "lachin1981")
   if (target == "n") {
     zb <- .z_beta(power)
     n0 <- (za * sqrt(p0 * (1 - p0)) + zb * sqrt(pa * (1 - pa)))^2 / (pa - p0)^2

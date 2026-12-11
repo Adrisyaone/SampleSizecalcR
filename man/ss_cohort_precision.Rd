@@ -35,11 +35,25 @@ An \code{ss} object.
 \description{
 Sample size to estimate a relative risk with relative precision
 }
+\section{Formula}{
+
+\strong{Relative risk with relative precision}
+
+\deqn{n = \frac{z^2\left[\dfrac{1 - p_1}{p_1} + \dfrac{1 - p_0}{k\,p_0}\right]}{\left[\ln(1 - \varepsilon)\right]^2}}{n = (z^2[(1 - p_1)/(p_1) + (1 - p_0)/(k p_0)])/([ln(1 - eps)]^2)}
+\itemize{
+\item \eqn{p_0, p_1}{p_0, p_1}: risks among the unexposed and exposed
+\item \eqn{\varepsilon}{eps}: relative precision of the relative risk
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
+}
+Source: Lemeshow et al., 1990.
+}
+
 \examples{
 # WHO Example 16: 44 per group
 ss_cohort_precision(rr = 2, p0 = 0.20, rel = 0.5)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Lemeshow S, Hosmer DW, Klar J, Lwanga SK. Adequacy of sample size in health
+studies. Chichester: Wiley; 1990.
 }

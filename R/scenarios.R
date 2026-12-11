@@ -65,7 +65,7 @@ print.ss_feasible <- function(x, ...) {
 .fun_name <- function(fun, expr) {
   if (is.character(fun)) return(fun)
   nm <- paste(deparse(expr), collapse = "")
-  sub("^sscalc:::?", "", nm)
+  sub("^SampleSizeCalcR:::?", "", nm)
 }
 
 #' Run a design over many scenarios and flag which are feasible
@@ -95,7 +95,7 @@ print.ss_feasible <- function(x, ...) {
 ss_scenarios <- function(fun, ..., feasible = NULL, combine = c("grid", "paired")) {
   combine <- match.arg(combine)
   fun_name <- .fun_name(fun, substitute(fun))
-  f <- if (is.character(fun)) get(fun, envir = asNamespace("sscalc")) else fun
+  f <- if (is.character(fun)) get(fun, envir = asNamespace("SampleSizeCalcR")) else fun
   dots <- list(...)
   if (!length(dots)) stop("Give the design's arguments in `...`.", call. = FALSE)
   if (!is.null(feasible) && !inherits(feasible, "ss_feasible")) stop("`feasible` must come from ss_feasible().", call. = FALSE)

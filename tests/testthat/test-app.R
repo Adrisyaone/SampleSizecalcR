@@ -1,10 +1,11 @@
 # Server logic of the Shiny app (inst/app), run headless with shiny::testServer().
 
 app_inputs <- function(fun, ...) {
-  reg <- sscalc:::.registry()
+  reg <- SampleSizeCalcR:::.registry()
   vals <- lapply(reg[[fun]]$inputs, function(i) {
     d <- i$default
-    if (is.null(d) || (is.numeric(d) && is.infinite(d))) NA else d
+    if (is.null(d) || (is.numeric(d) && length(d) == 1 && is.infinite(d))) NA
+    else if (length(d) > 1) paste(d, collapse = ", ") else d
   })
   names(vals) <- paste0("arg_", names(vals))
   extra <- list(...)
@@ -20,8 +21,8 @@ test_that("the app calculates every design and writes the paragraph", {
   skip_on_cran()
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  app <- shiny::shinyAppDir(system.file("app", package = "sscalc"))
-  reg <- sscalc:::.registry()
+  app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
+  reg <- SampleSizeCalcR:::.registry()
   shiny::testServer(app, {
     for (f in names(reg)) {
       do.call(session$setInputs, app_inputs(f))
@@ -40,11 +41,11 @@ test_that("the app solves for power and the effect with a fixed sample size", {
   skip_on_cran()
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  app <- shiny::shinyAppDir(system.file("app", package = "sscalc"))
-  reg <- sscalc:::.registry()
+  app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
+  reg <- SampleSizeCalcR:::.registry()
   shiny::testServer(app, {
     for (f in names(reg)) {
-      if (f %in% c("ss_lqas", "ss_lqas_rule")) next
+      if (f %in% c("ss_lqas", "ss_lqas_rule", "ss_single_arm", "ss_simon", "ss_prediction")) next  # sample size only
       modes <- c("power", if (reg[[f]]$approach == "power" && !is.null(reg[[f]]$effect)) "effect")
       for (m in modes) {
         n_fix <- if (f == "ss_stepped_wedge") 2 else 60
@@ -64,7 +65,7 @@ test_that("the app adds clustering and adjustments in the right order", {
   skip_on_cran()
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  app <- shiny::shinyAppDir(system.file("app", package = "sscalc"))
+  app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
   shiny::testServer(app, {
     # a design with its own design-effect and non-response fields: WHO example with deff 2, 10% non-response
     do.call(session$setInputs, app_inputs("ss_prevalence", arg_deff = 2, arg_nonresponse = 0.1))
@@ -89,7 +90,7 @@ test_that("scenarios and uncertainty feed the paragraph only while the design is
   skip_on_cran()
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  app <- shiny::shinyAppDir(system.file("app", package = "sscalc"))
+  app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
   shiny::testServer(app, {
     do.call(session$setInputs, app_inputs("ss_rct_binary"))
     session$setInputs(sc_v1 = "p_treatment", sc_x1 = "0.12, 0.15", sc_v2 = "dropout", sc_x2 = "0, 10%",
@@ -113,7 +114,7 @@ test_that("Bayesian, design comparison, downloads and loading work in the app", 
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
   skip_if_not_installed("jsonlite")
-  app <- shiny::shinyAppDir(system.file("app", package = "sscalc"))
+  app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
   shiny::testServer(app, {
     do.call(session$setInputs, app_inputs("ss_rct_binary"))
     session$setInputs(b_mean = NA, b_sd = NA, b_success = "frequentist", b_thr = 0.975, b_amean = 0,
@@ -139,9 +140,9 @@ test_that("the Start page offers only answers that change the recommendation", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
   h <- new.env()
-  sys.source(system.file("app", "R", "helpers.R", package = "sscalc"), envir = h)
+  sys.source(system.file("app", "R", "helpers.R", package = "SampleSizeCalcR"), envir = h)
   # designs with a single analysis ask no further questions
-  for (d in c("matched case-control", "stepped wedge", "diagnostic", "roc", "agreement")) {
+  for (d in c("matched case-control", "stepped wedge", "diagnostic", "roc", "prediction")) {
     f <- h$start_fields(d)
     expect_null(f$outcome_choices, info = d)
     expect_null(f$aim_choices, info = d)
@@ -152,12 +153,17 @@ test_that("the Start page offers only answers that change the recommendation", {
   expect_false("equivalence" %in% h$start_fields("trial", "survival")$aim_choices)
   expect_false("survival" %in% h$start_fields("survey")$outcome_choices)
   expect_false(h$start_fields("lqas")$show$fixed)
+  expect_false(h$start_fields("phase2")$show$fixed)
+  expect_false(h$start_fields("prediction")$show$fixed)
+  expect_null(h$start_fields("survey", "ordinal")$groups_choices)
+  expect_null(h$start_fields("trial", "ordinal")$aim_choices)
   # a hidden answer is never used: a ticked box that no longer applies is ignored
   f <- h$start_fields("case-control", aim = "compare", paired = TRUE, clustered = TRUE)
   expect_false(f$value$paired)
   expect_false(f$value$clustered)
   # every combination offered gives a recommendation
-  for (d in c("survey", "cohort", "trial", "correlation", "regression", "lqas", "crossover")) {
+  for (d in c("survey", "cohort", "trial", "correlation", "regression", "lqas", "crossover",
+              "phase2", "reliability", "agreement", "prediction")) {
     f0 <- h$start_fields(d)
     for (o in c(f0$outcome_choices %||% list(NULL))) for (a in c(h$start_fields(d, o)$aim_choices %||% list(NULL))) {
       for (g in c(h$start_fields(d, o, a)$groups_choices %||% list(NULL))) {
@@ -169,11 +175,53 @@ test_that("the Start page offers only answers that change the recommendation", {
   }
 })
 
+test_that("the Start page reaches each new design", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  h <- new.env()
+  sys.source(system.file("app", "R", "helpers.R", package = "SampleSizeCalcR"), envir = h)
+  rec <- function(...) { v <- h$start_fields(..., fixed = TRUE)$value
+    ss_which(design = v$design, outcome = v$outcome, aim = v$aim, groups = v$groups, fixed_n = v$fixed)$fun }
+  expect_equal(rec("phase2", aim = "onestage"), "ss_single_arm")
+  expect_equal(rec("phase2", aim = "twostage"), "ss_simon")
+  expect_equal(rec("reliability", aim = "compare"), "ss_icc")
+  expect_equal(rec("reliability", aim = "estimate"), "ss_icc_precision")
+  expect_equal(rec("agreement", "proportion"), "ss_kappa")
+  expect_equal(rec("agreement", "mean"), "ss_agreement")
+  expect_equal(rec("prediction"), "ss_prediction")
+  expect_equal(rec("regression", "rate"), "ss_poisson")
+  expect_equal(rec("regression", "survival"), "ss_cox")
+  expect_equal(rec("trial", "ordinal"), "ss_ordinal")
+})
+
+test_that("a list of values is read from a text box", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  h <- new.env()
+  sys.source(system.file("app", "R", "helpers.R", package = "SampleSizeCalcR"), envir = h)
+  expect_equal(h$read_value("0.2, 0.3, 0.5", list(type = "numvec")), c(0.2, 0.3, 0.5))
+})
+
+test_that("the Formula tab shows the formula and its source", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
+  shiny::testServer(app, {
+    do.call(session$setInputs, app_inputs("ss_rct_binary"))
+    html <- as.character(output$formula_ui$html)
+    expect_match(html, "\\$\\$")
+    expect_match(html, "Lachin|Fleiss")
+  })
+})
+
 test_that("hidden fields on the Calculate and Write up pages are not used", {
   skip_on_cran()
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  app <- shiny::shinyAppDir(system.file("app", package = "sscalc"))
+  app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
   shiny::testServer(app, {
     # a margin left over from a non-inferiority run is ignored under superiority
     do.call(session$setInputs, app_inputs("ss_rct_binary", arg_margin = 0.1))
@@ -215,7 +263,7 @@ test_that("the Write up paragraph lists the full reference for the method it cit
   skip_on_cran()
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  app <- shiny::shinyAppDir(system.file("app", package = "sscalc"))
+  app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
   shiny::testServer(app, {
     do.call(session$setInputs, app_inputs("ss_rct_binary"))
     session$setInputs(w_cite = TRUE, w_refstyle = "apa", w_format = "text")
@@ -223,7 +271,7 @@ test_that("the Write up paragraph lists the full reference for the method it cit
     expect_match(unclass(w_text()), "(Fleiss et al., 2003)", fixed = TRUE)
     expect_match(r, "^References\n")
     expect_match(r, "Fleiss, J. L.", fixed = TRUE)
-    expect_match(r, "sscalc", fixed = TRUE)
+    expect_match(r, "SampleSizeCalcR", fixed = TRUE)
     expect_no_match(r, "Chow")                  # a formula variant the paragraph does not use
     session$setInputs(w_refstyle = "vancouver", w_format = "markdown")
     expect_match(w_refs_text(), "\n1. Fleiss JL", fixed = TRUE)
@@ -233,7 +281,7 @@ test_that("the Write up paragraph lists the full reference for the method it cit
     expect_identical(w_refs_text(), "")
   })
   h <- new.env()
-  sys.source(system.file("app", "R", "helpers.R", package = "sscalc"), envir = h)
+  sys.source(system.file("app", "R", "helpers.R", package = "SampleSizeCalcR"), envir = h)
   x <- ss_prevalence(p = 0.2, d = 0.05)
-  expect_match(h$cited_refs(x, unclass(ss_write(x)))[1], "^Lwanga")
+  expect_match(h$cited_refs(x, unclass(ss_write(x)))[1], "^Cochran")
 })

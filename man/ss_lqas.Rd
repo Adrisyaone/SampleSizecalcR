@@ -34,11 +34,23 @@ Smallest sample such that, if at most \code{d_star} sampled individuals have
 the characteristic, the population prevalence can be accepted as not
 exceeding \code{p} with the stated confidence (WHO manual, Example 18).
 }
+\section{Formula}{
+
+\strong{Lot quality assurance sampling: acceptance number}
+
+\deqn{\text{smallest } n \text{ with } \Pr\left(X \le d^{*} \mid n, p, N\right) \le 1 - \text{conf}}{smallest n with Pr(X <= d^(*) | n, p, N) <= 1 - conf}
+\itemize{
+\item \eqn{X}{X}: number of lot members with the characteristic in the sample (hypergeometric with lot size \eqn{N}{N}, or binomial)
+\item \eqn{d^{*}}{d^(*)}: decision value; \eqn{p}{p}: threshold proportion
+}
+Source: Lemeshow & Taber, 1991.
+}
+
 \examples{
 # WHO Example 18: 61 children
 ss_lqas(p = 0.10, d_star = 2, N = 2500)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Lemeshow S, Taber S. Lot quality assurance sampling: single- and
+double-sampling plans. World Health Stat Q. 1991;44(3):115-32.
 }

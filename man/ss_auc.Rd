@@ -44,6 +44,18 @@ An \code{ss} object.
 Test that the AUC exceeds \code{auc0} (0.5 = no discrimination), or estimate it
 with precision \code{d}, using the standard error of Hanley and McNeil (1982).
 }
+\section{Formula}{
+
+\strong{Area under the ROC curve}
+
+\deqn{\operatorname{SE}(A)^2 = \frac{A(1 - A) + (n_1 - 1)(Q_1 - A^2) + (n_0 - 1)(Q_2 - A^2)}{n_1 n_0}}{SE(A)^2 = (A(1 - A) + (n_1 - 1)(Q_1 - A^2) + (n_0 - 1)(Q_2 - A^2))/(n_1 n_0)}
+\deqn{Q_1 = \frac{A}{2 - A}, \qquad Q_2 = \frac{2A^2}{1 + A}}{Q_1 = (A)/(2 - A), Q_2 = (2A^2)/(1 + A)}
+\itemize{
+\item \eqn{A}{A}: expected area under the curve; \eqn{n_1, n_0}{n_1, n_0}: numbers with and without the condition
+}
+Source: Hanley & McNeil, 1982.
+}
+
 \examples{
 ss_auc(auc = 0.75)
 ss_auc(auc = 0.80, auc0 = 0.70, ratio = 2)

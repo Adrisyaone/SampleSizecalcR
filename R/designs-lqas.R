@@ -13,9 +13,11 @@
 #' @param method `"hypergeometric"` (finite N) or `"binomial"`.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_lqas")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Lemeshow S, Taber S. Lot quality assurance sampling: single- and
+#'   double-sampling plans. World Health Stat Q. 1991;44(3):115-32.
 #' @examples
 #' # WHO Example 18: 61 children
 #' ss_lqas(p = 0.10, d_star = 2, N = 2500)
@@ -48,10 +50,10 @@ ss_lqas <- function(p, d_star = 0, conf = 0.95, N = Inf,
                      "Confidence level" = .fmt_pct(conf),
                      "Population size" = if (is.finite(N)) .fmt_int(N) else "large"),
           conf = conf, method = method,
-          method_label = if (method == "hypergeometric") "Hypergeometric probabilities (Lwanga & Lemeshow 1991)" else "Binomial probabilities",
+          method_label = if (method == "hypergeometric") "Hypergeometric probabilities (Lemeshow & Taber 1991)" else "Binomial probabilities",
           formula = "smallest n with P(X <= d* | n, p) <= 1 - conf",
           steps = .make_steps("P(X <= d*) at this n" = .fmt_num(prob, 4)),
-          refs = "lwanga1991",
+          refs = "lemeshow1991",
           notes = sprintf("Accept the prevalence as at most %s if %d or fewer of the %d have the characteristic.",
                           .fmt_pct(p), d_star, n))
 }
@@ -70,9 +72,11 @@ ss_lqas <- function(p, d_star = 0, conf = 0.95, N = Inf,
 #' @param method `"normal"` (WHO tables) or `"exact"` binomial search.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object; `x$extra$d_star` holds the threshold.
+#' @section Formula:
+#' `r .rd_formula("ss_lqas_rule")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Lemeshow S, Taber S. Lot quality assurance sampling: single- and
+#'   double-sampling plans. World Health Stat Q. 1991;44(3):115-32.
 #' @examples
 #' # WHO Example 19: n = 10, d* = 2
 #' ss_lqas_rule(p0 = 0.5, pa = 0.1, power = 0.9)
@@ -124,13 +128,13 @@ ss_lqas_rule <- function(p0, pa, alpha = 0.05, power = 0.80,
                           "Alpha" = paste(.fmt_num(alpha), "one-sided"), "Power" = .fmt_pct(power)),
                alpha = alpha, sides = 1, power = act_power, target_power = power,
                method = method,
-               method_label = if (method == "normal") "Normal approximation (Lwanga & Lemeshow 1991)" else "Exact binomial search",
+               method_label = if (method == "normal") "Normal approximation (Lemeshow & Taber 1991)" else "Exact binomial search",
                formula = c("n = (z_a sqrt(p0 q0) + z_b sqrt(pa qa))^2 / (p0 - pa)^2",
                            "d* = floor(n p0 - z_a sqrt(n p0 q0))"),
                steps = .make_steps("n (exact value)" = .fmt_num(n_raw, 6), "Threshold d*" = d_star,
                                    "Exact alpha of the rule" = .fmt_num(act_alpha, 4),
                                    "Exact power of the rule" = .fmt_num(act_power, 4)),
-               refs = "lwanga1991",
+               refs = "lemeshow1991",
                extra = list(d_star = d_star, exact_alpha = act_alpha),
                notes = c(sprintf("Decision rule: accept the lot if %d or fewer of the %d have the characteristic; otherwise reject it.", d_star, n),
                          if (act_alpha > alpha + 1e-9) sprintf("The exact alpha of this rule is %s, above the nominal %s; use method = \"exact\" to keep it at or below %s.", .fmt_pct(act_alpha, 1), .fmt_pct(alpha), .fmt_pct(alpha)) else NULL))

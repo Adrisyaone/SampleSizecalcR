@@ -37,6 +37,18 @@ Test H0: kappa = \code{kappa0} against kappa = \code{kappa} with the goodness-of
 approach of Donner and Eliasziw (1992). Leave one of \code{n}, \code{power} or
 \code{kappa} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Cohen's kappa (two raters, binary rating)}
+
+\deqn{n = \frac{(z_{\alpha} + z_{\beta})^2}{\sum_{i=1}^{3} \dfrac{\left[P_i(\kappa_1) - P_i(\kappa_0)\right]^2}{P_i(\kappa_0)}}}{n = ((z_alpha + z_beta)^2)/(sum_(i=1)^3 ([P_i(kappa_1) - P_i(kappa_0)]^2)/(P_i(kappa_0)))}
+\itemize{
+\item \eqn{P_i(\kappa)}{P_i(kappa)}: probabilities of the three rating patterns (both positive, discordant, both negative) given \eqn{\kappa}{kappa} and the trait prevalence
+\item \eqn{\kappa_0, \kappa_1}{kappa_0, kappa_1}: kappa under the null and alternative hypotheses
+}
+Source: Donner & Eliasziw, 1992.
+}
+
 \examples{
 ss_kappa(kappa = 0.8, kappa0 = 0.6, prev = 0.3)
 ss_kappa(kappa = 0.6, kappa0 = 0.4, prev = 0.5, n = 100, power = NULL)

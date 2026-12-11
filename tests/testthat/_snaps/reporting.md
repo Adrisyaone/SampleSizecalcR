@@ -5,7 +5,7 @@
       outcome = "tuberculosis", population = "children under five", source = "the 2019 survey",
       software = FALSE))
     Output
-      The sample size was calculated to estimate the prevalence of tuberculosis in children under five with an absolute precision of +/-5 percentage points at a 95% confidence level, assuming an expected prevalence of 20% (based on the 2019 survey). Using the formula for a single proportion (Lwanga & Lemeshow, 1991), 246 participants were required. To allow for the cluster sampling design (design effect 2), this was increased to 492 participants. Allowing for 10% non-response, the target sample size was 547 participants.
+      The sample size was calculated to estimate the prevalence of tuberculosis in children under five with an absolute precision of +/-5 percentage points at a 95% confidence level, assuming an expected prevalence of 20% (based on the 2019 survey). Using the formula for a single proportion (Cochran, 1977), 246 participants were required. To allow for the cluster sampling design (design effect 2), this was increased to 492 participants. Allowing for 10% non-response, the target sample size was 547 participants.
 
 ---
 
@@ -21,7 +21,7 @@
       cat(ss_write(ss_rct_continuous(delta = 5, sd = 12, analysis = "ancova", rho = 0.5),
       outcome = "systolic blood pressure", software = FALSE))
     Output
-      The sample size was calculated for a two-arm, parallel-group superiority trial with 1:1 allocation. To detect a difference in mean systolic blood pressure of 5 between [intervention] and [control], assuming a standard deviation of 12 [source of the 12 estimate], with analysis of covariance adjusting for the baseline value (assumed baseline-outcome correlation 0.5), 69 participants per arm (138 in total) were required for 80% power using a two-sided t-test at the 5% significance level (Chow et al., 2008).
+      The sample size was calculated for a two-arm, parallel-group superiority trial with 1:1 allocation. To detect a difference in mean systolic blood pressure of 5 between [intervention] and [control], assuming a standard deviation of 12 [source of the 12 estimate], with analysis of covariance adjusting for the baseline value (assumed baseline-outcome correlation 0.5), 69 participants per arm (138 in total) were required for 80% power using a two-sided t-test at the 5% significance level (Borm et al., 2007).
 
 ---
 

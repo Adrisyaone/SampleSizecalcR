@@ -6,7 +6,7 @@
 \usage{
 ss_bundle(
   x,
-  file = "sscalc_bundle.zip",
+  file = "SampleSizeCalcR_bundle.zip",
   ...,
   scenarios = NULL,
   uncertainty = NULL,

@@ -48,7 +48,7 @@ was chosen.}
 
 \item{format}{\code{"text"}, \code{"markdown"}, \code{"latex"} or \code{"html"}.}
 
-\item{software}{Add the sentence naming R and sscalc versions?}
+\item{software}{Add the sentence naming R and SampleSizeCalcR versions?}
 
 \item{citations}{Cite the formula's source in the text?}
 

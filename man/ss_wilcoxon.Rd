@@ -49,6 +49,17 @@ of the rank test for the assumed shape of the data, as in G*Power's
 which is safe whatever the distribution. Leave one of \code{n}, \code{power} or
 \code{delta} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Wilcoxon-Mann-Whitney test (asymptotic relative efficiency)}
+
+\deqn{n_{\text{rank}} = \frac{n_t}{\text{ARE}}}{n_rank = (n_t)/(ARE)}
+\itemize{
+\item \eqn{n_t}{n_t}: size for the t test; ARE: asymptotic relative efficiency for the assumed parent distribution (\eqn{3/\pi}{3/pi} for normal data)
+}
+Source: Lehmann, 1975; Faul et al., 2007.
+}
+
 \examples{
 ss_wilcoxon(delta = 5, sd = 12)
 ss_wilcoxon(delta = 5, sd = 12, parent = "min")

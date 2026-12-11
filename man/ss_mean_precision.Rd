@@ -41,11 +41,24 @@ An \code{ss} object.
 \description{
 Sample size to estimate a mean (precision-based)
 }
+\section{Formula}{
+
+\strong{Single mean: precision}
+
+\deqn{n = \frac{z^2 \sigma^2}{d^2}}{n = (z^2 sigma^2)/(d^2)}
+\deqn{\text{t version: smallest } n \text{ with } t_{1-\alpha/2,\,n-1}\, \sigma / \sqrt{n} \le d}{t version: smallest n with t_(1-alpha/2, n-1) sigma / sqrt(n) <= d}
+\itemize{
+\item \eqn{\sigma}{sigma}: standard deviation
+\item \eqn{d}{d}: half-width of the interval
+\item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
+}
+Source: Cochran, 1977.
+}
+
 \examples{
 ss_mean_precision(sd = 450, d = 100)          # 78
 ss_mean_precision(sd = 1.5, rel = 0.05, mean = 11)   # 29
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Cochran WG. Sampling techniques. 3rd ed. New York: Wiley; 1977.
 }

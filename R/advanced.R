@@ -174,7 +174,7 @@ print.ss_check <- function(x, ...) {
 ss_audit <- function(reported_n, fun, ..., reported_is = c("per_group", "total"), tolerance = 0.03) {
   reported_is <- match.arg(reported_is)
   fun_name <- .fun_name(fun, substitute(fun))
-  f <- if (is.character(fun)) get(fun, envir = asNamespace("sscalc")) else fun
+  f <- if (is.character(fun)) get(fun, envir = asNamespace("SampleSizeCalcR")) else fun
   x <- f(...)
   if (x$solved_for != "n") stop("Give the assumptions so that `fun` solves for n.", call. = FALSE)
   ref <- x$extra$n_ref %||% 1

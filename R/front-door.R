@@ -90,7 +90,16 @@
   ss_linear_regression = c("regression", "linear regression", "multiple regression", "r squared", "r2"),
   ss_logistic = c("logistic", "logistic regression"),
   ss_anova = c("anova", "one way anova", "ancova", "f test", "several means", "three groups"),
-  ss_anova_rm = c("repeated measures anova", "rm anova", "within subjects anova", "mixed anova", "within between"))
+  ss_anova_rm = c("repeated measures anova", "rm anova", "within subjects anova", "mixed anova", "within between"),
+  ss_poisson = c("poisson", "poisson regression", "count outcome", "counts", "rate ratio regression", "negative binomial"),
+  ss_cox = c("cox", "cox regression", "proportional hazards", "cox model", "hazard ratio regression"),
+  ss_ordinal = c("ordinal", "ordinal outcome", "ordered categorical", "proportional odds", "likert"),
+  ss_prediction = c("prediction model", "clinical prediction model", "prognostic model", "riley", "pmsampsize", "risk model"),
+  ss_single_arm = c("single arm", "phase ii", "phase 2", "ahern", "single stage phase ii", "one stage phase ii"),
+  ss_simon = c("simon", "simon two stage", "two stage", "two stage phase ii", "phase ii two stage"),
+  ss_icc = c("icc", "intraclass correlation", "test reliability", "reliability study"),
+  ss_icc_precision = c("icc precision", "estimate icc", "estimate reliability"),
+  ss_agreement = c("bland altman", "limits of agreement", "method comparison", "agreement between methods"))
 
 .norm_key <- function(x) gsub("[^a-z0-9]", "", tolower(x))
 
@@ -120,7 +129,7 @@
 
 # Rename plain-language or foreign argument names to the function's own.
 .map_args <- function(args, fun) {
-  fm <- names(formals(get(fun, envir = asNamespace("sscalc"))))
+  fm <- names(formals(get(fun, envir = asNamespace("SampleSizeCalcR"))))
   nms <- names(args)
   if (is.null(nms)) return(args)
   for (i in seq_along(nms)) {
@@ -237,7 +246,7 @@ sample_size <- function(design = NULL, ..., solve = NULL) {
     return(invisible(ds))
   }
   fun <- .resolve_design(design)
-  f <- get(fun, envir = asNamespace("sscalc"))
+  f <- get(fun, envir = asNamespace("SampleSizeCalcR"))
   reg <- .registry()[[fun]] %||% list(approach = "power", effect = NULL)
   fm <- formals(f)
   n_arg <- reg$n_arg %||% "n"
@@ -298,8 +307,8 @@ ss_arguments <- function(fun = NULL) {
     nm <- sort(names(help))
     return(data.frame(argument = nm, meaning = unname(help[nm]), also_accepted = unname(syn(nm)), stringsAsFactors = FALSE))
   }
-  if (!exists(fun, envir = asNamespace("sscalc"), inherits = FALSE)) fun <- .resolve_design(fun)
-  fm <- formals(get(fun, envir = asNamespace("sscalc")))
+  if (!exists(fun, envir = asNamespace("SampleSizeCalcR"), inherits = FALSE)) fun <- .resolve_design(fun)
+  fm <- formals(get(fun, envir = asNamespace("SampleSizeCalcR")))
   nm <- names(fm)
   def <- vapply(fm, function(v) if (identical(v, quote(expr = ))) "(required)" else paste(deparse(v), collapse = ""), "")
   data.frame(argument = nm, default = unname(def),

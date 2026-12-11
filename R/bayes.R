@@ -37,7 +37,7 @@
   fav <- sign(info$value - info$null)
   if (success == "frequentist") {
     if (sign(eff - info$null) != fav || eff == info$null) return(0)
-    o <- tryCatch(suppressWarnings(suppressMessages(.update_any(x, c(vals, list(n = n, power = NULL)), .adjust = FALSE))), error = function(e) NULL)
+    o <- tryCatch(.light(suppressWarnings(suppressMessages(.update_any(x, c(vals, list(n = n, power = NULL)), .adjust = FALSE)))), error = function(e) NULL)
     return(if (is.null(o)) NA_real_ else o$power)
   }
   # posterior success, normal approximation on the effect scale

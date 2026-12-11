@@ -33,7 +33,7 @@ references.
 For two-group binary outcomes (two proportions, case-control, cohort and
 binary-outcome trials) \code{print()} also shows what the other standard
 formulas give (Fleiss, Kelsey, Fleiss with continuity correction), side by
-side as in OpenEpi. Turn these off with \code{options(sscalc.show_methods = FALSE)}, and the answer line with \code{options(sscalc.headline = FALSE)}.
+side as in OpenEpi. Turn these off with \code{options(SampleSizeCalcR.show_methods = FALSE)}, and the answer line with \code{options(SampleSizeCalcR.headline = FALSE)}.
 }
 \examples{
 x <- ss_prevalence(p = 0.2, d = 0.05)

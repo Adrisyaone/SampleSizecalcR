@@ -43,7 +43,7 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
                 stop("Use a .html, .docx or .pdf file name.", call. = FALSE))
   if (is.null(scenarios) && !is.null(x$extra$scenarios)) scenarios <- x$extra$scenarios
   wargs <- list(...)
-  work <- tempfile("sscalc_report")
+  work <- tempfile("SampleSizeCalcR_report")
   dir.create(work)
   saveRDS(list(x = x, wargs = wargs, scenarios = scenarios, uncertainty = uncertainty, assurance = assurance),
           file.path(work, "objects.rds"))
@@ -56,13 +56,13 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
     paste0("output: ", fmt),
     "---", "",
     chunk(c("knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)",
-            "library(sscalc)",
+            "library(SampleSizeCalcR)",
             "o <- readRDS('objects.rds'); x <- o$x",
             "wa <- function(f) o$wargs[intersect(names(o$wargs), names(formals(f)))]"), "include = FALSE"),
     "## Summary", "",
     chunk(c("`%||%` <- function(a, b) if (is.null(a)) b else a",
             "s <- data.frame(Item = c('Design', 'Method', 'Required sample size', if (!is.null(x$power)) 'Power', if (!is.null(x$alpha)) 'Significance level', if (!is.null(x$conf)) 'Confidence level'),",
-            "  Value = c(x$title, x$method_label %||% '', sscalc:::.fmt_groups(x$n, x), if (!is.null(x$power)) sscalc:::.fmt_pct(x$power, 1), if (!is.null(x$alpha)) paste(x$alpha, sscalc:::.ordinal_side(x$sides %||% 2)), if (!is.null(x$conf)) sscalc:::.fmt_pct(x$conf)))",
+            "  Value = c(x$title, x$method_label %||% '', SampleSizeCalcR:::.fmt_groups(x$n, x), if (!is.null(x$power)) SampleSizeCalcR:::.fmt_pct(x$power, 1), if (!is.null(x$alpha)) paste(x$alpha, SampleSizeCalcR:::.ordinal_side(x$sides %||% 2)), if (!is.null(x$conf)) SampleSizeCalcR:::.fmt_pct(x$conf)))",
             "knitr::kable(s, col.names = c('', ''))")),
     "## Sample size paragraph", "",
     chunk("cat(unclass(do.call(ss_write, c(list(x), wa(ss_write)))))", "results = 'asis'"),
@@ -91,10 +91,10 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
     chunk("cat(paste0(unclass(ss_cite(x)), collapse = '\\n\\n'))", "results = 'asis'"),
     "## Reproducibility", "",
     "The following R code reproduces every number in this report.", "",
-    chunk("cat('```r\\n', unclass(ss_code(x)), if (!is.null(o$scenarios)) paste0('\\n', sub('^library\\\\(sscalc\\\\)\\n', '', unclass(ss_code(o$scenarios)))), '\\n```\\n', sep = '')", "results = 'asis'"),
+    chunk("cat('```r\\n', unclass(ss_code(x)), if (!is.null(o$scenarios)) paste0('\\n', sub('^library\\\\(SampleSizeCalcR\\\\)\\n', '', unclass(ss_code(o$scenarios)))), '\\n```\\n', sep = '')", "results = 'asis'"),
     chunk(c("seeds <- c(o$uncertainty$seed, if (is.null(o$assurance$seed)) o$assurance$result$seed else o$assurance$seed)",
-            "knitr::kable(data.frame(Item = c('R version', 'sscalc version', 'Report created', 'Result created', 'Rounding', if (length(seeds)) 'Random seeds'),",
-            "  Value = c(R.version.string, as.character(utils::packageVersion('sscalc')), format(Sys.time(), '%Y-%m-%d %H:%M:%S %Z'), format(x$created, '%Y-%m-%d %H:%M:%S %Z'), x$rounding, if (length(seeds)) paste(seeds, collapse = ', '))), col.names = c('', ''))"))
+            "knitr::kable(data.frame(Item = c('R version', 'SampleSizeCalcR version', 'Report created', 'Result created', 'Rounding', if (length(seeds)) 'Random seeds'),",
+            "  Value = c(R.version.string, as.character(utils::packageVersion('SampleSizeCalcR')), format(Sys.time(), '%Y-%m-%d %H:%M:%S %Z'), format(x$created, '%Y-%m-%d %H:%M:%S %Z'), x$rounding, if (length(seeds)) paste(seeds, collapse = ', '))), col.names = c('', ''))"))
   )
   rmd <- rmd[!vapply(rmd, is.null, logical(1))]
   writeLines(unlist(rmd), file.path(work, "report.Rmd"))
@@ -125,20 +125,20 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
 #' }
 #' }
 #' @export
-ss_bundle <- function(x, file = "sscalc_bundle.zip", ..., scenarios = NULL,
+ss_bundle <- function(x, file = "SampleSizeCalcR_bundle.zip", ..., scenarios = NULL,
                       uncertainty = NULL, assurance = NULL) {
   if (!is_ss(x)) stop("`x` must be an ss object.", call. = FALSE)
   if (is.null(scenarios) && !is.null(x$extra$scenarios)) scenarios <- x$extra$scenarios
-  dir <- file.path(tempfile("sscalc_bundle"), "sscalc_bundle")
+  dir <- file.path(tempfile("SampleSizeCalcR_bundle"), "SampleSizeCalcR_bundle")
   dir.create(dir, recursive = TRUE)
   files <- character()
   rep <- tryCatch(ss_report(x, file.path(dir, "report.html"), ..., scenarios = scenarios,
                             uncertainty = uncertainty, assurance = assurance, open = FALSE),
                   error = function(e) { message("Report skipped: ", conditionMessage(e)); NULL })
   if (!is.null(rep)) files <- c(files, rep)
-  code <- c("# Reproduces the sample size calculation", paste("# sscalc", .pkg_version(), "-", format(Sys.time(), "%Y-%m-%d")), "",
+  code <- c("# Reproduces the sample size calculation", paste("# SampleSizeCalcR", .pkg_version(), "-", format(Sys.time(), "%Y-%m-%d")), "",
             unclass(ss_code(x)), "print(x)", "ss_write(x)")
-  if (!is.null(scenarios)) code <- c(code, "", sub("^library\\(sscalc\\)\n", "", unclass(ss_code(scenarios))), "print(sc)")
+  if (!is.null(scenarios)) code <- c(code, "", sub("^library\\(SampleSizeCalcR\\)\n", "", unclass(ss_code(scenarios))), "print(sc)")
   writeLines(code, file.path(dir, "analysis.R"))
   files <- c(files, file.path(dir, "analysis.R"))
   af <- if (requireNamespace("jsonlite", quietly = TRUE)) file.path(dir, "assumptions.json") else if (requireNamespace("yaml", quietly = TRUE)) file.path(dir, "assumptions.yml") else NULL

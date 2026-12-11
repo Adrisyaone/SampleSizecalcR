@@ -9,7 +9,7 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-library(sscalc)
+library(SampleSizeCalcR)
 ```
 
 Examples follow the WHO manual (Lwanga & Lemeshow, 1991) and the sample

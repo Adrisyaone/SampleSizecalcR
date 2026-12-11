@@ -33,6 +33,18 @@ Goodness-of-fit or contingency-table test with Cohen's effect size \code{w}
 (see \code{\link[=es_w]{es_w()}} to compute it from proportions). Leave one of \code{n}, \code{power} or
 \code{w} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Chi-square test (effect size w)}
+
+\deqn{\lambda = w^2 N}{lambda = w^2 N}
+\deqn{1 - \beta = \Pr\left(\chi^2_{\text{df}}(\lambda) > \chi^2_{1-\alpha,\,\text{df}}\right)}{1 - beta = Pr(chi^2_df(lambda) > chi^2_(1-alpha, df))}
+\itemize{
+\item \eqn{w}{w}: Cohen's effect size; \eqn{N}{N}: total sample size; \eqn{\chi^2_{\text{df}}(\lambda)}{chi^2_df(lambda)}: noncentral chi-square
+}
+Source: Cohen, 1988.
+}
+
 \examples{
 ss_chisq(w = 0.3, df = 1)
 ss_chisq(w = es_w(table = matrix(c(0.3, 0.2, 0.2, 0.3), 2)), df = 1)

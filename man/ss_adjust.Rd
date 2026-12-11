@@ -42,13 +42,41 @@ Applies corrections in a fixed order and records each step for the
 methods text: (1) finite population correction, (2) design effect,
 (3) non-response, dropout or loss to follow-up.
 }
+\section{Formula}{
+
+\strong{Finite population correction}
+
+\deqn{n = \frac{n_0\,N}{n_0 + N - 1}}{n = (n_0 N)/(n_0 + N - 1)}
+\itemize{
+\item \eqn{N}{N}: population size; \eqn{n_0}{n_0}: size for an infinite population
+}
+Source: Cochran, 1977.
+
+\strong{Design effect}
+
+\deqn{n = n_0 \times \text{DEFF}}{n = n_0 x DEFF}
+\itemize{
+\item DEFF: variance inflation from cluster sampling, e.g. \eqn{1 + (m - 1)\rho}{1 + (m - 1) rho}
+}
+Source: Donner et al., 1981.
+
+\strong{Non-response or dropout}
+
+\deqn{n = \frac{n_0}{1 - r}}{n = (n_0)/(1 - r)}
+\itemize{
+\item \eqn{r}{r}: expected proportion lost
+}
+}
+
 \examples{
 ss_prevalence(p = 0.2, d = 0.05) |>
   ss_adjust(N = 5000, deff = 2, nonresponse = 0.1)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Cochran WG. Sampling techniques. 3rd ed. New York: Wiley; 1977.
+
+Donner A, Birkett N, Buck C. Randomization by cluster: sample size
+requirements and analysis. Am J Epidemiol. 1981;114(6):906-14.
 
 Eldridge SM, Ashby D, Kerry S. Sample size for cluster randomized trials:
 effect of coefficient of variation of cluster size and analysis method.

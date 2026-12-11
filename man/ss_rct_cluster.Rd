@@ -36,12 +36,34 @@ Inflates an individually randomised design by the design effect
 With \code{clusters} fixed (and no \code{cluster_size}), finds the cluster size
 needed (Hemming et al., 2011); with both fixed, gives the power.
 }
+\section{Formula}{
+
+\strong{Cluster randomisation: design effect}
+
+\deqn{\text{DEFF} = 1 + \left[(cv^2 + 1)\,m - 1\right]\rho, \qquad n_{\text{cluster}} = n \times \text{DEFF}}{DEFF = 1 + [(cv^2 + 1) m - 1] rho, n_cluster = n x DEFF}
+\itemize{
+\item \eqn{m}{m}: mean cluster size; \eqn{\rho}{rho}: intracluster correlation (ICC); \eqn{cv}{cv}: coefficient of variation of cluster size
+}
+Source: Donner et al., 1981; Eldridge et al., 2006.
+
+\strong{Cluster randomisation with a fixed number of clusters}
+
+\deqn{m = \frac{n\,(1 - \rho)}{K - n\,\rho}}{m = (n (1 - rho))/(K - n rho)}
+\itemize{
+\item \eqn{K}{K}: clusters available per arm; \eqn{n}{n}: individually randomised size per arm; \eqn{m}{m}: required cluster size (needs \eqn{K > n\rho}{K > n rho})
+}
+Source: Hemming et al., 2011.
+}
+
 \examples{
 base <- ss_rct_binary(p_control = 0.30, p_treatment = 0.20)
 ss_rct_cluster(base, cluster_size = 25, icc = 0.02)
 ss_rct_cluster(base, clusters = 20, icc = 0.02)
 }
 \references{
+Donner A, Birkett N, Buck C. Randomization by cluster: sample size
+requirements and analysis. Am J Epidemiol. 1981;114(6):906-14.
+
 Eldridge SM, Ashby D, Kerry S. Sample size for cluster randomized trials:
 effect of coefficient of variation of cluster size and analysis method.
 Int J Epidemiol. 2006;35(5):1292-300.

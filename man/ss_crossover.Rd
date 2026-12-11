@@ -63,6 +63,18 @@ The variance of the estimated effect is \code{sd_within^2 / n} with
 \code{n} per sequence and \verb{2n - 2} degrees of freedom, so the power equals
 that of \code{power.t.test(n = n, delta = delta, sd = sd_within / sqrt(2))}.
 }
+\section{Formula}{
+
+\strong{Two-period crossover (AB/BA)}
+
+\deqn{\operatorname{Var}(\hat\tau) = \frac{\sigma_w^2}{n}, \qquad \text{df} = 2n - 2}{Var(tau) = (sigma_w^2)/(n), df = 2n - 2}
+\deqn{\text{smallest } n \text{ whose } t \text{ power for } \Delta / \sqrt{\operatorname{Var}(\hat\tau)} \text{ reaches } 1 - \beta}{smallest n whose t power for Delta / sqrt(Var(tau)) reaches 1 - beta}
+\itemize{
+\item \eqn{n}{n}: participants per sequence; \eqn{\sigma_w}{sigma_w}: within-subject standard deviation; \eqn{\Delta}{Delta}: treatment difference
+}
+Source: Senn, 2002; Julious, 2004.
+}
+
 \examples{
 ss_crossover(delta = 5, sd_within = 10)
 ss_crossover(delta = 5, sd = 15, rho = 0.7)
@@ -72,6 +84,6 @@ ss_crossover(delta = 0, sd_within = 10, hypothesis = "equivalence", margin = 8)
 Senn S. Cross-over trials in clinical research. 2nd ed. Chichester: Wiley;
 2002.
 
-Julious SA. Sample sizes for clinical trials. 2nd ed. Boca Raton: Chapman
-& Hall/CRC; 2023.
+Julious SA. Sample sizes for clinical trials with normal data. Stat Med.
+2004;23(12):1921-86.
 }

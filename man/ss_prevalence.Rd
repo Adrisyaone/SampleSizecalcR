@@ -53,6 +53,62 @@ effect and non-response. Give \code{d} (absolute precision) or \code{rel}
 (relative precision) to solve for n, or give \code{n} to get the precision
 that n achieves.
 }
+\section{Formula}{
+
+\strong{Single proportion: normal approximation}
+
+\deqn{n_0 = \frac{z^2\, p\,(1-p)}{d^2}}{n_0 = (z^2 p (1-p))/(d^2)}
+\itemize{
+\item \eqn{p}{p}: expected proportion (prevalence)
+\item \eqn{d}{d}: absolute precision (half-width of the confidence interval); for relative precision \eqn{\varepsilon}{eps}, \eqn{d = \varepsilon p}{d = eps p}
+\item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
+}
+Source: Cochran, 1977.
+
+\strong{Single proportion: Wilson score interval}
+
+\deqn{\text{smallest } n \text{ with } \frac{z}{1 + z^2/n}\sqrt{\frac{p(1-p)}{n} + \frac{z^2}{4n^2}} \le d}{smallest n with (z)/(1 + z^2/n) sqrt((p(1-p))/(n) + (z^2)/(4n^2)) <= d}
+\itemize{
+\item \eqn{p}{p}: expected proportion
+\item \eqn{d}{d}: required half-width of the interval
+\item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
+}
+Source: Wilson, 1927.
+
+\strong{Single proportion: exact (Clopper-Pearson) interval}
+
+\deqn{p_L = B\!\left(\tfrac{\alpha}{2};\; x,\; n - x + 1\right), \qquad p_U = B\!\left(1 - \tfrac{\alpha}{2};\; x + 1,\; n - x\right)}{p_L = B((alpha)/(2); x, n - x + 1), p_U = B(1 - (alpha)/(2); x + 1, n - x)}
+\deqn{\text{smallest } n \text{ with } \tfrac{1}{2}(p_U - p_L) \le d \text{ at } x = np}{smallest n with (1)/(2)(p_U - p_L) <= d at x = np}
+\itemize{
+\item \eqn{B(\cdot;\,a,b)}{B(*; a,b)}: quantile of the beta distribution
+\item \eqn{p}{p}: expected proportion; \eqn{d}{d}: required half-width
+}
+Source: Clopper & Pearson, 1934.
+
+\strong{Finite population correction}
+
+\deqn{n = \frac{n_0\,N}{n_0 + N - 1}}{n = (n_0 N)/(n_0 + N - 1)}
+\itemize{
+\item \eqn{N}{N}: population size; \eqn{n_0}{n_0}: size for an infinite population
+}
+Source: Cochran, 1977.
+
+\strong{Design effect}
+
+\deqn{n = n_0 \times \text{DEFF}}{n = n_0 x DEFF}
+\itemize{
+\item DEFF: variance inflation from cluster sampling, e.g. \eqn{1 + (m - 1)\rho}{1 + (m - 1) rho}
+}
+Source: Donner et al., 1981.
+
+\strong{Non-response or dropout}
+
+\deqn{n = \frac{n_0}{1 - r}}{n = (n_0)/(1 - r)}
+\itemize{
+\item \eqn{r}{r}: expected proportion lost
+}
+}
+
 \examples{
 # WHO Example 1: 246 children
 ss_prevalence(p = 0.20, d = 0.05)
@@ -65,12 +121,14 @@ ss_prevalence(p = 0.5, d = 0.1, deff = 2)
 ss_prevalence(p = 0.2, n = 300)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Cochran WG. Sampling techniques. 3rd ed. New York: Wiley; 1977.
 
 Wilson EB. Probable inference, the law of succession, and statistical
 inference. J Am Stat Assoc. 1927;22(158):209-12.
 
 Clopper CJ, Pearson ES. The use of confidence or fiducial limits
 illustrated in the case of the binomial. Biometrika. 1934;26(4):404-13.
+
+Donner A, Birkett N, Buck C. Randomization by cluster: sample size
+requirements and analysis. Am J Epidemiol. 1981;114(6):906-14.
 }

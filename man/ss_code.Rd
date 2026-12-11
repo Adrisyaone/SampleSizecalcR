@@ -9,7 +9,7 @@ ss_code(x, library = TRUE)
 \arguments{
 \item{x}{An \code{ss} or \code{ss_scenarios} object.}
 
-\item{library}{Include \code{library(sscalc)}?}
+\item{library}{Include \code{library(SampleSizeCalcR)}?}
 }
 \value{
 A character string of class \code{ss_code} (prints as code).

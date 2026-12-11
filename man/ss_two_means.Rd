@@ -48,15 +48,30 @@ An \code{ss} object.
 Give the difference \code{delta} (or both means \code{mu1}, \code{mu2}) and the SD.
 Leave one of \code{n}, \code{power} or \code{delta} as \code{NULL}.
 }
+\section{Formula}{
+
+\strong{Two means}
+
+\deqn{n_A = \frac{(z_{\alpha} + z_{\beta})^2\left(\sigma_A^2 + \sigma_B^2 / k\right)}{\Delta^2}}{n_A = ((z_alpha + z_beta)^2(sigma_A^2 + sigma_B^2 / k))/(Delta^2)}
+\deqn{\text{t version: smallest } n_A \text{ whose noncentral } t \text{ power reaches } 1 - \beta}{t version: smallest n_A whose noncentral t power reaches 1 - beta}
+\itemize{
+\item \eqn{\Delta}{Delta}: difference in means to detect; \eqn{\sigma_A, \sigma_B}{sigma_A, sigma_B}: standard deviations
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
+\item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
+}
+Source: Lachin, 1981; Chow et al., 2008.
+}
+
 \examples{
 ss_two_means(mu1 = 8, mu2 = 5, sd = 6)                 # 64 per group
 ss_two_means(mu1 = 8, mu2 = 5, sd = 6, method = "z")   # 63 per group
 ss_two_means(delta = 3, sd = 6, n = 50, power = NULL)
 }
 \references{
-Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-practical manual. Geneva: World Health Organization; 1991.
+Lachin JM. Introduction to sample size determination and power analysis for
+clinical trials. Control Clin Trials. 1981;2(2):93-113.
 
-Chow SC, Shao J, Wang H. Sample size calculations in clinical research.
-2nd ed. Boca Raton: Chapman & Hall/CRC; 2008.
+Chow SC, Shao J, Wang H. Sample size calculations in clinical research. 2nd
+ed. Boca Raton: Chapman & Hall/CRC; 2008.
 }

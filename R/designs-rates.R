@@ -10,9 +10,11 @@
 #' @param n Number of events, to solve for precision instead.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_rate_precision")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Lemeshow S, Hosmer DW, Klar J, Lwanga SK. Adequacy of sample size in health
+#'   studies. Chichester: Wiley; 1990.
 #' @examples
 #' # WHO Example 20: 385
 #' ss_rate_precision(rel = 0.10)
@@ -26,8 +28,8 @@ ss_rate_precision <- function(rel = NULL, conf = 0.95, n = NULL, rounding = NULL
   common <- list(fun = "ss_rate_precision", args = args, family = "rate_precision",
                  title = "Incidence rate (precision-based)", approach = "precision",
                  groups = "Sample", unit = "events", conf = conf, method = "normal",
-                 method_label = "Normal approximation (Lwanga & Lemeshow 1991)",
-                 formula = "n = (z / rel)^2", refs = "lwanga1991",
+                 method_label = "Normal approximation for a Poisson count (Lemeshow et al. 1990)",
+                 formula = "n = (z / rel)^2", refs = "lemeshow1990",
                  notes = "Equals the number of subjects when each is followed until the event (WHO manual).")
   if (target == "n") {
     rel <- .as_prop(rel, "rel")
@@ -67,9 +69,11 @@ ss_rate_precision <- function(rel = NULL, conf = 0.95, n = NULL, rounding = NULL
 #' @param direction When solving for lambdaa: `"above"` or `"below"` lambda0.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_rate_test")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Lemeshow S, Hosmer DW, Klar J, Lwanga SK. Adequacy of sample size in health
+#'   studies. Chichester: Wiley; 1990.
 #' @examples
 #' # WHO Example 21: 169
 #' ss_rate_test(lambda0 = 0.4, lambdaa = 0.5, sides = 1, power = 0.9)
@@ -96,9 +100,9 @@ ss_rate_test <- function(lambda0, lambdaa = NULL, alpha = 0.05, power = 0.80,
   common <- list(fun = "ss_rate_test", args = args, family = "rate_test",
                  title = "Test of one incidence rate", approach = "power", groups = "Sample",
                  unit = u, alpha = alpha, sides = sides, method = unit,
-                 method_label = if (unit == "subjects") "Exponential survival, subjects followed to the event (Lwanga & Lemeshow 1991)" else "Poisson, person-time",
+                 method_label = if (unit == "subjects") "Exponential survival, subjects followed to the event (Lemeshow et al. 1990)" else "Poisson, person-time",
                  formula = if (unit == "subjects") "n = (z_a lambda0 + z_b lambdaa)^2 / (lambdaa - lambda0)^2" else "T = (z_a sqrt(lambda0) + z_b sqrt(lambdaa))^2 / (lambdaa - lambda0)^2",
-                 refs = "lwanga1991")
+                 refs = "lemeshow1990")
   if (target == "n") {
     zb <- .z_beta(power)
     n0 <- if (unit == "subjects") (za * l0 + zb * la)^2 / (la - l0)^2 else (za * sqrt(l0) + zb * sqrt(la))^2 / (la - l0)^2
@@ -165,12 +169,11 @@ ss_rate_test <- function(lambda0, lambdaa = NULL, alpha = 0.05, power = 0.80,
 #' @param labels Group names.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_two_rates")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
-#'
-#' Lachin JM. Introduction to sample size determination and power analysis
-#'   for clinical trials. Control Clin Trials. 1981;2(2):93-113.
+#' Lachin JM. Introduction to sample size determination and power analysis for
+#'   clinical trials. Control Clin Trials. 1981;2(2):93-113.
 #' @examples
 #' # WHO Example 22: 23 per group; Example 23 (5-year study): 65 per group
 #' ss_two_rates(lambda1 = 0.25, lambda2 = 0.10)
@@ -211,8 +214,8 @@ ss_two_rates <- function(lambda1, lambda2 = NULL, alpha = 0.05, power = 0.80,
   common <- list(fun = "ss_two_rates", args = args, family = "two_rates",
                  title = "Comparison of two incidence rates", approach = "power",
                  groups = labels, unit = u, alpha = alpha, sides = sides, method = unit,
-                 method_label = if (unit == "subjects") "Lachin (1981) as in Lwanga & Lemeshow (1991)" else "Poisson rates, person-time",
-                 formula = formula, refs = c("lwanga1991", "lachin1981"))
+                 method_label = if (unit == "subjects") "Lachin (1981)" else "Poisson rates, person-time",
+                 formula = formula, refs = "lachin1981")
   if (target == "n") {
     zb <- .z_beta(power)
     V <- .rate2_terms(l1, l2, k, unit, duration)

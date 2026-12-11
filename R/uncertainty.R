@@ -13,7 +13,7 @@
     for (nm in names(cl_ch)) a[[nm]] <- cl_ch[[nm]]
     return(do.call(ss_rct_cluster, a[names(a) %in% names(formals(ss_rct_cluster))]))
   }
-  f <- get(x$fun, envir = asNamespace("sscalc"))
+  f <- get(x$fun, envir = asNamespace("SampleSizeCalcR"))
   fm <- names(formals(f))
   adj_ch <- changes[names(changes) %in% .adj_names & !names(changes) %in% fm]
   fun_ch <- changes[!names(changes) %in% names(adj_ch)]
@@ -169,6 +169,10 @@ ss_uncertainty <- function(x, ..., planned_n = NULL, nsim = 1000, seed = 2026) {
   scale <- planned_n / x$n_total
   n_req <- rep(NA_real_, nsim)
   pw <- rep(NA_real_, nsim)
+  # one ss object per draw: only n and power are read, so they are built in light mode
+  .pkg_cache_light_old <- .pkg_cache$light
+  .pkg_cache$light <- TRUE
+  on.exit(.pkg_cache$light <- .pkg_cache_light_old, add = TRUE)
   for (j in seq_len(nsim)) {
     ch <- as.list(draws[j, , drop = FALSE])
     o <- tryCatch(suppressWarnings(suppressMessages(.update_any(x, ch))), error = function(e) NULL)
@@ -182,6 +186,7 @@ ss_uncertainty <- function(x, ..., planned_n = NULL, nsim = 1000, seed = 2026) {
       if (!is.null(ob)) pw[j] <- ob$power
     }
   }
+  .pkg_cache$light <- .pkg_cache_light_old
   tornado <- do.call(rbind, lapply(names(dists), function(nm) {
     lo <- dists[[nm]]$q(0.1)
     hi <- dists[[nm]]$q(0.9)

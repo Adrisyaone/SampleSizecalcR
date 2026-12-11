@@ -10,7 +10,10 @@
 ^vignettes/.*_files$
 ^vignettes/.*\.html$
 ^vignettes/\.quarto$
+^deploy$
+^FORMULAS\.md$
 ^sscalc-reference\.html$
 ^sscalc-vignette\.html$
 ^\.Rhistory$
-^deploy$
+^\.RData$
+^\.gitignore$

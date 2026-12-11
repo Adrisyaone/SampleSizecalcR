@@ -57,11 +57,12 @@
     fleiss_cc = "Normal approximation with continuity correction (Fleiss 2003)",
     kelsey = "Pooled variance under both hypotheses (Kelsey et al. 1996)",
     unpooled = "Unpooled-variance normal approximation",
-    arcsine = "Arcsine transformation (Lwanga & Lemeshow 1991, small proportions)",
+    arcsine = "Arcsine transformation (Cohen 1988), suited to small proportions",
     who = "Lwanga & Lemeshow (1991): null variance from the controls' exposure")
 }
 
-.tp_refs <- function(method) switch(method, who = "lwanga1991", arcsine = c("lwanga1991", "cohen1988"), kelsey = "kelsey1996", c("fleiss2003", "lwanga1991"))
+.tp_refs <- function(method) switch(method, who = "lwanga1991", arcsine = "cohen1988", kelsey = "kelsey1996",
+                                     fleiss_cc = c("fleiss1980", "fleiss2003"), "fleiss2003")
 
 .tp_formula <- function(method) {
   switch(method,
@@ -115,12 +116,18 @@
 #' @param labels Names of the two groups.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_two_props")`
 #' @references
-#' Fleiss JL, Levin B, Paik MC. Statistical methods for rates and
-#'   proportions. 3rd ed. Hoboken: Wiley; 2003.
+#' Fleiss JL, Levin B, Paik MC. Statistical methods for rates and proportions.
+#'   3rd ed. Hoboken: Wiley; 2003.
 #'
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Fleiss JL, Tytun A, Ury HK. A simple approximation for calculating sample
+#'   sizes for comparing independent proportions. Biometrics.
+#'   1980;36(2):343-6.
+#'
+#' Kelsey JL, Whittemore AS, Evans AS, Thompson WD. Methods in observational
+#'   epidemiology. 2nd ed. New York: Oxford University Press; 1996.
 #'
 #' Cohen J. Statistical power analysis for the behavioral sciences. 2nd ed.
 #'   Hillsdale: Lawrence Erlbaum; 1988.
@@ -198,9 +205,11 @@ ss_two_props <- function(p1, p2 = NULL, alpha = 0.05, power = 0.80, n = NULL,
 #' @param labels Group names.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_two_props_precision")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Fleiss JL, Levin B, Paik MC. Statistical methods for rates and proportions.
+#'   3rd ed. Hoboken: Wiley; 2003.
 #' @examples
 #' # WHO Example 9: 769 per group
 #' ss_two_props_precision(p1 = 0.5, p2 = 0.5, d = 0.05)
@@ -222,8 +231,8 @@ ss_two_props_precision <- function(p1, p2, d = NULL, conf = 0.95, ratio = 1,
   common <- list(fun = "ss_two_props_precision", args = args, family = "two_props_precision",
                  title = "Difference between two proportions (precision-based)",
                  approach = "precision", groups = labels, conf = conf,
-                 method = "wald", method_label = "Normal approximation (Lwanga & Lemeshow 1991)",
-                 formula = "n = z^2 (p1 q1 + p2 q2 / k) / d^2", refs = "lwanga1991")
+                 method = "wald", method_label = "Normal approximation (Fleiss et al. 2003)",
+                 formula = "n = z^2 (p1 q1 + p2 q2 / k) / d^2", refs = "fleiss2003")
   if (target == "n") {
     d <- .as_prop(d, "d")
     nA <- z^2 * V / d^2
@@ -260,9 +269,21 @@ ss_two_props_precision <- function(p1, p2, d = NULL, conf = 0.95, ratio = 1,
 #' @param direction When solving for the odds ratio: `"above"` or `"below"` 1.
 #' @inheritParams ss_two_props
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_casecontrol")`
 #' @references
-#' Fleiss JL, Levin B, Paik MC. Statistical methods for rates and
-#'   proportions. 3rd ed. Hoboken: Wiley; 2003.
+#' Schlesselman JJ. Case-control studies: design, conduct, analysis. New York:
+#'   Oxford University Press; 1982.
+#'
+#' Fleiss JL, Levin B, Paik MC. Statistical methods for rates and proportions.
+#'   3rd ed. Hoboken: Wiley; 2003.
+#'
+#' Fleiss JL, Tytun A, Ury HK. A simple approximation for calculating sample
+#'   sizes for comparing independent proportions. Biometrics.
+#'   1980;36(2):343-6.
+#'
+#' Kelsey JL, Whittemore AS, Evans AS, Thompson WD. Methods in observational
+#'   epidemiology. 2nd ed. New York: Oxford University Press; 1996.
 #'
 #' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
 #'   practical manual. Geneva: World Health Organization; 1991.
@@ -326,7 +347,7 @@ ss_casecontrol <- function(or = NULL, p0, p1 = NULL, alpha = 0.05,
           method_label = .tp_method_label(method), formula = c("P1* = OR P2* / (1 - P2* + OR P2*)", .tp_formula(method)),
           steps = .make_steps("P1* (exposure among cases)" = .fmt_num(p1, 4),
                               "z_alpha" = .fmt_num(.z_alpha(alpha, sides), 4)),
-          refs = .tp_refs(method), extra = list(named_groups = k != 1),
+          refs = c(.tp_refs(method), "schlesselman1982"), extra = list(named_groups = k != 1),
           effect = if (target == "or") list(label = "odds ratio", value = or,
                                             display = paste0(.fmt_num(or, 2), " (exposure among cases ", .fmt_pct(p1, 1), ")")) else NULL)
 }
@@ -344,9 +365,11 @@ ss_casecontrol <- function(or = NULL, p0, p1 = NULL, alpha = 0.05,
 #' @param n Number of cases, to solve for precision instead.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_casecontrol_precision")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' O'Neill RT. Sample sizes for estimation of the odds ratio in unmatched
+#'   case-control studies. Am J Epidemiol. 1984;120(1):145-53.
 #' @examples
 #' # WHO Example 14: 408 per group
 #' ss_casecontrol_precision(or = 2, p0 = 0.30, rel = 0.25)
@@ -369,8 +392,8 @@ ss_casecontrol_precision <- function(or, p0, rel = NULL, conf = 0.95, ratio = 1,
   common <- list(fun = "ss_casecontrol_precision", args = args, family = "casecontrol_precision",
                  title = "Case-control study: estimating an odds ratio (precision-based)",
                  approach = "precision", groups = c("Cases", "Controls"), conf = conf,
-                 method = "woolf", method_label = "Log odds ratio, normal approximation (Lwanga & Lemeshow 1991)",
-                 formula = "n = z^2 [1/(P1* Q1*) + 1/(k P2* Q2*)] / [ln(1 - rel)]^2", refs = "lwanga1991",
+                 method = "woolf", method_label = "Log odds ratio, normal approximation (O'Neill 1984)",
+                 formula = "n = z^2 [1/(P1* Q1*) + 1/(k P2* Q2*)] / [ln(1 - rel)]^2", refs = "oneill1984",
                  extra = list(named_groups = k != 1))
   if (target == "n") {
     rel <- .as_prop(rel, "rel")
@@ -404,12 +427,18 @@ ss_casecontrol_precision <- function(or, p0, rel = NULL, conf = 0.95, ratio = 1,
 #' @param direction When solving for the relative risk: `"above"` or `"below"` 1.
 #' @inheritParams ss_two_props
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_cohort")`
 #' @references
-#' Fleiss JL, Levin B, Paik MC. Statistical methods for rates and
-#'   proportions. 3rd ed. Hoboken: Wiley; 2003.
+#' Fleiss JL, Levin B, Paik MC. Statistical methods for rates and proportions.
+#'   3rd ed. Hoboken: Wiley; 2003.
 #'
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Fleiss JL, Tytun A, Ury HK. A simple approximation for calculating sample
+#'   sizes for comparing independent proportions. Biometrics.
+#'   1980;36(2):343-6.
+#'
+#' Kelsey JL, Whittemore AS, Evans AS, Thompson WD. Methods in observational
+#'   epidemiology. 2nd ed. New York: Oxford University Press; 1996.
 #'
 #' Cohen J. Statistical power analysis for the behavioral sciences. 2nd ed.
 #'   Hillsdale: Lawrence Erlbaum; 1988.
@@ -480,9 +509,11 @@ ss_cohort <- function(rr = NULL, p0, p1 = NULL, alpha = 0.05, power = 0.80,
 #' @param n Number exposed, to solve for precision instead.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @section Formula:
+#' `r .rd_formula("ss_cohort_precision")`
 #' @references
-#' Lwanga SK, Lemeshow S. Sample size determination in health studies: a
-#'   practical manual. Geneva: World Health Organization; 1991.
+#' Lemeshow S, Hosmer DW, Klar J, Lwanga SK. Adequacy of sample size in health
+#'   studies. Chichester: Wiley; 1990.
 #' @examples
 #' # WHO Example 16: 44 per group
 #' ss_cohort_precision(rr = 2, p0 = 0.20, rel = 0.5)
@@ -505,8 +536,8 @@ ss_cohort_precision <- function(rr, p0, rel = NULL, conf = 0.95, ratio = 1,
   common <- list(fun = "ss_cohort_precision", args = args, family = "cohort_precision",
                  title = "Cohort study: estimating a relative risk (precision-based)",
                  approach = "precision", groups = c("Exposed", "Unexposed"), conf = conf,
-                 method = "katz", method_label = "Log relative risk, normal approximation (Lwanga & Lemeshow 1991)",
-                 formula = "n = z^2 [(1 - P1)/P1 + (1 - P2)/(k P2)] / [ln(1 - rel)]^2", refs = "lwanga1991",
+                 method = "katz", method_label = "Log relative risk, normal approximation (Lemeshow et al. 1990)",
+                 formula = "n = z^2 [(1 - P1)/P1 + (1 - P2)/(k P2)] / [ln(1 - rel)]^2", refs = "lemeshow1990",
                  extra = list(named_groups = k != 1))
   if (target == "n") {
     rel <- .as_prop(rel, "rel")
