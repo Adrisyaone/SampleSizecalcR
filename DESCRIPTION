@@ -1,7 +1,7 @@
 Package: SampleSizeCalcR
 Type: Package
 Title: Sample Size and Power with Manuscript-Ready Reporting
-Version: 0.4.0
+Version: 1.0.0
 Authors@R: person("Bikram", "Adhikari", email = "bikram.adhikariadhitya@gmail.com",
     role = c("aut", "cre"),
     comment = "PhD candidate, University of Memphis")

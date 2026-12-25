@@ -26,7 +26,7 @@ install.packages("remotes")
 remotes::install_github("Adrisyaone/SampleSizecalcR")
 
 # or from a source file
-install.packages("SampleSizeCalcR_0.4.0.tar.gz", repos = NULL, type = "source")
+install.packages("SampleSizeCalcR_1.0.0.tar.gz", repos = NULL, type = "source")
 ```
 
 Required: R >= 4.1 and ggplot2. Optional: shiny and bslib (app; DT for tables), rmarkdown and knitr

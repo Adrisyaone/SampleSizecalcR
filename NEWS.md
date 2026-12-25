@@ -1,4 +1,4 @@
-# SampleSizeCalcR (development version)
+# SampleSizeCalcR 1.0.0
 
 ## Superiority by a margin
 
