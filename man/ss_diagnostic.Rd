@@ -65,7 +65,7 @@ Give \code{sens}, \code{spec} or both. With \code{n} instead of \code{d} (estima
 \item \eqn{Se, Sp}{Se, Sp}: expected sensitivity and specificity; \eqn{d}{d}: half-width; prev: prevalence among those recruited
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Buderer, 1996.
+Source: \href{https://doi.org/10.1111/j.1553-2712.1996.tb03538.x}{Buderer, 1996}.
 }
 
 \examples{

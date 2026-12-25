@@ -14,10 +14,11 @@ ss_crossover(
   power = 0.8,
   n = NULL,
   sides = NULL,
-  hypothesis = c("superiority", "noninferiority", "equivalence"),
+  hypothesis = c("superiority", "noninferiority", "equivalence", "superiority_margin"),
   margin = NULL,
   higher_better = TRUE,
-  rounding = NULL
+  rounding = NULL,
+  delta0 = NULL
 )
 }
 \arguments{
@@ -30,7 +31,7 @@ ss_crossover(
 \item{sd, rho}{Between-person SD and within-person correlation (instead).}
 
 \item{alpha}{Significance level; defaults to 0.05 (0.025 for
-non-inferiority).}
+non-inferiority and superiority by a margin).}
 
 \item{power}{Target power.}
 
@@ -38,13 +39,20 @@ non-inferiority).}
 
 \item{sides}{1 or 2; defaults to 2 for superiority and 1 otherwise.}
 
-\item{hypothesis}{\code{"superiority"}, \code{"noninferiority"} or \code{"equivalence"}.}
+\item{hypothesis}{\code{"superiority"}, \code{"noninferiority"}, \code{"equivalence"} or
+\code{"superiority_margin"} (superiority by a margin).}
 
-\item{margin}{Non-inferiority or equivalence margin (positive).}
+\item{margin}{Non-inferiority, equivalence or superiority margin
+(positive).}
 
-\item{higher_better}{Is a higher outcome better (non-inferiority)?}
+\item{higher_better}{Is a higher outcome better (non-inferiority and
+superiority by a margin)?}
 
 \item{rounding}{Rounding rule; see \code{\link[=ss_round]{ss_round()}}.}
+
+\item{delta0}{Another name for \code{margin}: Zhong (2009) writes the clinically
+acceptable margin as \eqn{\delta_0}{delta0}. Give \code{margin} or \code{delta0},
+not both.}
 }
 \value{
 An \code{ss} object.
@@ -55,8 +63,9 @@ period differences (equivalently, the treatment effect in a crossover
 ANOVA). Give the within-subject standard deviation as \code{sd_within}, or the
 SD of each person's A - B difference as \code{sd_diff} (= \code{sqrt(2) * sd_within}),
 or the between-person \code{sd} with the within-person correlation \code{rho}
-(\code{sd_within = sd * sqrt(1 - rho)}). Superiority, non-inferiority or
-equivalence. Leave one of \code{n}, \code{power} or \code{delta} (superiority) as \code{NULL}.
+(\code{sd_within = sd * sqrt(1 - rho)}). Superiority, non-inferiority,
+equivalence or superiority by a margin. Leave one of \code{n}, \code{power} or
+\code{delta} (superiority) as \code{NULL}.
 }
 \details{
 The variance of the estimated effect is \code{sd_within^2 / n} with
@@ -72,7 +81,7 @@ that of \code{power.t.test(n = n, delta = delta, sd = sd_within / sqrt(2))}.
 \itemize{
 \item \eqn{n}{n}: participants per sequence; \eqn{\sigma_w}{sigma_w}: within-subject standard deviation; \eqn{\Delta}{Delta}: treatment difference
 }
-Source: Senn, 2002; Julious, 2004.
+Source: \href{https://doi.org/10.1002/0470854596}{Senn, 2002}; \href{https://doi.org/10.1002/sim.1783}{Julious, 2004}.
 }
 
 \examples{

@@ -48,7 +48,7 @@ half-width \code{d} (WHO manual, two-sample situations).
 \item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Fleiss et al., 2003.
+Source: \href{https://doi.org/10.1002/0471445428}{Fleiss et al., 2003}.
 }
 
 \examples{

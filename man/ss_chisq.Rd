@@ -42,7 +42,7 @@ Goodness-of-fit or contingency-table test with Cohen's effect size \code{w}
 \itemize{
 \item \eqn{w}{w}: Cohen's effect size; \eqn{N}{N}: total sample size; \eqn{\chi^2_{\text{df}}(\lambda)}{chi^2_df(lambda)}: noncentral chi-square
 }
-Source: Cohen, 1988.
+Source: \href{https://doi.org/10.4324/9780203771587}{Cohen, 1988}.
 }
 
 \examples{

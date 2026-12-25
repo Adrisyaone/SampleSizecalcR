@@ -8,21 +8,28 @@
 #' ANOVA). Give the within-subject standard deviation as `sd_within`, or the
 #' SD of each person's A - B difference as `sd_diff` (= `sqrt(2) * sd_within`),
 #' or the between-person `sd` with the within-person correlation `rho`
-#' (`sd_within = sd * sqrt(1 - rho)`). Superiority, non-inferiority or
-#' equivalence. Leave one of `n`, `power` or `delta` (superiority) as `NULL`.
+#' (`sd_within = sd * sqrt(1 - rho)`). Superiority, non-inferiority,
+#' equivalence or superiority by a margin. Leave one of `n`, `power` or
+#' `delta` (superiority) as `NULL`.
 #'
 #' @param delta True difference between treatments (A - B).
 #' @param sd_within Within-subject standard deviation.
 #' @param sd_diff Standard deviation of the A - B difference within a person.
 #' @param sd,rho Between-person SD and within-person correlation (instead).
 #' @param alpha Significance level; defaults to 0.05 (0.025 for
-#'   non-inferiority).
+#'   non-inferiority and superiority by a margin).
 #' @param power Target power.
 #' @param n Participants per sequence.
 #' @param sides 1 or 2; defaults to 2 for superiority and 1 otherwise.
-#' @param hypothesis `"superiority"`, `"noninferiority"` or `"equivalence"`.
-#' @param margin Non-inferiority or equivalence margin (positive).
-#' @param higher_better Is a higher outcome better (non-inferiority)?
+#' @param hypothesis `"superiority"`, `"noninferiority"`, `"equivalence"` or
+#'   `"superiority_margin"` (superiority by a margin).
+#' @param margin Non-inferiority, equivalence or superiority margin
+#'   (positive).
+#' @param delta0 Another name for `margin`: Zhong (2009) writes the clinically
+#'   acceptable margin as \eqn{\delta_0}{delta0}. Give `margin` or `delta0`,
+#'   not both.
+#' @param higher_better Is a higher outcome better (non-inferiority and
+#'   superiority by a margin)?
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
 #' @details The variance of the estimated effect is `sd_within^2 / n` with
@@ -43,9 +50,12 @@
 #' @export
 ss_crossover <- function(delta = NULL, sd_within = NULL, sd_diff = NULL, sd = NULL, rho = NULL,
                          alpha = NULL, power = 0.80, n = NULL, sides = NULL,
-                         hypothesis = c("superiority", "noninferiority", "equivalence"),
-                         margin = NULL, higher_better = TRUE, rounding = NULL) {
+                         hypothesis = c("superiority", "noninferiority", "equivalence", "superiority_margin"),
+                         margin = NULL, higher_better = TRUE, rounding = NULL, delta0 = NULL) {
+  margin <- .margin_alias(margin, delta0)
+  rm(delta0)
   args <- .capture_args(environment())
+  hypothesis <- .norm_hypothesis(hypothesis)
   hypothesis <- match.arg(hypothesis)
   given <- c(!is.null(sd_within), !is.null(sd_diff), !is.null(sd))
   if (sum(given) != 1) {
@@ -70,9 +80,10 @@ ss_crossover <- function(delta = NULL, sd_within = NULL, sd_diff = NULL, sd = NU
     pw <- function(m, d) .mean_power(m, d, sw / sqrt(2), sw / sqrt(2), 1, alpha, sides, "t", "two")
   } else {
     margin <- .as_pos(margin, "margin")
-    if (target == "delta") stop("Solve for n or power with non-inferiority or equivalence designs.", call. = FALSE)
-    dist_ni <- if (higher_better) delta + margin else margin - delta
+    if (target == "delta") stop("Solve for n or power with non-inferiority, equivalence or superiority-by-a-margin designs.", call. = FALSE)
+    dist_ni <- .margin_dist(hypothesis, delta, margin, higher_better)
     if (hypothesis == "noninferiority" && dist_ni <= 0) stop("The expected difference already crosses the margin.", call. = FALSE)
+    if (hypothesis == "superiority_margin" && dist_ni <= 0) .stop_below_margin()
     if (hypothesis == "equivalence" && abs(delta) >= margin) stop("The expected difference is outside the equivalence margin.", call. = FALSE)
     pw <- function(m, d) .ni_eq_power(dist_ni, d, margin, sw / sqrt(m), alpha, hypothesis, df = 2 * m - 2)
   }

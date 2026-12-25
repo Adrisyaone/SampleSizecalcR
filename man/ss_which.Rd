@@ -27,7 +27,8 @@ ss_which(
 (incidence), \code{"time-to-event"} or \code{"correlation"}.}
 
 \item{aim}{\code{"estimate"} (precision), \code{"compare"} or \code{"test"} (power),
-\code{"noninferiority"} or \code{"equivalence"}.}
+\code{"noninferiority"}, \code{"equivalence"} or \code{"superiority_margin"} (better by
+more than a margin, also called clinical superiority).}
 
 \item{groups}{Number of groups: 1, 2, or 3 or more.}
 

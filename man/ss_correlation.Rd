@@ -45,7 +45,7 @@ Leave one of \code{n}, \code{power} or \code{r} as \code{NULL}.
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Fisher, 1921.
+Source: \href{https://hdl.handle.net/2440/15169}{Fisher, 1921}.
 }
 
 \examples{

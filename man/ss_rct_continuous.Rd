@@ -13,7 +13,7 @@ ss_rct_continuous(
   n = NULL,
   ratio = 1,
   sides = NULL,
-  hypothesis = c("superiority", "noninferiority", "equivalence"),
+  hypothesis = c("superiority", "noninferiority", "equivalence", "superiority_margin"),
   margin = NULL,
   higher_better = TRUE,
   analysis = c("posttest", "ancova", "change"),
@@ -23,11 +23,13 @@ ss_rct_continuous(
   alpha_adjust = c("none", "bonferroni", "sidak"),
   comparisons = 1,
   labels = c("Intervention", "Control"),
-  rounding = NULL
+  rounding = NULL,
+  delta0 = NULL
 )
 }
 \arguments{
-\item{delta}{Expected difference in means, intervention - control.}
+\item{delta}{Expected difference in means, intervention - control
+(\eqn{\delta}{delta} in Zhong 2009).}
 
 \item{sd}{Standard deviation of the outcome (control arm; both arms
 unless \code{sd2} is given).}
@@ -35,7 +37,8 @@ unless \code{sd2} is given).}
 \item{sd2}{Standard deviation in the intervention arm.}
 
 \item{alpha}{Significance level. Defaults: 0.05 two-sided (superiority),
-0.025 one-sided (non-inferiority), 0.05 per one-sided test (equivalence).}
+0.025 one-sided (non-inferiority and superiority by a margin), 0.05 per
+one-sided test (equivalence).}
 
 \item{power}{Target power.}
 
@@ -45,12 +48,15 @@ unless \code{sd2} is given).}
 
 \item{sides}{1 or 2 (superiority).}
 
-\item{hypothesis}{\code{"superiority"}, \code{"noninferiority"} or \code{"equivalence"}.}
+\item{hypothesis}{\code{"superiority"}, \code{"noninferiority"}, \code{"equivalence"} or
+\code{"superiority_margin"} (superiority by a margin, also called clinical
+superiority; \code{"clinical_superiority"} is accepted too).}
 
-\item{margin}{Non-inferiority or equivalence margin on the mean
-difference (positive).}
+\item{margin}{Non-inferiority, equivalence or superiority margin on the
+mean difference (positive).}
 
-\item{higher_better}{Is a higher mean better? Used for non-inferiority.}
+\item{higher_better}{Is a higher mean better? Used for non-inferiority and
+superiority by a margin.}
 
 \item{analysis}{\code{"posttest"}, \code{"ancova"} (variance x (1 - rho^2); Borm et
 al. 2007) or \code{"change"} (variance x 2(1 - rho)).}
@@ -71,13 +77,25 @@ planning stage).}
 \item{labels}{Names of the intervention and control arms.}
 
 \item{rounding}{Rounding rule; see \code{\link[=ss_round]{ss_round()}}.}
+
+\item{delta0}{Another name for \code{margin}: Zhong (2009) writes the clinically
+acceptable margin as \eqn{\delta_0}{delta0}. Give \code{margin} or \code{delta0},
+not both.}
 }
 \value{
 An \code{ss} object.
 }
 \description{
-Superiority, non-inferiority or equivalence on the difference in means,
-with optional baseline adjustment (ANCOVA) or change scores.
+Superiority, non-inferiority, equivalence or superiority by a margin on
+the difference in means, with optional baseline adjustment (ANCOVA) or
+change scores.
+}
+\details{
+Superiority by a margin (clinical superiority) tests H0:
+difference <= M against H1: difference > M, one-sided, with one-sided
+alpha 0.025 by default (Chow et al. 2008). Zhong (2009) gives worked
+examples with one-sided alpha 0.05; with \code{method = "z"} the results
+agree.
 }
 \section{Formula}{
 
@@ -91,7 +109,7 @@ with optional baseline adjustment (ANCOVA) or change scores.
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Lachin, 1981; Chow et al., 2008.
+Source: \href{https://doi.org/10.1016/0197-2456(81)90001-5}{Lachin, 1981}; \href{https://doi.org/10.1201/9781584889830}{Chow et al., 2008}.
 
 \strong{Adjustment for a baseline measurement}
 
@@ -99,7 +117,7 @@ Source: Lachin, 1981; Chow et al., 2008.
 \itemize{
 \item \eqn{\rho}{rho}: correlation between baseline and follow-up; the adjusted variance replaces \eqn{\sigma^2}{sigma^2} in the formula above
 }
-Source: Borm et al., 2007.
+Source: \href{https://doi.org/10.1016/j.jclinepi.2007.02.006}{Borm et al., 2007}.
 
 \strong{Non-inferiority, two means}
 
@@ -109,7 +127,7 @@ Source: Borm et al., 2007.
 \item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
 \item With the t distribution, n is the smallest value whose noncentral t power reaches the target.
 }
-Source: Julious, 2004; Chow et al., 2008.
+Source: \href{https://doi.org/10.1002/sim.1783}{Julious, 2004}; \href{https://doi.org/10.1201/9781584889830}{Chow et al., 2008}.
 
 \strong{Equivalence, two means (two one-sided tests)}
 
@@ -118,13 +136,25 @@ Source: Julious, 2004; Chow et al., 2008.
 \itemize{
 \item \eqn{M}{M}: equivalence margin; with the t distribution \eqn{\Phi}{Phi} and \eqn{z}{z} are replaced by \eqn{t}{t} with \eqn{n_C(1+k) - 2}{n_C(1+k) - 2} df
 }
-Source: Julious, 2004; Chow et al., 2008.
+Source: \href{https://doi.org/10.1002/sim.1783}{Julious, 2004}; \href{https://doi.org/10.1201/9781584889830}{Chow et al., 2008}.
+
+\strong{Superiority by a margin, two means}
+
+\deqn{n_C = \frac{(z_{1-\alpha} + z_{1-\beta})^2\left(\sigma_C^2 + \sigma_T^2 / k\right)}{(\Delta - M)^2}}{n_C = ((z_(1-alpha) + z_(1-beta))^2(sigma_C^2 + sigma_T^2 / k))/((Delta - M)^2)}
+\itemize{
+\item \eqn{\Delta}{Delta}: expected difference (intervention minus control, higher is better); \eqn{M}{M}: superiority margin; the test is \eqn{H_0: \Delta \le M}{H_0: Delta <= M}, one-sided
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+\item With the t distribution, n is the smallest value whose noncentral t power reaches the target.
+}
+Source: \href{https://doi.org/10.1002/sim.1783}{Julious, 2004}; \href{https://doi.org/10.1201/9781584889830}{Chow et al., 2008}.
 }
 
 \examples{
 ss_rct_continuous(delta = 5, sd = 12)
 ss_rct_continuous(delta = 5, sd = 12, analysis = "ancova", rho = 0.5)
 ss_rct_continuous(delta = 0, sd = 10, hypothesis = "equivalence", margin = 5)
+# better than control by more than 3 units
+ss_rct_continuous(delta = 4, sd = 6, hypothesis = "superiority_margin", margin = 3)
 }
 \references{
 Lachin JM. Introduction to sample size determination and power analysis for
@@ -139,4 +169,7 @@ of covariance in randomized clinical trials. J Clin Epidemiol.
 
 Julious SA. Sample sizes for clinical trials with normal data. Stat Med.
 2004;23(12):1921-86.
+
+Zhong B. How to calculate sample size in randomized controlled trial? J
+Thorac Dis. 2009;1(1):51-4.
 }

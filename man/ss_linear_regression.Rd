@@ -52,7 +52,7 @@ Leave one of \code{n}, \code{power} or the effect as \code{NULL}.
 \itemize{
 \item \eqn{u}{u}: predictors tested; \eqn{p}{p}: predictors in the model; \eqn{F(\lambda)}{F(lambda)}: noncentral F
 }
-Source: Cohen, 1988.
+Source: \href{https://doi.org/10.4324/9780203771587}{Cohen, 1988}.
 }
 
 \examples{

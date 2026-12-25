@@ -42,7 +42,7 @@ the confidence interval for the intraclass correlation has half-width \code{d}.
 \item \eqn{w}{w}: full width of the confidence interval (\eqn{2d}{2d}); \eqn{m}{m}: ratings per subject; \eqn{\rho}{rho}: anticipated ICC
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Bonett, 2002.
+Source: \href{https://doi.org/10.1002/sim.1108}{Bonett, 2002}.
 }
 
 \examples{

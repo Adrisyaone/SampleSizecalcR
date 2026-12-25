@@ -52,7 +52,7 @@ Sample size to estimate a mean (precision-based)
 \item \eqn{d}{d}: half-width of the interval
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Cochran, 1977.
+Source: \href{https://openlibrary.org/books/OL4534980M}{Cochran, 1977}.
 }
 
 \examples{

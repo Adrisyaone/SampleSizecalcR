@@ -29,6 +29,15 @@ ss_rct_binary(p_control = 0.80, p_treatment = 0.80, hypothesis = "noninferiority
 ss_rct_binary(p_control = 0.80, p_treatment = 0.80, hypothesis = "equivalence", margin = 0.10)
 ```
 
+Superiority by a margin (also called clinical superiority) asks for the
+intervention to be better than the control by more than the margin. It is a
+one-sided test, with alpha 0.025 by default. The example is Zhong's (2009):
+a 58% vs 40% response rate and a margin of 10 percentage points.
+
+```{r}
+ss_rct_binary(p_control = 0.40, p_treatment = 0.58, hypothesis = "superiority_margin", margin = 0.10)
+```
+
 ## Continuous outcome
 
 Adjusting for the baseline value (ANCOVA) reduces the sample size by the

@@ -3,8 +3,9 @@
 .arg_help_more <- c(
   n = "the sample size (first group, the control arm, or as the design defines it)",
   ratio = "the allocation ratio (size of the second group per person in the first)",
-  sides = "1 or 2 for a one- or two-sided test", margin = "the non-inferiority or equivalence margin",
-  hypothesis = "\"superiority\", \"noninferiority\" or \"equivalence\"", method = "the formula variant",
+  sides = "1 or 2 for a one- or two-sided test", margin = "the non-inferiority, equivalence or superiority margin",
+  delta0 = "another name for margin (Zhong 2009 writes the margin as delta0)",
+  hypothesis = "\"superiority\", \"noninferiority\", \"equivalence\" or \"superiority_margin\"", method = "the formula variant",
   N = "the population size (finite population correction)", deff = "the design effect",
   dropout = "the expected loss to follow-up", nonresponse = "the expected non-response",
   rounding = "how to round: \"ceiling\", \"nearest\" or \"none\"", labels = "the group names",

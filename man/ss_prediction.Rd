@@ -59,7 +59,7 @@ proportion (within \code{margin}).
 \itemize{
 \item \eqn{p}{p}: candidate predictor parameters; \eqn{S}{S}: target shrinkage factor (0.9); \eqn{R^2_{CS}}{R^2_CS}: anticipated Cox-Snell R-squared
 }
-Source: Riley et al., 2019; Riley et al., 2020.
+Source: \href{https://doi.org/10.1002/sim.7992}{Riley et al., 2019}; \href{https://doi.org/10.1136/bmj.m441}{Riley et al., 2020}.
 
 \strong{Prediction model, criterion 2: small optimism in R-squared}
 
@@ -68,7 +68,7 @@ Source: Riley et al., 2019; Riley et al., 2020.
 \itemize{
 \item \eqn{\delta}{delta}: acceptable optimism in Nagelkerke's R-squared (0.05); \eqn{\phi}{phi}: outcome prevalence
 }
-Source: Riley et al., 2019; Riley et al., 2020.
+Source: \href{https://doi.org/10.1002/sim.7992}{Riley et al., 2019}; \href{https://doi.org/10.1136/bmj.m441}{Riley et al., 2020}.
 
 \strong{Prediction model, criterion 3: precise overall risk}
 
@@ -77,7 +77,7 @@ Source: Riley et al., 2019; Riley et al., 2020.
 \item \eqn{\phi}{phi}: outcome prevalence; \eqn{\delta}{delta}: margin of error (0.05). The sample size is the largest of the three criteria.
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Riley et al., 2019; Riley et al., 2020.
+Source: \href{https://doi.org/10.1002/sim.7992}{Riley et al., 2019}; \href{https://doi.org/10.1136/bmj.m441}{Riley et al., 2020}.
 }
 
 \examples{

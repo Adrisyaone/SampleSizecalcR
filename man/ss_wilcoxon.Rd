@@ -57,7 +57,7 @@ which is safe whatever the distribution. Leave one of \code{n}, \code{power} or
 \itemize{
 \item \eqn{n_t}{n_t}: size for the t test; ARE: asymptotic relative efficiency for the assumed parent distribution (\eqn{3/\pi}{3/pi} for normal data)
 }
-Source: Lehmann, 1975; Faul et al., 2007.
+Source: \href{https://openlibrary.org/books/OL4927562M}{Lehmann, 1975}; \href{https://doi.org/10.3758/bf03193146}{Faul et al., 2007}.
 }
 
 \examples{

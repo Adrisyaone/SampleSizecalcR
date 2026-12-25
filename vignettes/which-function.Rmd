@@ -22,7 +22,7 @@ Answer four questions:
    an incidence rate, or time to an event.
 3. **What is the aim?** Estimate something with a given precision
    (precision-based), or compare and test (power-based); for trials also
-   non-inferiority or equivalence.
+   non-inferiority, equivalence or superiority by a margin.
 4. **Anything special?** Two groups or one, paired measurements, clusters,
    or a sample size that is already fixed.
 

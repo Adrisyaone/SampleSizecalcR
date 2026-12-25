@@ -63,7 +63,7 @@ that n achieves.
 \item \eqn{d}{d}: absolute precision (half-width of the confidence interval); for relative precision \eqn{\varepsilon}{eps}, \eqn{d = \varepsilon p}{d = eps p}
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Cochran, 1977.
+Source: \href{https://openlibrary.org/books/OL4534980M}{Cochran, 1977}.
 
 \strong{Single proportion: Wilson score interval}
 
@@ -73,7 +73,7 @@ Source: Cochran, 1977.
 \item \eqn{d}{d}: required half-width of the interval
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Wilson, 1927.
+Source: \href{https://doi.org/10.1080/01621459.1927.10502953}{Wilson, 1927}.
 
 \strong{Single proportion: exact (Clopper-Pearson) interval}
 
@@ -83,7 +83,7 @@ Source: Wilson, 1927.
 \item \eqn{B(\cdot;\,a,b)}{B(*; a,b)}: quantile of the beta distribution
 \item \eqn{p}{p}: expected proportion; \eqn{d}{d}: required half-width
 }
-Source: Clopper & Pearson, 1934.
+Source: \href{https://doi.org/10.1093/biomet/26.4.404}{Clopper & Pearson, 1934}.
 
 \strong{Finite population correction}
 
@@ -91,7 +91,7 @@ Source: Clopper & Pearson, 1934.
 \itemize{
 \item \eqn{N}{N}: population size; \eqn{n_0}{n_0}: size for an infinite population
 }
-Source: Cochran, 1977.
+Source: \href{https://openlibrary.org/books/OL4534980M}{Cochran, 1977}.
 
 \strong{Design effect}
 
@@ -99,7 +99,7 @@ Source: Cochran, 1977.
 \itemize{
 \item DEFF: variance inflation from cluster sampling, e.g. \eqn{1 + (m - 1)\rho}{1 + (m - 1) rho}
 }
-Source: Donner et al., 1981.
+Source: \href{https://doi.org/10.1093/oxfordjournals.aje.a113261}{Donner et al., 1981}.
 
 \strong{Non-response or dropout}
 

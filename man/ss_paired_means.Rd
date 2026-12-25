@@ -50,7 +50,7 @@ and the within-pair correlation \code{rho} (then sd_diff = sd sqrt(2(1 - rho))).
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Chow et al., 2008.
+Source: \href{https://doi.org/10.1201/9781584889830}{Chow et al., 2008}.
 }
 
 \examples{

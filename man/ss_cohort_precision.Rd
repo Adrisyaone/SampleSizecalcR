@@ -46,7 +46,7 @@ Sample size to estimate a relative risk with relative precision
 \item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Lemeshow et al., 1990.
+Source: \href{https://digitallibrary.un.org/record/49698}{Lemeshow et al., 1990}.
 }
 
 \examples{

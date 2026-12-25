@@ -47,7 +47,7 @@ Sample size to estimate a difference between two means (precision-based)
 \item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Julious, 2004.
+Source: \href{https://doi.org/10.1002/sim.1783}{Julious, 2004}.
 }
 
 \examples{

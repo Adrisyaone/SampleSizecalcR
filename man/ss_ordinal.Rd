@@ -54,7 +54,7 @@ common odds ratio; the intervention group's proportions follow from it.
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Whitehead, 1993.
+Source: \href{https://doi.org/10.1002/sim.4780122404}{Whitehead, 1993}.
 }
 
 \examples{

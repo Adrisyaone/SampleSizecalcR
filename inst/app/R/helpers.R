@@ -4,6 +4,21 @@ pkg_internal <- function(name) get(name, envir = asNamespace("SampleSizeCalcR"))
 # Full (Vancouver) references for a set of reference keys
 .ref_text_app <- function(keys) pkg_internal(".ref_text")(keys, "vancouver")
 
+# The same references as links to the paper or book, each opening in a new tab,
+# separated by semicolons (a reference without a link stays plain text)
+ref_links_app <- function(keys) {
+  txt <- .ref_text_app(keys)
+  url <- pkg_internal(".ref_url")(keys)
+  out <- list()
+  for (i in seq_along(txt)) {
+    if (i > 1) out <- c(out, list("; "))
+    out <- c(out, list(if (is.na(url[i])) txt[i] else
+      shiny::tags$a(href = url[i], target = "_blank", rel = "noopener noreferrer",
+                    title = "Open this reference in a new tab", txt[i])))
+  }
+  shiny::tagList(out)
+}
+
 # Helpers for the SampleSizeCalcR app (sourced automatically by Shiny).
 
 reg <- pkg_internal(".registry")()
@@ -53,7 +68,7 @@ start_fields <- function(design = NULL, outcome = NULL, aim = NULL, groups = NUL
   o <- pick_choice(outcome, outcome_ch)
 
   trial_aims <- c("Show a difference (superiority)" = "compare", "Show non-inferiority" = "noninferiority",
-                  "Show equivalence" = "equivalence")
+                  "Show equivalence" = "equivalence", "Show superiority by a margin" = "superiority_margin")
   aim_ch <- switch(design,
     survey = if (!identical(o, "ordinal")) c("Estimate with a given precision" = "estimate", "Compare groups or test a value" = "compare"),
     "case-control" = c("Estimate the odds ratio with a given precision" = "estimate", "Test for an association" = "compare"),
@@ -109,10 +124,10 @@ start_fields <- function(design = NULL, outcome = NULL, aim = NULL, groups = NUL
 
 # Calculate page: inputs that matter only for some values of another input of the same design
 arg_rules <- list(
-  ss_rct_binary = list(margin = list(on = "hypothesis", values = c("noninferiority", "equivalence"))),
-  ss_rct_continuous = list(margin = list(on = "hypothesis", values = c("noninferiority", "equivalence")),
+  ss_rct_binary = list(margin = list(on = "hypothesis", values = c("noninferiority", "equivalence", "superiority_margin"))),
+  ss_rct_continuous = list(margin = list(on = "hypothesis", values = c("noninferiority", "equivalence", "superiority_margin")),
                            rho = list(on = "analysis", values = c("ancova", "change"))),
-  ss_crossover = list(margin = list(on = "hypothesis", values = c("noninferiority", "equivalence"))),
+  ss_crossover = list(margin = list(on = "hypothesis", values = c("noninferiority", "equivalence", "superiority_margin"))),
   ss_logistic = list(prop_exposed = list(on = "predictor", values = "binary")),
   ss_poisson = list(prop_exposed = list(on = "predictor", values = "binary")),
   ss_cox = list(prop_exposed = list(on = "predictor", values = "binary")))

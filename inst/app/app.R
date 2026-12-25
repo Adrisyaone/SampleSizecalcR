@@ -405,6 +405,7 @@ server <- function(input, output, session) {
     updateSelectInput(session, "fun", selected = r$fun)
     updateRadioButtons(session, "solve", selected = if (v$fixed) "power" else "n")
     if (v$aim %in% c("noninferiority", "equivalence")) defaults(list(hypothesis = v$aim, margin = if (r$fun == "ss_rct_binary") 0.1 else 5))
+    else if (identical(v$aim, "superiority_margin")) defaults(list(hypothesis = v$aim, margin = if (r$fun == "ss_rct_binary") 0.05 else 2))
     else if (r$fun %in% c("ss_anova", "ss_chisq", "ss_anova_rm")) defaults(lapply(r$inputs, function(i) i$default))
     updateCheckboxInput(session, "cl_on", value = v$clustered && r$fun %in% cluster_funs)
     nav_select("main", "calc")
@@ -438,7 +439,7 @@ server <- function(input, output, session) {
       h6(e$title),
       lapply(e$tex, function(t) div(paste0("$$", t, "$$"))),
       if (length(e$where)) tags$ul(class = "small", lapply(e$where, function(w) tags$li(inline(w)))),
-      if (length(e$refs)) p(class = "small text-muted", "Source: ", paste(.ref_text_app(e$refs), collapse = "; "))))))
+      if (length(e$refs)) p(class = "small text-muted formula-source", "Source: ", ref_links_app(e$refs))))))
   })
   output$solve_multi <- reactive(length(solve_choices(input$fun)) > 1)
   output$cl_able <- reactive(input$fun %in% cluster_funs)

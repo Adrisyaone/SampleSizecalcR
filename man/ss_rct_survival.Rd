@@ -33,7 +33,7 @@ ss_rct_survival(
 unit); with exponential survival hr = median_control / median_treatment.}
 
 \item{alpha}{Significance level. Defaults: 0.05 two-sided (superiority),
-0.025 one-sided (non-inferiority), 0.05 per one-sided test (equivalence).}
+0.025 one-sided (non-inferiority).}
 
 \item{power}{Target power.}
 
@@ -43,7 +43,7 @@ unit); with exponential survival hr = median_control / median_treatment.}
 
 \item{sides}{1 or 2 (superiority).}
 
-\item{hypothesis}{\code{"superiority"}, \code{"noninferiority"} or \code{"equivalence"}.}
+\item{hypothesis}{\code{"superiority"} or \code{"noninferiority"}.}
 
 \item{margin}{Non-inferiority margin on the hazard ratio (> 1).}
 
@@ -89,7 +89,7 @@ exponential survival with uniform accrual (\code{median_control}, \code{accrual}
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Schoenfeld, 1983.
+Source: \href{https://doi.org/10.2307/2531021}{Schoenfeld, 1983}.
 
 \strong{Time to event: log-rank test (Freedman)}
 
@@ -101,7 +101,7 @@ Source: Schoenfeld, 1983.
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Freedman, 1982.
+Source: \href{https://doi.org/10.1002/sim.4780010204}{Freedman, 1982}.
 }
 
 \examples{

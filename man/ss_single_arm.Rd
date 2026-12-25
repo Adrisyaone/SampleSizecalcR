@@ -32,7 +32,7 @@ response rate is \code{p0}, and power of at least \code{power} when it is \code{
 \itemize{
 \item \eqn{X}{X}: number of responses; \eqn{p_0}{p_0}: response rate of no interest; \eqn{p_1}{p_1}: response rate of interest; \eqn{\alpha}{alpha} is one-sided
 }
-Source: A'Hern, 2001.
+Source: \href{https://doi.org/10.1002/sim.721}{A'Hern, 2001}.
 }
 
 \examples{

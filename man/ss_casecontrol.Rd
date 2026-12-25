@@ -60,7 +60,7 @@ Leave one of \code{n}, \code{power} or the effect (\code{or} and \code{p1}) as \
 \item \eqn{p_0}{p_0}: proportion of controls exposed; \eqn{p_1}{p_1}: proportion of cases exposed; \eqn{OR}{OR}: odds ratio to detect
 \item The numbers of cases and controls then follow from the two-proportion formula below.
 }
-Source: Schlesselman, 1982.
+Source: \href{https://openlibrary.org/works/OL6437619W}{Schlesselman, 1982}.
 
 \strong{Two proportions: pooled-variance normal approximation}
 
@@ -73,7 +73,7 @@ Source: Schlesselman, 1982.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Fleiss et al., 2003.
+Source: \href{https://doi.org/10.1002/0471445428}{Fleiss et al., 2003}.
 
 \strong{Two proportions: with continuity correction}
 
@@ -86,7 +86,7 @@ Source: Fleiss et al., 2003.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Fleiss et al., 1980; Fleiss et al., 2003.
+Source: \href{https://doi.org/10.2307/2529990}{Fleiss et al., 1980}; \href{https://doi.org/10.1002/0471445428}{Fleiss et al., 2003}.
 
 \strong{Two proportions: pooled variance under both hypotheses}
 
@@ -99,7 +99,7 @@ Source: Fleiss et al., 1980; Fleiss et al., 2003.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Kelsey et al., 1996.
+Source: \href{https://doi.org/10.1093/oso/9780195083774.001.0001}{Kelsey et al., 1996}.
 
 \strong{Two proportions: null variance from the reference group (WHO manual variant)}
 
@@ -111,7 +111,7 @@ Source: Kelsey et al., 1996.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Lwanga & Lemeshow, 1991.
+Source: \href{https://iris.who.int/handle/10665/40062}{Lwanga & Lemeshow, 1991}.
 
 \strong{Two proportions: unpooled variance}
 
@@ -123,7 +123,7 @@ Source: Lwanga & Lemeshow, 1991.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Fleiss et al., 2003.
+Source: \href{https://doi.org/10.1002/0471445428}{Fleiss et al., 2003}.
 
 \strong{Two proportions: arcsine transformation}
 
@@ -136,7 +136,7 @@ Source: Fleiss et al., 2003.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Cohen, 1988.
+Source: \href{https://doi.org/10.4324/9780203771587}{Cohen, 1988}.
 }
 
 \examples{

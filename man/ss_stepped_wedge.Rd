@@ -75,7 +75,7 @@ sums over the design matrix. For a binary outcome \code{sd^2 = pbar (1 - pbar)}.
 \item \eqn{I}{I}: clusters; \eqn{T}{T}: periods; \eqn{\sigma^2 = \sigma_e^2 / m}{sigma^2 = sigma_e^2 / m} (individual variance over cluster-period size); \eqn{\tau^2}{tau^2}: between-cluster variance
 \item \eqn{U = \sum_{ij} X_{ij}}{U = sum_ij X_ij}, \eqn{W = \sum_j (\sum_i X_{ij})^2}{W = sum_j (sum_i X_ij)^2}, \eqn{V = \sum_i (\sum_j X_{ij})^2}{V = sum_i (sum_j X_ij)^2}, with \eqn{X_{ij} = 1}{X_ij = 1} when cluster \eqn{i}{i} is treated in period \eqn{j}{j}
 }
-Source: Hussey & Hughes, 2007.
+Source: \href{https://doi.org/10.1016/j.cct.2006.05.007}{Hussey & Hughes, 2007}.
 }
 
 \examples{

@@ -31,7 +31,7 @@ assumptions.
 \item \eqn{N}{N}: population size
 \item \eqn{e}{e}: margin of error (assumes \eqn{p = 0.5}{p = 0.5} and 95\\% confidence)
 }
-Source: Yamane, 1967.
+Source: \href{https://openlibrary.org/books/OL5538588M}{Yamane, 1967}.
 }
 
 \examples{

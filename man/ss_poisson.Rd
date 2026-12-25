@@ -61,7 +61,7 @@ allowed through \code{dispersion} (1 = Poisson). Leave \code{n} or \code{power} 
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Signorini, 1991.
+Source: \href{https://doi.org/10.1093/biomet/78.2.446}{Signorini, 1991}.
 
 \strong{Poisson regression: continuous (standardised) predictor}
 
@@ -73,7 +73,7 @@ Source: Signorini, 1991.
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Signorini, 1991.
+Source: \href{https://doi.org/10.1093/biomet/78.2.446}{Signorini, 1991}.
 }
 
 \examples{

@@ -47,7 +47,7 @@ The estimate should fall within \code{rel} x 100\% of the true odds ratio
 \item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: O'Neill, 1984.
+Source: \href{https://doi.org/10.1093/oxfordjournals.aje.a113863}{O'Neill, 1984}.
 }
 
 \examples{

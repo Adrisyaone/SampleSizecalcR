@@ -1,3 +1,40 @@
+# SampleSizeCalcR (development version)
+
+## Superiority by a margin
+
+* `ss_rct_binary()`, `ss_rct_continuous()` and `ss_crossover()` gain
+  `hypothesis = "superiority_margin"`: superiority by a margin, also called
+  clinical superiority (`"clinical_superiority"` is accepted too). It is a
+  one-sided test that the intervention is better than the control by more
+  than `margin`, with one-sided alpha 0.025 by default (Chow et al. 2008).
+  The methods paragraph, `ss_formula()`, `ss_check()`, `ss_checklist()`,
+  `ss_which()`, `ss_wizard()` and the app's Start and Calculate pages all
+  handle it.
+* New tests reproduce the worked examples of Zhong (2009, J Thorac Dis
+  1:51-4) where the package and the paper agree, and record where they
+  differ. Zhong's equivalence formula gives about 75% power with two
+  one-sided tests, so the package keeps the standard calculation.
+* Zhong's notation: `ss_rct_binary()`, `ss_rct_continuous()` and
+  `ss_crossover()` accept `delta0` as another name for `margin` (Zhong writes
+  the clinically acceptable margin as delta0). The result records it as
+  `margin`. In the app the margin field reads "Margin δ0" and the difference
+  in means "Difference in means δ", Zhong's δ.
+
+## Linked sources
+
+* The source of every formula is now a link to the paper or book, wherever
+  it appears: the app's *Formula and source* tab (each reference opens in a
+  new tab), the Formula section of each help page, `ss_formula()` (Markdown
+  links, or the link in angle brackets in the console) and FORMULAS.md, whose
+  reference list also ends each reference with its link.
+* Each link is the work's DOI, checked against Crossref's record of the work
+  (title, first author and year). Works without a DOI link to a stable
+  record: WHO IRIS (Lwanga and Lemeshow 1991), the UN Digital Library
+  (Lemeshow et al. 1990), PubMed (Lemeshow and Taber 1991), the University
+  of Adelaide's archive of Fisher's papers (Fisher 1921) and Open Library's
+  record of the edition cited (Cochran 1977, Lehmann 1975, Schlesselman
+  1982, Yamane 1967).
+
 # SampleSizeCalcR 0.4.0
 
 ## Formulas and their sources

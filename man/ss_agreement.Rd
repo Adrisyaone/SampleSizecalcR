@@ -37,7 +37,7 @@ interval around each limit of agreement have half-width \code{d}.
 \item \eqn{s}{s}: standard deviation of the differences between methods; \eqn{d}{d}: half-width of the confidence interval for each limit of agreement
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Bland & Altman, 1986.
+Source: \href{https://doi.org/10.1016/s0140-6736(86)90837-8}{Bland & Altman, 1986}.
 }
 
 \examples{

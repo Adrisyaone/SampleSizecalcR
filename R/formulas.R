@@ -139,6 +139,10 @@
       r"(d = p_T - p_C, \qquad \mathrm{SE} = \sqrt{\frac{p_C q_C}{n_C} + \frac{p_T q_T}{k\,n_C}})"),
     c(r"($M$: equivalence margin; $\Phi$: standard normal distribution function)", .fx_k),
     c("blackwelder1982", "chow2008")),
+  sm_binary = .fx("Superiority by a margin, two proportions",
+    r"(n_C = \frac{(z_{1-\alpha} + z_{1-\beta})^2\left(p_C q_C + p_T q_T / k\right)}{(p_T - p_C - M)^2})",
+    c(r"($p_C, p_T$: proportions with control and intervention (higher is better))", r"($M$: superiority margin; the test is $H_0: p_T - p_C \le M$, one-sided)", .fx_k),
+    c("blackwelder1982", "chow2008")),
   # Rates -------------------------------------------------------------------------
   two_rates = .fx("Two incidence rates: subjects",
     c(r"(n_1 = \frac{\left[z_{\alpha}\sqrt{(1 + k)\,f(\bar\lambda)} + z_{\beta}\sqrt{k\,f(\lambda_1) + f(\lambda_2)}\right]^2}{k\,(\lambda_1 - \lambda_2)^2})",
@@ -173,6 +177,11 @@
     c(r"(1 - \beta = \Phi\!\left(\frac{M - \Delta}{\mathrm{SE}} - z_{1-\alpha}\right) + \Phi\!\left(\frac{M + \Delta}{\mathrm{SE}} - z_{1-\alpha}\right) - 1)",
       r"(\mathrm{SE} = \sqrt{\frac{\sigma_C^2}{n_C} + \frac{\sigma_T^2}{k\,n_C}})"),
     c(r"($M$: equivalence margin; with the t distribution $\Phi$ and $z$ are replaced by $t$ with $n_C(1+k) - 2$ df)"),
+    c("julious2004", "chow2008")),
+  sm_means = .fx("Superiority by a margin, two means",
+    r"(n_C = \frac{(z_{1-\alpha} + z_{1-\beta})^2\left(\sigma_C^2 + \sigma_T^2 / k\right)}{(\Delta - M)^2})",
+    c(r"($\Delta$: expected difference (intervention minus control, higher is better); $M$: superiority margin; the test is $H_0: \Delta \le M$, one-sided)", .fx_k,
+      "With the t distribution, n is the smallest value whose noncentral t power reaches the target."),
     c("julious2004", "chow2008")),
   # Survival ----------------------------------------------------------------------
   surv_schoenfeld = .fx("Time to event: log-rank test (Schoenfeld)",
@@ -359,8 +368,8 @@
     two_props = paste0("tp_", m),
     casecontrol = c("casecontrol_p1", paste0("tp_", m)),
     cohort = c("cohort_p1", paste0("tp_", m)),
-    rct_binary = if (hyp == "noninferiority") "ni_binary" else if (hyp == "equivalence") "eq_binary" else paste0("tp_", m),
-    rct_continuous = c(if (hyp == "noninferiority") "ni_means" else if (hyp == "equivalence") "eq_means" else "two_means",
+    rct_binary = switch(hyp, noninferiority = "ni_binary", equivalence = "eq_binary", superiority_margin = "sm_binary", paste0("tp_", m)),
+    rct_continuous = c(switch(hyp, noninferiority = "ni_means", equivalence = "eq_means", superiority_margin = "sm_means", "two_means"),
                        if (!identical(i[["analysis"]], "posttest") && !is.null(i[["analysis"]])) "ancova"),
     rct_survival = , survival = if (identical(m, "freedman")) "surv_freedman" else "surv_schoenfeld",
     rate_test = if (identical(m, "subjects")) "rate_test_subjects" else "rate_test_pt",
@@ -432,8 +441,8 @@ print.ss_formula <- function(x, ...) {
     ss_two_means_precision = "two_means_precision", ss_paired_means = "paired_means",
     ss_lqas = "lqas", ss_lqas_rule = "lqas_rule",
     ss_survival = c("surv_schoenfeld", "surv_freedman"),
-    ss_rct_binary = c("tp_fleiss", "tp_fleiss_cc", "tp_kelsey", "tp_unpooled", "tp_arcsine", "ni_binary", "eq_binary"),
-    ss_rct_continuous = c("two_means", "ancova", "ni_means", "eq_means"),
+    ss_rct_binary = c("tp_fleiss", "tp_fleiss_cc", "tp_kelsey", "tp_unpooled", "tp_arcsine", "ni_binary", "eq_binary", "sm_binary"),
+    ss_rct_continuous = c("two_means", "ancova", "ni_means", "eq_means", "sm_means"),
     ss_rct_survival = c("surv_schoenfeld", "surv_freedman"),
     ss_rct_cluster = c("cluster", "cluster_fixed"),
     ss_crossover = "crossover", ss_repeated_measures = c("two_means", "repeated_measures"),
@@ -496,12 +505,13 @@ print.ss_formula <- function(x, ...) {
 .format_formulas <- function(x, format = "text") {
   out <- character()
   for (f in x) {
-    refs <- .ref_text(f$refs, if (format == "rd") "short" else "short")
+    # each source is a link to the paper or book (its DOI, or a stable record of it)
+    refs <- .ref_link(f$refs, "short", if (format == "latex") "text" else format)
     src <- if (length(refs)) paste0("Source: ", paste(refs, collapse = "; ")) else NULL
     out <- c(out, switch(format,
       text = c(paste0("== ", f$title), paste0("   ", f$tex), if (length(f$where)) paste0("   where ", gsub("\\$", "", f$where)), if (!is.null(src)) paste0("   ", src), ""),
       latex = c(paste0("% ", f$title), "\\begin{align*}", paste(f$tex, collapse = " \\\\\n"), "\\end{align*}",
-                if (length(f$where)) paste0("% ", f$where), ""),
+                if (length(f$where)) paste0("% ", f$where), if (!is.null(src)) paste0("% ", src), ""),
       markdown = c(paste0("**", f$title, "**"), "", paste0("$$", f$tex, "$$"), "",
                    if (length(f$where)) c(paste0("- ", f$where), ""), if (!is.null(src)) c(paste0("*", src, "*"), ""), ""),
       rd = c(paste0("\\strong{", f$title, "}"), "",

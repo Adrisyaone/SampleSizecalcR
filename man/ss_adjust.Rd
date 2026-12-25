@@ -50,7 +50,7 @@ methods text: (1) finite population correction, (2) design effect,
 \itemize{
 \item \eqn{N}{N}: population size; \eqn{n_0}{n_0}: size for an infinite population
 }
-Source: Cochran, 1977.
+Source: \href{https://openlibrary.org/books/OL4534980M}{Cochran, 1977}.
 
 \strong{Design effect}
 
@@ -58,7 +58,7 @@ Source: Cochran, 1977.
 \itemize{
 \item DEFF: variance inflation from cluster sampling, e.g. \eqn{1 + (m - 1)\rho}{1 + (m - 1) rho}
 }
-Source: Donner et al., 1981.
+Source: \href{https://doi.org/10.1093/oxfordjournals.aje.a113261}{Donner et al., 1981}.
 
 \strong{Non-response or dropout}
 

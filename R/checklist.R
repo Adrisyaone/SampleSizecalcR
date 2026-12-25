@@ -63,7 +63,7 @@ ss_checklist <- function(x, guideline = c("auto", "CONSORT", "SPIRIT", "STROBE",
   add("Allowance for attrition or non-response", has_attr,
       if (has_attr) "Included" else "Consider ss_adjust(dropout = ) or ss_adjust(nonresponse = ).")
   if (.is_trial(x) || guideline %in% c("CONSORT", "SPIRIT")) {
-    add("Margin and its justification (non-inferiority or equivalence)",
+    add("Margin and its justification (non-inferiority, equivalence or superiority by a margin)",
         hyp == "superiority" || !is.null(margin_justification),
         if (hyp == "superiority") "" else if (is.null(margin_justification)) "Give `margin_justification`." else margin_justification,
         na = hyp == "superiority")

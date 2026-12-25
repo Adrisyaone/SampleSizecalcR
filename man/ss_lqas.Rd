@@ -43,7 +43,7 @@ exceeding \code{p} with the stated confidence (WHO manual, Example 18).
 \item \eqn{X}{X}: number of lot members with the characteristic in the sample (hypergeometric with lot size \eqn{N}{N}, or binomial)
 \item \eqn{d^{*}}{d^(*)}: decision value; \eqn{p}{p}: threshold proportion
 }
-Source: Lemeshow & Taber, 1991.
+Source: \href{https://pubmed.ncbi.nlm.nih.gov/1949879/}{Lemeshow & Taber, 1991}.
 }
 
 \examples{

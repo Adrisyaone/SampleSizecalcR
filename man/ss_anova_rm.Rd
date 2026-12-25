@@ -60,7 +60,7 @@ measurements (Faul et al. 2007).
 \itemize{
 \item \eqn{m}{m}: measurements per person; \eqn{\rho}{rho}: correlation between them; \eqn{\epsilon}{eps}: nonsphericity correction; power from the noncentral F
 }
-Source: Faul et al., 2007.
+Source: \href{https://doi.org/10.3758/bf03193146}{Faul et al., 2007}.
 }
 
 \examples{

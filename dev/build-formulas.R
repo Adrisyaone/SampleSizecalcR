@@ -31,7 +31,7 @@ formula_markdown <- function() {
     }
   }
   refs <- unique(unlist(lapply(ns$.formula_db(), `[[`, "refs")))
-  ref_txt <- sort(ns$.ref_text(refs, "apa"))
+  ref_txt <- ns$.ref_list_markdown(refs)
   c(out, body, "## References", "", paste0("- ", ref_txt), "")
 }
 

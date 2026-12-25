@@ -180,15 +180,130 @@
       apa = "Hemming, K., Taljaard, M., McKenzie, J. E., Hooper, R., Copas, A., Thompson, J. A., Dixon-Woods, M., Aldcroft, A., Doussau, A., Grayling, M., Kristunas, C., Goldstein, C. E., Campbell, M. K., Girling, A., Eldridge, S., Campbell, M. J., Lilford, R. J., Weijer, C., Forbes, A. B., & Grimshaw, J. M. (2018). Reporting of stepped wedge cluster randomised trials: Extension of the CONSORT 2010 statement with explanation and elaboration. BMJ, 363, k1614.",
       vancouver = "Hemming K, Taljaard M, McKenzie JE, Hooper R, Copas A, Thompson JA, et al. Reporting of stepped wedge cluster randomised trials: extension of the CONSORT 2010 statement with explanation and elaboration. BMJ. 2018;363:k1614.")
   )
+  urls <- .refs_urls()
+  for (k in names(r)) r[[k]]$url <- if (k %in% names(urls)) unname(urls[[k]]) else NA_character_
   r
+}
+
+# Where each reference can be read: its DOI at doi.org, or, for a book, report or
+# paper without a DOI, a stable record of it (WHO IRIS, PubMed, a library handle,
+# Open Library's record of that edition). Each DOI was checked against Crossref's
+# record of the work (title, first author, year); characters that would break a
+# link in Markdown or Rd are percent-encoded.
+.refs_urls <- function() {
+  c(
+    lwanga1991 = "https://iris.who.int/handle/10665/40062",
+    lemeshow1990 = "https://digitallibrary.un.org/record/49698",
+    fleiss2003 = "https://doi.org/10.1002/0471445428",
+    chow2008 = "https://doi.org/10.1201/9781584889830",
+    julious2023 = "https://doi.org/10.1201/9780429503658",
+    cohen1988 = "https://doi.org/10.4324/9780203771587",
+    wilson1927 = "https://doi.org/10.1080/01621459.1927.10502953",
+    clopper1934 = "https://doi.org/10.1093/biomet/26.4.404",
+    yamane1967 = "https://openlibrary.org/books/OL5538588M",
+    lachin1981 = "https://doi.org/10.1016/0197-2456%2881%2990001-5",
+    schoenfeld1983 = "https://doi.org/10.2307/2531021",
+    freedman1982 = "https://doi.org/10.1002/sim.4780010204",
+    eldridge2006 = "https://doi.org/10.1093/ije/dyl129",
+    hemming2011 = "https://doi.org/10.1186/1471-2288-11-102",
+    borm2007 = "https://doi.org/10.1016/j.jclinepi.2007.02.006",
+    lachin1986 = "https://doi.org/10.2307/2531201",
+    ohagan2001 = "https://doi.org/10.1177/02729890122062514",
+    ohagan2005 = "https://doi.org/10.1002/pst.175",
+    joseph1995 = "https://doi.org/10.2307/2348439",
+    browne1995 = "https://doi.org/10.1002/sim.4780141709",
+    wan2014 = "https://doi.org/10.1186/1471-2288-14-135",
+    schulz2010 = "https://doi.org/10.1136/bmj.c332",
+    raudenbush1997 = "https://doi.org/10.1037/1082-989x.2.2.173",
+    nam1992 = "https://doi.org/10.2307/2532298",
+    kelsey1996 = "https://doi.org/10.1093/oso/9780195083774.001.0001",
+    buderer1996 = "https://doi.org/10.1111/j.1553-2712.1996.tb03538.x",
+    flahault2005 = "https://doi.org/10.1016/j.jclinepi.2004.12.009",
+    hanley1982 = "https://doi.org/10.1148/radiology.143.1.7063747",
+    donner1992 = "https://doi.org/10.1002/sim.4780111109",
+    bossuyt2015 = "https://doi.org/10.1136/bmj.h5527",
+    fisher1921 = "https://hdl.handle.net/2440/15169",
+    faul2007 = "https://doi.org/10.3758/bf03193146",
+    faul2009 = "https://doi.org/10.3758/brm.41.4.1149",
+    hsieh1998 = "https://doi.org/10.1002/%28sici%291097-0258%2819980730%2917:14%3C1623::aid-sim871%3E3.0.co%3B2-s",
+    connor1987 = "https://doi.org/10.2307/2531961",
+    lehmann1975 = "https://openlibrary.org/books/OL4927562M",
+    dupont1988 = "https://doi.org/10.2307/2531743",
+    frison1992 = "https://doi.org/10.1002/sim.4780111304",
+    hussey2007 = "https://doi.org/10.1016/j.cct.2006.05.007",
+    senn2002 = "https://doi.org/10.1002/0470854596",
+    cochran1977 = "https://openlibrary.org/books/OL4534980M",
+    fleiss1980 = "https://doi.org/10.2307/2529990",
+    schlesselman1982 = "https://openlibrary.org/works/OL6437619W",
+    oneill1984 = "https://doi.org/10.1093/oxfordjournals.aje.a113863",
+    lemeshow1991 = "https://pubmed.ncbi.nlm.nih.gov/1949879/",
+    blackwelder1982 = "https://doi.org/10.1016/0197-2456%2882%2990024-1",
+    julious2004 = "https://doi.org/10.1002/sim.1783",
+    donner1981 = "https://doi.org/10.1093/oxfordjournals.aje.a113261",
+    signorini1991 = "https://doi.org/10.1093/biomet/78.2.446",
+    hsieh2000 = "https://doi.org/10.1016/s0197-2456%2800%2900104-5",
+    whitehead1993 = "https://doi.org/10.1002/sim.4780122404",
+    riley2019 = "https://doi.org/10.1002/sim.7992",
+    riley2020 = "https://doi.org/10.1136/bmj.m441",
+    ahern2001 = "https://doi.org/10.1002/sim.721",
+    simon1989 = "https://doi.org/10.1016/0197-2456%2889%2990015-9",
+    walter1998 = "https://doi.org/10.1002/%28sici%291097-0258%2819980115%2917:1%3C101::aid-sim727%3E3.0.co%3B2-e",
+    bonett2002 = "https://doi.org/10.1002/sim.1108",
+    bland1986 = "https://doi.org/10.1016/s0140-6736%2886%2990837-8",
+    hemming2018 = "https://doi.org/10.1136/bmj.k1614"
+  )
+}
+
+.ref_keys <- function(keys, db = .refs_db()) {
+  keys <- unique(keys[!is.na(keys)])
+  keys[keys %in% names(db)]
 }
 
 .ref_text <- function(keys, style = c("apa", "vancouver", "short")) {
   style <- match.arg(style)
-  keys <- unique(keys[!is.na(keys)])
   db <- .refs_db()
-  keys <- keys[keys %in% names(db)]
+  keys <- .ref_keys(keys, db)
   vapply(keys, function(k) db[[k]][[style]], character(1), USE.NAMES = FALSE)
+}
+
+# The link of each reference (NA where there is none)
+.ref_url <- function(keys) {
+  db <- .refs_db()
+  keys <- .ref_keys(keys, db)
+  vapply(keys, function(k) db[[k]]$url %||% NA_character_, character(1), USE.NAMES = FALSE)
+}
+
+# References with their links, for the Source line of a formula: Markdown
+# [text](url), Rd \href{url}{text}, LaTeX \href{url}{text}, or plain text with the
+# link in angle brackets (which most consoles and editors make clickable).
+.ref_link <- function(keys, style = c("short", "apa", "vancouver"), format = c("text", "markdown", "rd", "latex")) {
+  style <- match.arg(style)
+  format <- match.arg(format)
+  txt <- .ref_text(keys, style)
+  if (!length(txt)) return(character())
+  url <- .ref_url(keys)
+  has <- !is.na(url)
+  esc_pct <- function(s) gsub("%", "\\%", s, fixed = TRUE)
+  out <- switch(format,
+    text = paste0(txt, " <", url, ">"),
+    markdown = paste0("[", gsub("([][])", "\\\\\\1", txt), "](", url, ")"),
+    # Rd: the DOI unencoded, so the link holds no % (roxygen's Markdown escapes %
+    # itself, and a second escape would break the help page); none of these
+    # links holds a brace or a backslash
+    rd = paste0("\\href{", vapply(url, function(u) if (is.na(u)) u else utils::URLdecode(u), "", USE.NAMES = FALSE), "}{", txt, "}"),
+    latex = paste0("\\href{", esc_pct(url), "}{", gsub("([&%#_$])", "\\\\\\1", txt), "}"))
+  out[!has] <- txt[!has]
+  out
+}
+
+# Full APA references in alphabetical order, each ending in its link, for the
+# reference list of FORMULAS.md and the formulas vignette
+.ref_list_markdown <- function(keys) {
+  txt <- .ref_text(keys, "apa")
+  url <- .ref_url(keys)
+  add <- !is.na(url) & !grepl("https://doi.org/", txt, fixed = TRUE)
+  txt[add] <- paste0(txt[add], " <", url[add], ">")
+  sort(txt)
 }
 
 #' References for the formulas a result used

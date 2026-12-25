@@ -50,7 +50,7 @@ n is person-time.
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Lemeshow et al., 1990.
+Source: \href{https://digitallibrary.un.org/record/49698}{Lemeshow et al., 1990}.
 
 \strong{Test of one incidence rate: person-time}
 
@@ -60,7 +60,7 @@ Source: Lemeshow et al., 1990.
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Lemeshow et al., 1990.
+Source: \href{https://digitallibrary.un.org/record/49698}{Lemeshow et al., 1990}.
 }
 
 \examples{

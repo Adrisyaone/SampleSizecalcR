@@ -214,6 +214,9 @@ test_that("the Formula tab shows the formula and its source", {
     html <- as.character(output$formula_ui$html)
     expect_match(html, "\\$\\$")
     expect_match(html, "Lachin|Fleiss")
+    # each source is a link to the paper or book, opening in a new tab
+    expect_match(html, '<a href="https://doi.org/10.1002/0471445428" target="_blank" rel="noopener noreferrer"', fixed = TRUE)
+    expect_match(html, ">Fleiss JL, Levin B, Paik MC.", fixed = TRUE)
   })
 })
 
@@ -284,4 +287,23 @@ test_that("the Write up paragraph lists the full reference for the method it cit
   sys.source(system.file("app", "R", "helpers.R", package = "SampleSizeCalcR"), envir = h)
   x <- ss_prevalence(p = 0.2, d = 0.05)
   expect_match(h$cited_refs(x, unclass(ss_write(x)))[1], "^Cochran")
+})
+
+test_that("the app calculates and writes up superiority by a margin", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
+  shiny::testServer(app, {
+    do.call(session$setInputs, app_inputs("ss_rct_binary", arg_p_control = 0.40, arg_p_treatment = 0.58,
+                                          arg_hypothesis = "superiority_margin", arg_margin = 0.10, arg_alpha = 0.05))
+    expect_equal(args()$margin, 0.10)
+    expect_equal(unname(current()$n), c(468, 468))
+    expect_true(w_uses()$margin)
+    expect_match(unclass(w_text()), "superiority by a margin")
+    do.call(session$setInputs, app_inputs("ss_rct_continuous", arg_delta = 4, arg_sd = 6,
+                                          arg_hypothesis = "superiority_margin", arg_margin = 3))
+    expect_true(is_ss(current()))
+    expect_identical(current()$inputs$hypothesis, "superiority_margin")
+  })
 })

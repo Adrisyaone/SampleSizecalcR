@@ -62,7 +62,7 @@ population proportions). Leave one of \code{n}, \code{power} or \code{p2} as \co
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Fleiss et al., 2003.
+Source: \href{https://doi.org/10.1002/0471445428}{Fleiss et al., 2003}.
 
 \strong{Two proportions: with continuity correction}
 
@@ -75,7 +75,7 @@ Source: Fleiss et al., 2003.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Fleiss et al., 1980; Fleiss et al., 2003.
+Source: \href{https://doi.org/10.2307/2529990}{Fleiss et al., 1980}; \href{https://doi.org/10.1002/0471445428}{Fleiss et al., 2003}.
 
 \strong{Two proportions: pooled variance under both hypotheses}
 
@@ -88,7 +88,7 @@ Source: Fleiss et al., 1980; Fleiss et al., 2003.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Kelsey et al., 1996.
+Source: \href{https://doi.org/10.1093/oso/9780195083774.001.0001}{Kelsey et al., 1996}.
 
 \strong{Two proportions: unpooled variance}
 
@@ -100,7 +100,7 @@ Source: Kelsey et al., 1996.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Fleiss et al., 2003.
+Source: \href{https://doi.org/10.1002/0471445428}{Fleiss et al., 2003}.
 
 \strong{Two proportions: arcsine transformation}
 
@@ -113,7 +113,7 @@ Source: Fleiss et al., 2003.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Cohen, 1988.
+Source: \href{https://doi.org/10.4324/9780203771587}{Cohen, 1988}.
 }
 
 \examples{

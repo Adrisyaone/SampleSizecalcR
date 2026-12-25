@@ -10,7 +10,7 @@
   power <- .inp("Power", "prop", 0.80)
   sides <- .inp("One- or two-sided test", "choice", 2, c(2, 1))
   conf <- .inp("Confidence level", "prop", 0.95)
-  alpha_rct <- .inp("Significance level (blank = 5% two-sided, or 2.5% one-sided for non-inferiority)", "numnull", NULL)
+  alpha_rct <- .inp("Significance level (blank = 5% two-sided, or 2.5% one-sided for non-inferiority or superiority by a margin)", "numnull", NULL)
   sides_rct <- .inp("One- or two-sided test (auto = by hypothesis)", "choice", "auto", c("auto", 2, 1))
   list(
     ss_prevalence = list(label = "Prevalence survey: estimate one proportion", approach = "precision", effect = NULL,
@@ -75,14 +75,14 @@
     ss_rct_binary = list(label = "Randomised trial, binary outcome", approach = "power", effect = "p_treatment",
       inputs = list(p_control = .inp("Proportion with the outcome, control arm", "prop", 0.25),
                     p_treatment = .inp("Proportion with the outcome, intervention arm", "prop", 0.15),
-                    hypothesis = .inp("Hypothesis", "choice", "superiority", c("superiority", "noninferiority", "equivalence")),
-                    margin = .inp("Margin (non-inferiority/equivalence), e.g. 0.1", "numnull", NULL),
+                    hypothesis = .inp("Hypothesis", "choice", "superiority", c("superiority", "noninferiority", "equivalence", "superiority_margin")),
+                    margin = .inp("Margin \u03b40 (non-inferiority/equivalence/superiority), e.g. 0.1", "numnull", NULL),
                     alpha = alpha_rct, sides = sides_rct, power = power, ratio = .inp("Allocation ratio intervention:control", "num", 1),
                     dropout = .inp("Expected loss to follow-up", "prop0", 0))),
     ss_rct_continuous = list(label = "Randomised trial, continuous outcome", approach = "power", effect = "delta",
-      inputs = list(delta = .inp("Difference in means (intervention - control)", "num", 5), sd = .inp("Standard deviation", "num", 12),
-                    hypothesis = .inp("Hypothesis", "choice", "superiority", c("superiority", "noninferiority", "equivalence")),
-                    margin = .inp("Margin (non-inferiority/equivalence)", "numnull", NULL),
+      inputs = list(delta = .inp("Difference in means \u03b4 (intervention - control)", "num", 5), sd = .inp("Standard deviation", "num", 12),
+                    hypothesis = .inp("Hypothesis", "choice", "superiority", c("superiority", "noninferiority", "equivalence", "superiority_margin")),
+                    margin = .inp("Margin \u03b40 (non-inferiority/equivalence/superiority)", "numnull", NULL),
                     analysis = .inp("Analysis", "choice", "posttest", c("posttest", "ancova", "change")),
                     rho = .inp("Baseline-outcome correlation (ANCOVA/change)", "numnull", NULL),
                     alpha = alpha_rct, sides = sides_rct, power = power, ratio = .inp("Allocation ratio intervention:control", "num", 1),
@@ -92,9 +92,9 @@
                     alpha = alpha_rct, sides = sides_rct, power = power, ratio = .inp("Allocation ratio intervention:control", "num", 1),
                     dropout = .inp("Expected loss to follow-up", "prop0", 0))),
     ss_crossover = list(label = "Crossover trial (2x2, continuous outcome)", approach = "power", effect = "delta",
-      inputs = list(delta = .inp("Difference between treatments (A - B)", "num", 5), sd_within = .inp("Within-subject standard deviation", "num", 10),
-                    hypothesis = .inp("Hypothesis", "choice", "superiority", c("superiority", "noninferiority", "equivalence")),
-                    margin = .inp("Margin (non-inferiority/equivalence)", "numnull", NULL),
+      inputs = list(delta = .inp("Difference between treatments \u03b4 (A - B)", "num", 5), sd_within = .inp("Within-subject standard deviation", "num", 10),
+                    hypothesis = .inp("Hypothesis", "choice", "superiority", c("superiority", "noninferiority", "equivalence", "superiority_margin")),
+                    margin = .inp("Margin \u03b40 (non-inferiority/equivalence/superiority)", "numnull", NULL),
                     alpha = alpha_rct, sides = sides_rct, power = power),
       n_label = "Participants per sequence"),
     ss_repeated_measures = list(label = "Two groups with repeated measurements (baseline and follow-up)", approach = "power", effect = "delta",
@@ -282,7 +282,8 @@
 #' @param outcome `"proportion"` (binary), `"mean"` (continuous), `"rate"`
 #'   (incidence), `"time-to-event"` or `"correlation"`.
 #' @param aim `"estimate"` (precision), `"compare"` or `"test"` (power),
-#'   `"noninferiority"` or `"equivalence"`.
+#'   `"noninferiority"`, `"equivalence"` or `"superiority_margin"` (better by
+#'   more than a margin, also called clinical superiority).
 #' @param groups Number of groups: 1, 2, or 3 or more.
 #' @param paired Paired or before-after measurements?
 #' @param clustered Are people sampled or randomised in clusters?
@@ -320,7 +321,8 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
                                       ordinal = c("ordin", "ordered", "likert", "categ")))
   if (identical(outcome, "correlation") && is.null(design)) design <- "correlation"
   if (!is.null(groups)) groups <- .as_pos(groups, "groups")
-  aim <- .norm_word(aim, list(estimate = c("estim", "precis", "describe", "ci"), compare = c("compar", "test", "differ", "superior", "detect"),
+  aim <- .norm_word(aim, list(superiority_margin = c("superioritymargin", "superioritybyamargin", "superioritybymargin", "clinicalsuperior", "clinicallysuperior", "supmargin"),
+                              estimate = c("estim", "precis", "describe", "ci"), compare = c("compar", "test", "differ", "superior", "detect"),
                               noninferiority = c("noninf", "ni"), equivalence = c("equiv"),
                               twostage = c("twostage", "2stage", "simon"), onestage = c("onestage", "1stage", "single", "ahern")))
   reasons <- character()
@@ -353,7 +355,7 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
   } else if (identical(design, "crossover")) {
     fun <- "ss_crossover"
     why("Crossover trial: each person receives both treatments, so the within-person SD drives the sample size.")
-    if (aim %in% c("noninferiority", "equivalence")) why("Hypothesis = '", aim, "': give a margin.")
+    if (aim %in% c("noninferiority", "equivalence", "superiority_margin")) why("Hypothesis = '", aim, "': give a margin.")
   } else if (identical(design, "steppedwedge")) {
     fun <- "ss_stepped_wedge"
     why("Stepped-wedge trial: clusters switch to the intervention in steps; the design is solved for clusters per step (Hussey and Hughes).")
@@ -398,9 +400,11 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
       fun <- "ss_anova"
       why("Three or more arms: one-way ANOVA (F test) on the means.")
     }
-    if (aim %in% c("noninferiority", "equivalence")) {
-      why("Hypothesis = '", aim, "': you need a margin and its justification; alpha defaults to ", if (aim == "noninferiority") "0.025 one-sided" else "0.05 per one-sided test (TOST)", ".")
+    if (aim %in% c("noninferiority", "equivalence", "superiority_margin")) {
+      why("Hypothesis = '", aim, "': you need a margin and its justification; alpha defaults to ", if (aim == "equivalence") "0.05 per one-sided test (TOST)" else "0.025 one-sided", ".")
       if (fun == "ss_rct_survival" && aim == "equivalence") stop("Equivalence on a hazard ratio is not covered; use non-inferiority or a binary endpoint at a fixed time.", call. = FALSE)
+      if (fun == "ss_rct_survival" && aim == "superiority_margin") stop("Superiority by a margin on a hazard ratio is not covered; use a binary or continuous endpoint.", call. = FALSE)
+      if (aim == "superiority_margin" && !fun %in% c("ss_rct_binary", "ss_rct_continuous")) stop("Superiority by a margin is covered for binary and continuous outcomes in a parallel-group or crossover trial.", call. = FALSE)
     }
     if (clustered) {
       extra <- c(extra, "Then pass the result to ss_rct_cluster(x, cluster_size = , icc = ) for cluster randomisation.")
@@ -456,7 +460,7 @@ ss_which <- function(design = NULL, outcome = NULL, aim = NULL, groups = NULL,
     NULL)
   if (!is.null(method_note)) why(method_note)
   inputs <- reg$inputs
-  if (aim %in% c("noninferiority", "equivalence") && "hypothesis" %in% names(inputs)) inputs[["hypothesis"]]$default <- aim
+  if (aim %in% c("noninferiority", "equivalence", "superiority_margin") && "hypothesis" %in% names(inputs)) inputs[["hypothesis"]]$default <- aim
   if (fun == "ss_anova" && groups >= 3) inputs$k$default <- groups
   if (fun == "ss_chisq" && groups >= 3) inputs$df$default <- groups - 1
   if (fun == "ss_anova_rm" && groups >= 2) {
@@ -529,7 +533,9 @@ ss_wizard <- function(ask = NULL) {
                   "Randomised trial" = "trial", "Lot quality assurance (LQAS)" = "lqas")[[design]]
   outcome <- if (design_key %in% c("case-control", "lqas")) "proportion" else
     c("Yes/no (proportion)" = "proportion", "Measurement (mean)" = "mean", "Incidence rate" = "rate", "Time to event" = "survival")[[ask("What is the main outcome?", c("Yes/no (proportion)", "Measurement (mean)", "Incidence rate", "Time to event"))]]
-  aim <- if (design_key == "trial") c("Show a difference (superiority)" = "compare", "Show it is not worse (non-inferiority)" = "noninferiority", "Show they are equivalent" = "equivalence")[[ask("What should the trial show?", c("Show a difference (superiority)", "Show it is not worse (non-inferiority)", "Show they are equivalent"))]]
+  trial_aims <- c("Show a difference (superiority)" = "compare", "Show it is not worse (non-inferiority)" = "noninferiority",
+                  "Show they are equivalent" = "equivalence", "Show it is better by more than a margin (superiority by a margin)" = "superiority_margin")
+  aim <- if (design_key == "trial") trial_aims[[ask("What should the trial show?", names(trial_aims))]]
     else c("Estimate it with a given precision" = "estimate", "Test or compare" = "compare")[[ask("What is the aim?", c("Estimate it with a given precision", "Test or compare"))]]
   groups <- if (design_key %in% c("survey") && aim == "compare") as.numeric(ask("How many groups?", c("1", "2"))) else NULL
   clustered <- design_key %in% c("survey", "trial") && ask("Are people sampled or randomised in clusters?", c("No", "Yes")) == "Yes"

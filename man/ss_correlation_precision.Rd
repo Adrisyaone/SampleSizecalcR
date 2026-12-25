@@ -35,7 +35,7 @@ should be no wider than \code{2 * d}.
 \item \eqn{d}{d}: required half-width
 \item \eqn{z}{z}: standard normal quantile for the confidence level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} (1.96 for 95\\%)
 }
-Source: Fisher, 1921.
+Source: \href{https://hdl.handle.net/2440/15169}{Fisher, 1921}.
 }
 
 \examples{

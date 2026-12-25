@@ -57,7 +57,7 @@ other covariates this is Schoenfeld's (1983) formula.
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Hsieh & Lavori, 2000.
+Source: \href{https://doi.org/10.1016/s0197-2456(00)00104-5}{Hsieh & Lavori, 2000}.
 }
 
 \examples{

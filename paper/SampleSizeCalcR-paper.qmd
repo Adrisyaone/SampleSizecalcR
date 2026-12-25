@@ -1,0 +1,395 @@
+---
+title: "SampleSizeCalcR: an R package and web application for sample size calculation, scenario analysis and reporting"
+author:
+  - name: Bikram Adhikari
+    email: bikram.adhikariadhitya@gmail.com
+    affiliations:
+      - name: University of Memphis
+        city: Memphis
+        state: TN
+        country: USA
+date: today
+abstract: |
+  **Background.** Sample size calculations in health research are often hard to reproduce. Protocols report a single number without the formula, the assumptions behind it, or how sensitive it is to those assumptions. Available tools usually cover one family of designs, give one number per run, and leave the methods text to the investigator.
+
+  **Implementation.** SampleSizeCalcR is an R package with a Shiny web application. It covers 48 designs in six families: surveys and estimation, two-group tests, case-control and cohort studies, randomised trials (including phase II single-arm and Simon two-stage designs), diagnostic accuracy, reliability and agreement studies, and regression and prediction models. A plain-language front door, `sample_size()`, and a design assistant, `ss_which()`, choose the design from a description of the study. Every result records its formula, its original methodological source and its assumptions. Scenario grids with feasibility limits, probabilistic uncertainty analysis, Bayesian assurance and design comparison sit on the same result object. `ss_write()` drafts the sample size paragraph with citations, and `ss_formula()` prints the formula in LaTeX.
+
+  **Validation.** The package reproduces all 23 worked examples of the WHO manual by Lwanga and Lemeshow and the examples in a textbook sample size chapter. Phase II designs match the `clinfun` package, prediction model sizes match `pmsampsize`, and new regression designs were checked by simulation. The test suite has more than 1,000 checks.
+
+  **Availability.** Source code: https://github.com/Adrisyaone/SampleSizecalcR (MIT licence). Web application: https://bikram-adhikari.shinyapps.io/SampleSizeCalcR/.
+keywords: [sample size, statistical power, study design, reproducibility, R, Shiny, assurance]
+bibliography: references.bib
+csl: biomed-central.csl
+link-citations: true
+execute:
+  echo: true
+  warning: false
+  message: false
+format:
+  html:
+    toc: true
+    embed-resources: true
+  docx: default
+  pdf:
+    documentclass: article
+    geometry: margin=1in
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(SampleSizeCalcR)
+fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
+pct <- function(x, d = 1) paste0(formatC(100 * x, format = "f", digits = d), "%")
+```
+
+## 1. Introduction
+
+The sample size calculation is one of the few parts of a study fixed before any data are collected, and it is often reported badly. In a review of 215 two-arm superiority trials in six high-impact journals, 43% did not report every parameter needed to repeat the calculation. Among the 157 reports with enough detail, 30% differed from the replicated sample size by more than 10% [@charles2009]. Only 34% of trials reported complete parameters, an accurate calculation and accurate assumptions for the control group [@charles2009]. SPIRIT and CONSORT both ask for the outcome, the assumed values, their sources, alpha, power and the allowance for loss to follow-up [@chan2013; @moher2010].
+
+Three gaps in common practice cause these problems:
+
+-   **The formula is hidden.** Calculators return a number, not the equation behind it. Readers cannot tell which of several formulas was used: pooled or unpooled variance, with or without continuity correction. These variants give different answers: for 30% versus 20% at 80% power, 294 per group without a continuity correction and 313 with one.
+-   **One number hides uncertainty.** The assumed control-group rate and the standard deviation are estimates, often from small pilot studies. A single calculation gives no sense of how far the answer moves when they are wrong.
+-   **The methods text is written by hand.** Investigators retype the inputs into prose, and the citation is often to a software manual or textbook rather than to the paper that derived the formula.
+
+Existing tools each solve part of this. G\*Power covers the common tests with effect-size conventions [@faul2007]. In R, `pwr` implements Cohen's power analyses, `epiR` covers epidemiological designs, `clinfun` covers phase II designs and `pmsampsize` covers prediction models [@pwr; @epiR; @clinfun; @pmsampsize]. The WHO manual by Lwanga and Lemeshow tabulates formulas for health surveys and is still widely used in low- and middle-income settings [@lwanga1991]. No single tool covers these designs, explains which one fits the study, and produces a reproducible, cited methods paragraph.
+
+SampleSizeCalcR was written to close that gap. Its aims are to:
+
+1.  Recommend a design from a plain-language description of the study.
+2.  Calculate the sample size for a broad set of health research designs, showing every formula variant and its original source.
+3.  Show how the answer depends on the assumptions, through scenarios, uncertainty analysis and Bayesian assurance.
+4.  Produce the sample size paragraph, a reporting checklist and a reproducible report.
+5.  Offer all of this in a web application for researchers who do not use R.
+
+## 2. Software design
+
+Every calculation in the package returns one object of class `ss`, and every other feature reads that object (@fig-architecture). This keeps the design functions small and makes scenarios, reports and the app behave the same for every design.
+
+```{mermaid}
+%%| label: fig-architecture
+%%| fig-cap: "Package architecture. A design function returns an ss object; exploration, reporting and the app all read that object, and the design registry supplies input labels and checks."
+flowchart LR
+  R["<b>Design registry</b><br/>label, type, default and<br/>help for every input"] -->|drives inputs and checks| A
+  A["<b>Choose a design</b><br/>sample_size(): plain words<br/>ss_which(): asks questions<br/>48 design functions"] --> B["<b>ss result object</b><br/>Size per group and total<br/>Inputs, formula, sources<br/>Every calculation step"]
+  B --> C["<b>Explore</b><br/>ss_scenarios(), ss_feasible()<br/>ss_uncertainty()<br/>ss_assurance(), ss_bayes_n()<br/>ss_compare_designs()"]
+  B --> D["<b>Report</b><br/>ss_write(): methods text<br/>ss_formula(): LaTeX<br/>ss_checklist(), ss_check()<br/>ss_report(), ss_code()"]
+  S["<b>Shiny app</b><br/>nine pages built on<br/>the same functions"] -.-> A
+```
+
+### 2.1 The `ss` result object
+
+An `ss` object holds the required size per group and in total, the inputs, the formula variant used, the achieved power or precision, a list of reference keys, and the intermediate steps of the calculation. Printing it shows the answer, the inputs and the result under alternative formulas. Because the call and inputs are stored, `update()` recalculates with changed inputs, and `ss_code()` writes the R call that reproduces the result.
+
+### 2.2 Design registry
+
+A single internal registry describes each of the 48 design functions. For each input it records a plain-language label, a type (proportion, number, choice), a default and help text. The registry drives argument checking, the front door, the assistant, the app's input forms and the scenario menus. Adding a design means writing the function and one registry entry.
+
+### 2.3 Front door and design assistant
+
+`sample_size()` accepts a design name in plain words, such as `"two proportions"` or `"stepped wedge"`, and matches it to a function through a synonym list. Unknown names return the closest matches, and a call with a missing input names it and gives a working example.
+
+`ss_which()` asks the questions a statistician would ask: the study design, the outcome type, the aim (estimate or compare), the number of groups, pairing, clustering and whether the sample is fixed. It returns the recommended function, the reasons for the choice, the inputs needed and an editable template call.
+
+### 2.4 Analysis types
+
+Power-based designs can solve for any one of sample size, power or detectable effect, following the analysis types of G\*Power [@faul2007]. Precision-based designs solve for sample size or achieved precision. Results are rounded up per group, and the achieved power is reported at the rounded size.
+
+### 2.5 Adjustments
+
+`ss_adjust()` and arguments on each design apply, in order, the finite population correction, a design effect or cluster inflation, and inflation for non-response or loss to follow-up. Each adjustment is recorded with its own formula, so the methods paragraph explains the step from the base size to the target size.
+
+## 3. Methods implemented
+
+The package implements 48 designs, each cited to the paper or book that derived its formula rather than to a manual that collects formulas. Table 1 lists them by family. Where several formulas are in common use, the package computes all of them, reports the chosen one and shows the others beside it.
+
+**Table 1.** Designs, functions and the original sources of their formulas.
+
+| Family | Design | Function | Source |
+|----|----|----|----|
+| Surveys and estimation | One proportion (Wald, Wilson or exact interval) | `ss_prevalence()` | [@cochran1977; @wilson1927; @clopper1934] |
+|  | Difference between two proportions | `ss_two_props_precision()` | [@fleiss2003] |
+|  | Incidence rate | `ss_rate_precision()` | [@lemeshow1990] |
+|  | Mean; difference between two means | `ss_mean_precision()`, `ss_two_means_precision()` | [@cochran1977; @julious2004] |
+|  | Lot quality assurance sampling | `ss_lqas()`, `ss_lqas_rule()` | [@lemeshow1991] |
+|  | Correlation | `ss_correlation_precision()` | [@fisher1921] |
+| Tests and group comparisons | One or two proportions | `ss_prevalence_test()`, `ss_two_props()` | [@fleiss2003; @lachin1981; @fleiss1980; @kelsey1996; @cohen1988] |
+|  | One or two rates | `ss_rate_test()`, `ss_two_rates()` | [@lemeshow1990; @lachin1981] |
+|  | One, two or paired means | `ss_mean_test()`, `ss_two_means()`, `ss_paired_means()` | [@lachin1981; @chow2008] |
+|  | Survival (log-rank) | `ss_survival()` | [@schoenfeld1983; @freedman1982] |
+|  | Paired proportions (McNemar) | `ss_mcnemar()` | [@connor1987] |
+|  | Wilcoxon–Mann–Whitney | `ss_wilcoxon()` | [@faul2007; @lehmann1975] |
+|  | Chi-square test | `ss_chisq()` | [@cohen1988] |
+|  | Ordered categorical outcome | `ss_ordinal()` | [@whitehead1993] |
+| Case-control and cohort | Odds ratio test; matched 1:M | `ss_casecontrol()`, `ss_matched_casecontrol()` | [@fleiss2003; @fleiss1980; @schlesselman1982; @dupont1988] |
+|  | Odds ratio with set precision | `ss_casecontrol_precision()` | [@oneill1984] |
+|  | Relative risk test; with set precision | `ss_cohort()`, `ss_cohort_precision()` | [@fleiss2003; @lemeshow1990; @fleiss1980] |
+| Randomised trials | Binary outcome: superiority, non-inferiority, equivalence | `ss_rct_binary()` | [@fleiss2003; @chow2008; @blackwelder1982] |
+|  | Continuous outcome, with ANCOVA option | `ss_rct_continuous()` | [@julious2004; @lachin1981; @borm2007] |
+|  | Time-to-event | `ss_rct_survival()` | [@schoenfeld1983; @freedman1982] |
+|  | 2×2 crossover | `ss_crossover()` | [@julious2004; @senn2002] |
+|  | Repeated measures | `ss_repeated_measures()` | [@frison1992] |
+|  | Stepped-wedge cluster | `ss_stepped_wedge()` | [@hussey2007] |
+|  | Single-arm phase II: one stage; Simon two-stage | `ss_single_arm()`, `ss_simon()` | [@ahern2001; @simon1989] |
+| Diagnostic, reliability, agreement | Sensitivity and specificity | `ss_diagnostic()` | [@buderer1996] |
+|  | Area under the ROC curve | `ss_auc()` | [@hanley1982] |
+|  | Kappa | `ss_kappa()` | [@donner1992] |
+|  | Intraclass correlation: test; precision | `ss_icc()`, `ss_icc_precision()` | [@walter1998; @bonett2002] |
+|  | Bland–Altman limits of agreement | `ss_agreement()` | [@bland1986] |
+| Regression and prediction | Correlation; two correlations | `ss_correlation()`, `ss_two_correlations()` | [@fisher1921; @cohen1988] |
+|  | Linear regression; one-way and repeated-measures ANOVA | `ss_linear_regression()`, `ss_anova()`, `ss_anova_rm()` | [@faul2007; @cohen1988] |
+|  | Logistic regression | `ss_logistic()` | [@hsieh1998] |
+|  | Poisson regression | `ss_poisson()` | [@signorini1991] |
+|  | Cox regression | `ss_cox()` | [@hsieh2000] |
+|  | Clinical prediction model, binary outcome | `ss_prediction()` | [@riley2019; @riley2020] |
+
+Cluster sampling and cluster randomisation are handled by a design effect, 1 + (m − 1)ρ for clusters of size m and intracluster correlation ρ, and a coefficient of variation term for unequal cluster sizes [@donner1981; @eldridge2006].
+
+### 3.1 Example: comparing two proportions
+
+For proportions p_A and p_B, allocation ratio k and significance level α, the pooled-variance formula for the size of the first group is [@fleiss2003]:
+
+$$
+n_A = \frac{\left(z_{\alpha}\sqrt{\left(1 + \tfrac{1}{k}\right)\bar p \bar q} + z_{\beta}\sqrt{p_A q_A + p_B q_B / k}\right)^2}{(p_A - p_B)^2}, \qquad \bar p = \frac{p_A + k\,p_B}{1 + k}
+$$
+
+The continuity-corrected version multiplies this by a factor from Fleiss, Tytun and Ury [@fleiss1980]:
+
+$$
+n_A^{cc} = \frac{n_A}{4}\left(1 + \sqrt{1 + \frac{2(k+1)}{k\,n_A\,|p_A - p_B|}}\right)^2
+$$
+
+### 3.2 Adjustments
+
+The target size n\* applies the finite population correction for a population of size N, the design effect D and the expected loss to follow-up d, in that order [@cochran1977; @donner1981]:
+
+$$
+n^{*} = \frac{1}{1 - d}\cdot D \cdot \frac{n}{1 + (n - 1)/N}
+$$
+
+Every formula, with a key to its symbols, is listed in the package's `FORMULAS.md` and `vignette("formulas")`, and `ss_formula()` returns the formulas used for any result.
+
+## 4. Beyond a single number
+
+Four tools show how the required size depends on the assumptions. All of them take an `ss` object, so they work for every design.
+
+### 4.1 Scenarios and feasibility
+
+`ss_scenarios()` recalculates a design over a grid of up to three inputs, either every combination or row by row. `ss_feasible()` sets limits on total size, group size, recruitment rate and time, and cost or budget, and each scenario is marked as fitting or not. `ss_pick()` then suggests one scenario by a stated rule: conventional settings, the most precise feasible design, or the smallest. Results plot as a heat map or line chart and export to CSV or Excel.
+
+### 4.2 Uncertainty analysis
+
+`ss_uncertainty()` treats uncertain inputs as distributions rather than fixed values: uniform, triangular, normal, log-normal or beta, or one built from a published estimate and its confidence interval with `dist_from_ci()`. It draws from them (1,000 draws by default, fixed seed) and reports:
+
+-   the distribution of the required size (median, 80th and 90th percentiles);
+-   for a planned size, the probability it is large enough and the average power;
+-   the size needed to be 80% sure the sample is enough;
+-   a tornado chart ranking inputs by how much each moves the answer.
+
+### 4.3 Bayesian assurance
+
+Power is calculated at one assumed effect. Assurance is the probability of a successful trial averaged over a prior for the effect [@ohagan2005]. `ss_assurance()` estimates it by simulation, with success defined either as a significant frequentist test or as a posterior probability above a threshold. `ss_bayes_n()` finds the size that reaches a target assurance. `ss_bayes_precision()` gives Bayesian sizes for estimating a proportion or mean under the average coverage, average length and worst outcome criteria [@joseph1995].
+
+### 4.4 Comparing designs
+
+`ss_compare_designs()` compares candidate designs, such as a cohort and a case-control study of the same question, under one budget. For each it gives the cost of reaching the target and the power or precision the budget buys, using costs per participant, case, control, cluster or person-year from `ss_costs()`. `ss_optimal_ratio()` finds the allocation ratio that reaches the target power at the lowest cost when the two groups cost different amounts. `ss_compare_methods()` shows one design under every formula variant.
+
+## 5. Reporting and reproducibility
+
+The package writes the reporting material from the same `ss` object, so the text cannot drift from the calculation.
+
+-   **Methods paragraph.** `ss_write()` fills a template for the design with the outcome, groups, assumed values and their sources, alpha, sidedness, power, formula and adjustments, and cites the original method. Missing facts appear as bracketed placeholders, such as `[source of the 25% estimate]`, so gaps are visible rather than silently omitted. The text cites author and year, and `ss_cite()` formats the reference list in Vancouver or APA style.
+-   **Formulas.** `ss_formula()` returns the formulas behind a result, with a key to the symbols and the source, as plain text, LaTeX, Markdown or Rd.
+-   **Checklist and checks.** `ss_checklist()` lists the sample size items of CONSORT 2010, SPIRIT 2013, STROBE and STARD with the guideline chosen by design (CONSORT for trials, STARD for diagnostic accuracy, STROBE otherwise) [@chan2013; @moher2010]. `ss_check()` flags choices a reviewer is likely to question, such as a missing source for the assumed effect. `ss_assumptions()` tabulates each assumption with its value and source.
+-   **Report and bundle.** `ss_report()` writes an HTML, Word or PDF justification with the paragraph, formulas, every calculation step, any scenario, uncertainty or assurance analysis, the checklist, references and a reproducibility section (R code, package versions, seeds and a time stamp). `ss_bundle()` zips the report, code and inputs for a supplement or ethics submission.
+-   **Code.** `ss_code()` returns the R call that reproduces any result, and `ss_save()` and `ss_load()` store a result as JSON.
+
+## 6. The web application
+
+The Shiny application gives researchers who do not use R the same calculations, through the same package functions. It runs locally with `ss_app()` and online at https://bikram-adhikari.shinyapps.io/SampleSizeCalcR/. It is built with Shiny and bslib [@shiny; @bslib] and has nine pages:
+
+| Page | What it does |
+|----|----|
+| Start | Asks about the study in plain words and recommends a design with reasons |
+| Calculate | Inputs for the chosen design, the result, alternative formulas, a power or precision curve, the formula with its source, and each calculation step |
+| Scenarios | Varies up to three inputs, applies feasibility limits, and suggests a scenario |
+| Uncertainty | Distributions for uncertain inputs, the distribution of the required size and a tornado chart |
+| Bayesian | Assurance under a design prior, and the size for a target assurance |
+| Compare designs | Candidate designs under one budget |
+| Write up | The methods paragraph with full references, checklist and assumptions table |
+| Report & code | R code, HTML or Word report, a zip bundle, and saving or loading inputs as JSON |
+| About | Version, citation and developer |
+
+The interface shows only questions and inputs that apply to choices already made. For example, a non-inferiority margin appears only when the hypothesis is non-inferiority, and clustering options only for designs that allow them. Inputs carry plain-language labels from the design registry instead of argument names.
+
+## 7. Validation
+
+Every design was checked against an independent reference: published worked examples, another R package, or simulation. These checks are part of the package's test suite (testthat; more than 1,000 tests), which runs with each change.
+
+**Table 2.** Validation of SampleSizeCalcR.
+
+| Designs | Reference | Result |
+|----|----|----|
+| Surveys, two-group tests, case-control, cohort, LQAS | All 23 worked examples of the WHO manual [@lwanga1991] | All reproduced |
+| Prevalence, two proportions, case-control, cohort, rates, means, survival | Worked examples of a textbook sample size chapter | All reproduced |
+| One and two means, two proportions | `stats::power.t.test`, `stats::power.prop.test` [@rcore] | Agree |
+| Two proportions, arcsine method | `pwr` [@pwr] | Agree |
+| Case-control, cohort, diagnostic accuracy, matched case-control | `epiR` [@epiR] | Agree |
+| Simon two-stage, optimal and minimax | `clinfun::ph2simon` [@clinfun], 5 scenarios | Identical stage sizes and decision rules; e.g. p₀ = 0.10, p₁ = 0.30: optimal 1/10 then 5/29, minimax 1/15 then 5/25 |
+| A'Hern single stage | `clinfun::ph2single` [@clinfun] | Identical sample size |
+| Prediction model (Riley criteria) | `pmsampsize` [@pmsampsize], 4 configurations | Identical for every criterion; e.g. 24 parameters, Cox–Snell R² 0.288, prevalence 0.174: 662 |
+| Randomised trial: non-inferiority, equivalence, survival | Closed-form textbook results, e.g. Schoenfeld's events formula [@schoenfeld1983] | Identical (HR 0.7: 247 events) |
+| Cox regression, continuous predictor | Simulation | Power 0.795 at a target of 0.80 |
+| Poisson regression | Simulation | Power 0.83 to 0.85 at a target of 0.80 |
+| Ordinal outcome | Simulation | Power 0.78 to 0.79 at a target of 0.80 |
+| ICC test | Exact F-distribution power | Power 0.80 to 0.83 at a target of 0.80 |
+| ICC precision | Simulation | Half-widths 0.100, 0.149 and 0.051 at targets of 0.10, 0.15 and 0.05 |
+| Bland–Altman agreement | Simulation (SD of differences 5, half-width 2) | n = 73; achieved half-width 1.95 |
+
+At the settings tested, the Poisson approximation is slightly conservative and the ordinal approximation slightly optimistic. Both are within the accuracy usually expected of closed-form approximations; for a final protocol with these designs, a simulation-based power check is advisable.
+
+## 8. Worked examples
+
+The examples below run with SampleSizeCalcR `r packageVersion("SampleSizeCalcR")`. Every number in this section is computed when the document is rendered.
+
+### 8.1 A trial with a binary outcome
+
+A trial aims to reduce 30-day readmission from an assumed 25% to 15%, with 80% power, two-sided α = 0.05 and 10% loss to follow-up.
+
+```{r}
+#| label: ex-binary
+x0 <- ss_rct_binary(p_control = 0.25, p_treatment = 0.15)
+x <- ss_adjust(x0, dropout = 0.1)
+paragraph <- ss_write(x, outcome = "30-day readmission", software = FALSE)
+```
+
+`ss_write()` returns:
+
+```{r}
+#| label: ex-binary-text
+#| echo: false
+#| results: asis
+cat("> ", paragraph, "\n", sep = "")
+```
+
+The bracketed placeholders mark facts the investigator must still supply. `ss_formula(x)` prints the pooled-variance formula of Section 3.1 with its symbols and source:
+
+```{r}
+#| label: ex-binary-formula
+ss_formula(x0)
+```
+
+### 8.2 How sensitive is that answer?
+
+The assumed control rate and effect are both uncertain. A grid over plausible values:
+
+```{r}
+#| label: ex-scenarios
+sc <- ss_scenarios("ss_rct_binary", p_control = c(0.20, 0.25, 0.30),
+                   p_treatment = c(0.10, 0.15))
+```
+
+```{r}
+#| label: tbl-scenarios
+#| tbl-cap: "Total sample size (before loss to follow-up) across six scenarios."
+#| echo: false
+d <- as.data.frame(unclass(sc))
+tab <- reshape(d[, c("p_control", "p_treatment", "n_total")], idvar = "p_control",
+               timevar = "p_treatment", direction = "wide")
+tab[] <- lapply(tab, function(v) if (all(v <= 1)) paste0(100 * v, "%") else fmt(v))
+names(tab) <- c("Control-arm proportion", paste0("Intervention-arm proportion ", 100 * sort(unique(d$p_treatment)), "%"))
+knitr::kable(tab, row.names = FALSE, align = "lrr")
+```
+
+```{r}
+#| include: false
+n_lo <- min(d$n_total); n_hi <- max(d$n_total)
+n_planned <- d$n_total[d$p_control == 0.25 & d$p_treatment == 0.15]
+n_needed <- d$n_total[d$p_control == 0.20 & d$p_treatment == 0.15]
+```
+
+The required size ranges from `r fmt(n_lo)` to `r fmt(n_hi)`, a `r round(n_hi / n_lo)`-fold spread (@tbl-scenarios). If the control rate is 20% rather than 25%, detecting a drop to 15% needs `r fmt(n_needed)` participants, not the planned `r fmt(n_planned)`.
+
+### 8.3 Uncertainty and assurance for a continuous outcome
+
+A trial plans to detect a 5-unit difference with an assumed SD of 12, 80% power and 10% loss to follow-up. The SD is thought to lie between 10 and 15, and the difference between 4 and 6, most likely 5.
+
+```{r}
+#| label: ex-uncertainty
+y <- ss_rct_continuous(delta = 5, sd = 12, dropout = 0.1)
+u <- ss_uncertainty(y, sd = dist_uniform(10, 15),
+                    delta = dist_triangular(4, 5, 6), nsim = 1000)
+a <- ss_assurance(y, prior = dist_normal(5, 2.5))
+```
+
+```{r}
+#| include: false
+top <- u$tornado[which.max(u$tornado$range), ]
+plan80 <- as.numeric(sub(".*plan for ([0-9,]+).*", "\\1",
+  gsub(",", "", grep("plan for", capture.output(print(u)), value = TRUE))))
+```
+
+The planned total is `r fmt(u$planned_n)`. Across `r fmt(u$nsim)` draws (seed `r u$seed`), the median required total was `r fmt(u$quantiles[["median"]])` and the 90th percentile `r fmt(u$quantiles[["p90"]])`. The planned `r fmt(u$planned_n)` was enough in `r pct(u$prob_enough)` of draws, with an average power of `r pct(u$expected_power)`. The `r if (top$input == "sd") "SD" else top$input` was the most influential input: between its 10th and 90th percentiles the required total ran from `r fmt(min(top$n_at_low, top$n_at_high))` to `r fmt(max(top$n_at_low, top$n_at_high))`. Planning for `r fmt(plan80)` participants would give 80% confidence that the sample is large enough.
+
+```{r}
+#| label: fig-tornado
+#| fig-cap: "Tornado chart: the required total sample size at the 10th and 90th percentiles of each uncertain input."
+#| fig-width: 6
+#| fig-height: 2.5
+#| echo: false
+plot(u, type = "tornado")
+```
+
+With a normal design prior for the difference (mean 5, SD 2.5), the assurance of a significant result with `r fmt(a$n)` per group (`r fmt(a$n_total)` before loss to follow-up) was `r pct(a$assurance)`, against `r pct(a$power_at_assumed)` power at the assumed effect.
+
+## 9. Discussion
+
+SampleSizeCalcR brings design choice, calculation, sensitivity analysis and reporting into one workflow built on a single result object. Its main contribution is not new formulas but making existing ones transparent: every result states its formula, its original source and its assumptions, and the methods text is generated from the calculation itself.
+
+### 9.1 Strengths
+
+-   **Breadth.** 48 designs across surveys, observational studies, trials, diagnostic and reliability studies, and regression and prediction models, in one consistent interface.
+-   **Transparency.** Alternative formulas are shown side by side, and each design cites the paper that derived it rather than a secondary manual.
+-   **Uncertainty built in.** Scenario grids, probabilistic uncertainty analysis and assurance use the same design functions, so they are easy to add to any calculation.
+-   **Reporting.** The paragraph, checklist and report address the parameters that reviews of published trials find most often missing [@charles2009].
+-   **Access.** The web application needs no installation or R knowledge, which suits teaching and settings with limited statistical support.
+
+### 9.2 Limitations
+
+-   Most designs use closed-form normal approximations. They can be inaccurate for very small samples or rare outcomes, where exact or simulation-based methods are better. The Poisson and ordinal approximations differed from simulated power by up to 5 and 2 percentage points at the settings tested.
+-   Multiplicity is handled only by Bonferroni or Šidák adjustment of α for several comparisons. Adaptive and group-sequential designs, and multilevel designs beyond a single design effect are not yet implemented.
+-   The prediction model function covers binary outcomes only; continuous and time-to-event outcomes are planned.
+-   The assistant recommends a design from a few structured answers. It does not replace discussion with a statistician for unusual designs.
+
+### 9.3 Future work
+
+Planned additions are general simulation-based power for user-specified models, group-sequential trials, prediction models for continuous and survival outcomes, and translations of the methods templates.
+
+## 10. Availability and requirements
+
+| Item | Detail |
+|----|----|
+| Project name | SampleSizeCalcR |
+| Version | 0.4.0 |
+| Source code | https://github.com/Adrisyaone/SampleSizecalcR |
+| Web application | https://bikram-adhikari.shinyapps.io/SampleSizeCalcR/ |
+| Operating system | Platform independent |
+| Language | R (≥ 4.1.0) |
+| Required packages | ggplot2; for the app, shiny, bslib and DT; for reports, rmarkdown, flextable and officer |
+| Licence | MIT |
+| Installation | `remotes::install_github("Adrisyaone/SampleSizecalcR")` |
+| Restrictions for non-academic use | None |
+
+**Citation.** `citation("SampleSizeCalcR")` gives the citation for the package.
+
+**Competing interests.** The author declares no competing interests.
+
+**Funding.** None.
+
+**Acknowledgements.** \[To be added.\]
+
+## References
+
+::: {#refs}
+:::

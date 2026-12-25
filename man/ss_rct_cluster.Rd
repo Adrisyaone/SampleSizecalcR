@@ -44,7 +44,7 @@ needed (Hemming et al., 2011); with both fixed, gives the power.
 \itemize{
 \item \eqn{m}{m}: mean cluster size; \eqn{\rho}{rho}: intracluster correlation (ICC); \eqn{cv}{cv}: coefficient of variation of cluster size
 }
-Source: Donner et al., 1981; Eldridge et al., 2006.
+Source: \href{https://doi.org/10.1093/oxfordjournals.aje.a113261}{Donner et al., 1981}; \href{https://doi.org/10.1093/ije/dyl129}{Eldridge et al., 2006}.
 
 \strong{Cluster randomisation with a fixed number of clusters}
 
@@ -52,7 +52,7 @@ Source: Donner et al., 1981; Eldridge et al., 2006.
 \itemize{
 \item \eqn{K}{K}: clusters available per arm; \eqn{n}{n}: individually randomised size per arm; \eqn{m}{m}: required cluster size (needs \eqn{K > n\rho}{K > n rho})
 }
-Source: Hemming et al., 2011.
+Source: \href{https://doi.org/10.1186/1471-2288-11-102}{Hemming et al., 2011}.
 }
 
 \examples{

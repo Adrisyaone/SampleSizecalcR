@@ -41,7 +41,7 @@ sample size.
 \itemize{
 \item Stop after \eqn{n_1}{n_1} patients if \eqn{r_1}{r_1} or fewer respond; otherwise treat \eqn{n}{n} and declare activity if more than \eqn{r}{r} respond. The optimal design minimises \eqn{EN(p_0)}{EN(p_0)}; the minimax design minimises \eqn{n}{n}.
 }
-Source: Simon, 1989.
+Source: \href{https://doi.org/10.1016/0197-2456(89)90015-9}{Simon, 1989}.
 }
 
 \examples{

@@ -12,7 +12,7 @@ ss_rct_binary(
   n = NULL,
   ratio = 1,
   sides = NULL,
-  hypothesis = c("superiority", "noninferiority", "equivalence"),
+  hypothesis = c("superiority", "noninferiority", "equivalence", "superiority_margin"),
   margin = NULL,
   higher_better = TRUE,
   method = c("fleiss", "fleiss_cc", "kelsey", "unpooled", "arcsine"),
@@ -20,7 +20,8 @@ ss_rct_binary(
   alpha_adjust = c("none", "bonferroni", "sidak"),
   comparisons = 1,
   labels = c("Intervention", "Control"),
-  rounding = NULL
+  rounding = NULL,
+  delta0 = NULL
 )
 }
 \arguments{
@@ -29,7 +30,8 @@ ss_rct_binary(
 \item{p_treatment}{Anticipated proportion in the intervention arm.}
 
 \item{alpha}{Significance level. Defaults: 0.05 two-sided (superiority),
-0.025 one-sided (non-inferiority), 0.05 per one-sided test (equivalence).}
+0.025 one-sided (non-inferiority and superiority by a margin), 0.05 per
+one-sided test (equivalence).}
 
 \item{power}{Target power.}
 
@@ -39,16 +41,19 @@ ss_rct_binary(
 
 \item{sides}{1 or 2 (superiority).}
 
-\item{hypothesis}{\code{"superiority"}, \code{"noninferiority"} or \code{"equivalence"}.}
+\item{hypothesis}{\code{"superiority"}, \code{"noninferiority"}, \code{"equivalence"} or
+\code{"superiority_margin"} (superiority by a margin, also called clinical
+superiority; \code{"clinical_superiority"} is accepted too).}
 
-\item{margin}{Non-inferiority or equivalence margin, as a risk difference
-(positive, e.g. 0.10).}
+\item{margin}{Non-inferiority, equivalence or superiority margin, as a
+risk difference (positive, e.g. 0.10).}
 
 \item{higher_better}{Is a higher proportion better (e.g. cure)? Used for
-non-inferiority.}
+non-inferiority and superiority by a margin.}
 
 \item{method}{For superiority: \code{"fleiss"}, \code{"fleiss_cc"}, \code{"kelsey"},
-\code{"unpooled"} or \code{"arcsine"}. Non-inferiority and equivalence use unpooled variance.}
+\code{"unpooled"} or \code{"arcsine"}. Non-inferiority, equivalence and
+superiority by a margin use unpooled variance.}
 
 \item{dropout}{Expected proportion lost to follow-up.}
 
@@ -61,13 +66,29 @@ planning stage).}
 \item{labels}{Names of the intervention and control arms.}
 
 \item{rounding}{Rounding rule; see \code{\link[=ss_round]{ss_round()}}.}
+
+\item{delta0}{Another name for \code{margin}: Zhong (2009) writes the clinically
+acceptable margin as \eqn{\delta_0}{delta0}. Give \code{margin} or \code{delta0},
+not both.}
 }
 \value{
 An \code{ss} object.
 }
 \description{
-Superiority, non-inferiority or equivalence on the risk difference.
-Leave one of \code{n}, \code{power} or \code{p_treatment} (superiority only) as \code{NULL}.
+Superiority, non-inferiority, equivalence or superiority by a margin on
+the risk difference. Leave one of \code{n}, \code{power} or \code{p_treatment}
+(superiority only) as \code{NULL}.
+}
+\details{
+Superiority by a margin tests whether the intervention is better
+than the control by more than \code{margin}: H0: difference <= M against
+H1: difference > M, one-sided (Chow et al. 2008). Non-inferiority tests
+H0: difference <= -M. Both use the expected difference
+\code{p_treatment - p_control}, so a trial expected to show a large benefit
+needs fewer participants. Zhong (2009) gives worked examples of all four
+hypotheses; his formulas use the control arm's variance for both arms
+and, for non-inferiority and equivalence, assume no true difference.
+Set \code{p_treatment = p_control} to reproduce that assumption.
 }
 \section{Formula}{
 
@@ -82,7 +103,7 @@ Leave one of \code{n}, \code{power} or \code{p_treatment} (superiority only) as 
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Fleiss et al., 2003.
+Source: \href{https://doi.org/10.1002/0471445428}{Fleiss et al., 2003}.
 
 \strong{Two proportions: with continuity correction}
 
@@ -95,7 +116,7 @@ Source: Fleiss et al., 2003.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Fleiss et al., 1980; Fleiss et al., 2003.
+Source: \href{https://doi.org/10.2307/2529990}{Fleiss et al., 1980}; \href{https://doi.org/10.1002/0471445428}{Fleiss et al., 2003}.
 
 \strong{Two proportions: pooled variance under both hypotheses}
 
@@ -108,7 +129,7 @@ Source: Fleiss et al., 1980; Fleiss et al., 2003.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Kelsey et al., 1996.
+Source: \href{https://doi.org/10.1093/oso/9780195083774.001.0001}{Kelsey et al., 1996}.
 
 \strong{Two proportions: unpooled variance}
 
@@ -120,7 +141,7 @@ Source: Kelsey et al., 1996.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Fleiss et al., 2003.
+Source: \href{https://doi.org/10.1002/0471445428}{Fleiss et al., 2003}.
 
 \strong{Two proportions: arcsine transformation}
 
@@ -133,7 +154,7 @@ Source: Fleiss et al., 2003.
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 \item \eqn{n_A}{n_A}: size of the first group; \eqn{n_B = k\,n_A}{n_B = k n_A}
 }
-Source: Cohen, 1988.
+Source: \href{https://doi.org/10.4324/9780203771587}{Cohen, 1988}.
 
 \strong{Non-inferiority, two proportions}
 
@@ -143,7 +164,7 @@ Source: Cohen, 1988.
 \item \eqn{M}{M}: non-inferiority margin
 \item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
 }
-Source: Blackwelder, 1982; Chow et al., 2008.
+Source: \href{https://doi.org/10.1016/0197-2456(82)90024-1}{Blackwelder, 1982}; \href{https://doi.org/10.1201/9781584889830}{Chow et al., 2008}.
 
 \strong{Equivalence, two proportions (two one-sided tests)}
 
@@ -153,13 +174,26 @@ Source: Blackwelder, 1982; Chow et al., 2008.
 \item \eqn{M}{M}: equivalence margin; \eqn{\Phi}{Phi}: standard normal distribution function
 \item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
 }
-Source: Blackwelder, 1982; Chow et al., 2008.
+Source: \href{https://doi.org/10.1016/0197-2456(82)90024-1}{Blackwelder, 1982}; \href{https://doi.org/10.1201/9781584889830}{Chow et al., 2008}.
+
+\strong{Superiority by a margin, two proportions}
+
+\deqn{n_C = \frac{(z_{1-\alpha} + z_{1-\beta})^2\left(p_C q_C + p_T q_T / k\right)}{(p_T - p_C - M)^2}}{n_C = ((z_(1-alpha) + z_(1-beta))^2(p_C q_C + p_T q_T / k))/((p_T - p_C - M)^2)}
+\itemize{
+\item \eqn{p_C, p_T}{p_C, p_T}: proportions with control and intervention (higher is better)
+\item \eqn{M}{M}: superiority margin; the test is \eqn{H_0: p_T - p_C \le M}{H_0: p_T - p_C <= M}, one-sided
+\item \eqn{k}{k}: allocation ratio, the second group has \eqn{k}{k} times as many participants as the first
+}
+Source: \href{https://doi.org/10.1016/0197-2456(82)90024-1}{Blackwelder, 1982}; \href{https://doi.org/10.1201/9781584889830}{Chow et al., 2008}.
 }
 
 \examples{
 ss_rct_binary(p_control = 0.25, p_treatment = 0.15, dropout = 0.10)
 ss_rct_binary(p_control = 0.80, p_treatment = 0.80, hypothesis = "noninferiority", margin = 0.10)
 ss_rct_binary(p_control = 0.25, p_treatment = 0.15, n = 200, power = NULL)
+# superiority by a margin of 10 points (Zhong 2009, example 1)
+ss_rct_binary(p_control = 0.40, p_treatment = 0.58, hypothesis = "superiority_margin",
+              margin = 0.10, alpha = 0.05)
 }
 \references{
 Fleiss JL, Levin B, Paik MC. Statistical methods for rates and proportions.
@@ -183,4 +217,7 @@ ed. Boca Raton: Chapman & Hall/CRC; 2008.
 
 Julious SA. Sample sizes for clinical trials. 2nd ed. Boca Raton: Chapman &
 Hall/CRC; 2023.
+
+Zhong B. How to calculate sample size in randomized controlled trial? J
+Thorac Dis. 2009;1(1):51-4.
 }

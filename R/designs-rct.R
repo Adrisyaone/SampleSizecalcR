@@ -3,9 +3,39 @@
 # `ratio` = n_intervention / n_control.
 
 .rct_defaults <- function(hypothesis, alpha, sides) {
-  if (is.null(alpha)) alpha <- if (hypothesis == "noninferiority") 0.025 else 0.05
+  if (is.null(alpha)) alpha <- if (hypothesis %in% c("noninferiority", "superiority_margin")) 0.025 else 0.05
   if (is.null(sides)) sides <- if (hypothesis == "superiority") 2 else 1
   list(alpha = alpha, sides = sides)
+}
+
+# "clinical superiority" (Zhong 2009) and similar wordings name superiority by a margin
+.norm_hypothesis <- function(h) {
+  if (is.character(h) && length(h) == 1 &&
+      gsub("[^a-z]", "", tolower(h)) %in% c("clinicalsuperiority", "superioritymargin", "superioritybymargin", "superioritybyamargin")) {
+    return("superiority_margin")
+  }
+  h
+}
+
+# How far the expected difference d lies beyond the null boundary of a one-sided margin test:
+# non-inferiority tests d > -M and superiority by a margin d > M (signs flip when lower is better).
+# Zhong (2009) and others write the margin as delta0; the trial functions take
+# `delta0` as another name for `margin` (the result records it as `margin`)
+.margin_alias <- function(margin, delta0) {
+  if (is.null(delta0)) return(margin)
+  if (!is.null(margin) && !isTRUE(all.equal(margin, delta0))) {
+    stop("`margin` and `delta0` are two names for the same margin; give one of them.", call. = FALSE)
+  }
+  delta0
+}
+
+.margin_dist <- function(hypothesis, d, M, higher_better) {
+  if (hypothesis == "superiority_margin") return(if (higher_better) d - M else -d - M)
+  if (higher_better) d + M else M - d
+}
+
+.stop_below_margin <- function() {
+  stop("The expected difference does not exceed the margin, so superiority by this margin cannot be shown.", call. = FALSE)
 }
 
 .adjust_alpha <- function(alpha, how, m) {
@@ -13,13 +43,15 @@
   switch(how, bonferroni = alpha / m, sidak = 1 - (1 - alpha)^(1 / m))
 }
 
-.hyp_label <- function(h) switch(h, superiority = "superiority", noninferiority = "non-inferiority", equivalence = "equivalence")
+.hyp_label <- function(h) switch(h, superiority = "superiority", noninferiority = "non-inferiority", equivalence = "equivalence",
+                                 superiority_margin = "superiority by a margin")
 
-# power for NI / equivalence on a difference with standard error se
+# power for NI, superiority by a margin (one-sided, distance dist_ni from the null boundary)
+# or equivalence (TOST) on a difference with standard error se
 .ni_eq_power <- function(dist_ni, d, M, se, alpha, hypothesis, df = Inf) {
   q <- function(z) if (is.finite(df)) stats::pt(z, df) else stats::pnorm(z)
   crit <- if (is.finite(df)) stats::qt(1 - alpha, df) else stats::qnorm(1 - alpha)
-  if (hypothesis == "noninferiority") return(q(dist_ni / se - crit))
+  if (hypothesis != "equivalence") return(q(dist_ni / se - crit))
   max(0, q((M - d) / se - crit) + q((M + d) / se - crit) - 1)
 }
 
@@ -34,24 +66,32 @@
 
 #' Sample size or power for a two-arm trial with a binary outcome
 #'
-#' Superiority, non-inferiority or equivalence on the risk difference.
-#' Leave one of `n`, `power` or `p_treatment` (superiority only) as `NULL`.
+#' Superiority, non-inferiority, equivalence or superiority by a margin on
+#' the risk difference. Leave one of `n`, `power` or `p_treatment`
+#' (superiority only) as `NULL`.
 #'
 #' @param p_control Anticipated proportion with the outcome in the control arm.
 #' @param p_treatment Anticipated proportion in the intervention arm.
 #' @param alpha Significance level. Defaults: 0.05 two-sided (superiority),
-#'   0.025 one-sided (non-inferiority), 0.05 per one-sided test (equivalence).
+#'   0.025 one-sided (non-inferiority and superiority by a margin), 0.05 per
+#'   one-sided test (equivalence).
 #' @param power Target power.
 #' @param n Size of the control arm (the intervention arm is `ratio * n`).
 #' @param ratio Allocation ratio, intervention : control.
 #' @param sides 1 or 2 (superiority).
-#' @param hypothesis `"superiority"`, `"noninferiority"` or `"equivalence"`.
-#' @param margin Non-inferiority or equivalence margin, as a risk difference
-#'   (positive, e.g. 0.10).
+#' @param hypothesis `"superiority"`, `"noninferiority"`, `"equivalence"` or
+#'   `"superiority_margin"` (superiority by a margin, also called clinical
+#'   superiority; `"clinical_superiority"` is accepted too).
+#' @param margin Non-inferiority, equivalence or superiority margin, as a
+#'   risk difference (positive, e.g. 0.10).
+#' @param delta0 Another name for `margin`: Zhong (2009) writes the clinically
+#'   acceptable margin as \eqn{\delta_0}{delta0}. Give `margin` or `delta0`,
+#'   not both.
 #' @param higher_better Is a higher proportion better (e.g. cure)? Used for
-#'   non-inferiority.
+#'   non-inferiority and superiority by a margin.
 #' @param method For superiority: `"fleiss"`, `"fleiss_cc"`, `"kelsey"`,
-#'   `"unpooled"` or `"arcsine"`. Non-inferiority and equivalence use unpooled variance.
+#'   `"unpooled"` or `"arcsine"`. Non-inferiority, equivalence and
+#'   superiority by a margin use unpooled variance.
 #' @param dropout Expected proportion lost to follow-up.
 #' @param alpha_adjust Multiplicity correction: `"none"`, `"bonferroni"` or
 #'   `"sidak"` (Holm reduces to Bonferroni for the first test at the
@@ -60,6 +100,15 @@
 #' @param labels Names of the intervention and control arms.
 #' @inheritParams ss_prevalence
 #' @return An `ss` object.
+#' @details Superiority by a margin tests whether the intervention is better
+#'   than the control by more than `margin`: H0: difference <= M against
+#'   H1: difference > M, one-sided (Chow et al. 2008). Non-inferiority tests
+#'   H0: difference <= -M. Both use the expected difference
+#'   `p_treatment - p_control`, so a trial expected to show a large benefit
+#'   needs fewer participants. Zhong (2009) gives worked examples of all four
+#'   hypotheses; his formulas use the control arm's variance for both arms
+#'   and, for non-inferiority and equivalence, assume no true difference.
+#'   Set `p_treatment = p_control` to reproduce that assumption.
 #' @section Formula:
 #' `r .rd_formula("ss_rct_binary")`
 #' @references
@@ -84,20 +133,29 @@
 #'
 #' Julious SA. Sample sizes for clinical trials. 2nd ed. Boca Raton: Chapman &
 #'   Hall/CRC; 2023.
+#'
+#' Zhong B. How to calculate sample size in randomized controlled trial? J
+#'   Thorac Dis. 2009;1(1):51-4.
 #' @examples
 #' ss_rct_binary(p_control = 0.25, p_treatment = 0.15, dropout = 0.10)
 #' ss_rct_binary(p_control = 0.80, p_treatment = 0.80, hypothesis = "noninferiority", margin = 0.10)
 #' ss_rct_binary(p_control = 0.25, p_treatment = 0.15, n = 200, power = NULL)
+#' # superiority by a margin of 10 points (Zhong 2009, example 1)
+#' ss_rct_binary(p_control = 0.40, p_treatment = 0.58, hypothesis = "superiority_margin",
+#'               margin = 0.10, alpha = 0.05)
 #' @export
 ss_rct_binary <- function(p_control, p_treatment = NULL, alpha = NULL, power = 0.80,
                           n = NULL, ratio = 1, sides = NULL,
-                          hypothesis = c("superiority", "noninferiority", "equivalence"),
+                          hypothesis = c("superiority", "noninferiority", "equivalence", "superiority_margin"),
                           margin = NULL, higher_better = TRUE,
                           method = c("fleiss", "fleiss_cc", "kelsey", "unpooled", "arcsine"),
                           dropout = 0, alpha_adjust = c("none", "bonferroni", "sidak"),
                           comparisons = 1, labels = c("Intervention", "Control"),
-                          rounding = NULL) {
+                          rounding = NULL, delta0 = NULL) {
+  margin <- .margin_alias(margin, delta0)
+  rm(delta0)
   args <- .capture_args(environment())
+  hypothesis <- .norm_hypothesis(hypothesis)
   hypothesis <- match.arg(hypothesis)
   method <- match.arg(method)
   alpha_adjust <- match.arg(alpha_adjust)
@@ -113,7 +171,7 @@ ss_rct_binary <- function(p_control, p_treatment = NULL, alpha = NULL, power = 0
   target <- .solve_target(n = n, power = power, p_treatment = pt)
   if (hypothesis != "superiority") {
     margin <- .as_prop(margin, "margin")
-    if (target == "p_treatment") stop("Solve for n or power with non-inferiority or equivalence designs.", call. = FALSE)
+    if (target == "p_treatment") stop("Solve for n or power with non-inferiority, equivalence or superiority-by-a-margin designs.", call. = FALSE)
     if (method != "unpooled") method <- "unpooled"
   }
   if (hypothesis == "superiority" && !is.null(pt) && pt == pc) stop("`p_treatment` must differ from `p_control` for superiority.", call. = FALSE)
@@ -140,16 +198,20 @@ ss_rct_binary <- function(p_control, p_treatment = NULL, alpha = NULL, power = 0
     }
   } else {
     d <- pt - pc
-    dist_ni <- if (higher_better) d + margin else margin - d
+    dist_ni <- .margin_dist(hypothesis, d, margin, higher_better)
     if (hypothesis == "noninferiority" && dist_ni <= 0) stop("The expected difference already crosses the margin; non-inferiority cannot be shown.", call. = FALSE)
+    if (hypothesis == "superiority_margin" && dist_ni <= 0) .stop_below_margin()
     if (hypothesis == "equivalence" && abs(d) >= margin) stop("The expected difference is outside the equivalence margin.", call. = FALSE)
     se_fun <- function(nc) sqrt(pc * (1 - pc) / nc + pt * (1 - pt) / (k * nc))
     pfun <- function(nc) .ni_eq_power(dist_ni, d, margin, se_fun(nc), alpha, hypothesis)
     method_label <- "Unpooled-variance normal approximation for the risk difference (Blackwelder 1982)"
-    formula <- if (hypothesis == "noninferiority") "n_c = (z_(1-a) + z_(1-b))^2 (pc qc + pt qt / k) / (d + M)^2" else "TOST: power = Phi((M - d)/se - z) + Phi((M + d)/se - z) - 1"
+    formula <- switch(hypothesis,
+      noninferiority = "n_c = (z_(1-a) + z_(1-b))^2 (pc qc + pt qt / k) / (d + M)^2",
+      superiority_margin = "n_c = (z_(1-a) + z_(1-b))^2 (pc qc + pt qt / k) / (d - M)^2",
+      "TOST: power = Phi((M - d)/se - z) + Phi((M + d)/se - z) - 1")
     refs <- c("blackwelder1982", "chow2008")
     if (target == "n") {
-      nc <- if (hypothesis == "noninferiority") (.z_alpha(alpha, 1) + .z_beta(power))^2 * (pc * (1 - pc) + pt * (1 - pt) / k) / dist_ni^2
+      nc <- if (hypothesis != "equivalence") (.z_alpha(alpha, 1) + .z_beta(power))^2 * (pc * (1 - pc) + pt * (1 - pt) / k) / dist_ni^2
             else .root(function(v) pfun(v) - power, c(2, 1e8))
       n_raw <- c(k * nc, nc)
       nr <- ss_round(n_raw, rounding)
@@ -184,10 +246,12 @@ ss_rct_binary <- function(p_control, p_treatment = NULL, alpha = NULL, power = 0
 
 #' Sample size or power for a two-arm trial with a continuous outcome
 #'
-#' Superiority, non-inferiority or equivalence on the difference in means,
-#' with optional baseline adjustment (ANCOVA) or change scores.
+#' Superiority, non-inferiority, equivalence or superiority by a margin on
+#' the difference in means, with optional baseline adjustment (ANCOVA) or
+#' change scores.
 #'
-#' @param delta Expected difference in means, intervention - control.
+#' @param delta Expected difference in means, intervention - control
+#'   (\eqn{\delta}{delta} in Zhong 2009).
 #' @param sd Standard deviation of the outcome (control arm; both arms
 #'   unless `sd2` is given).
 #' @param sd2 Standard deviation in the intervention arm.
@@ -195,12 +259,18 @@ ss_rct_binary <- function(p_control, p_treatment = NULL, alpha = NULL, power = 0
 #'   al. 2007) or `"change"` (variance x 2(1 - rho)).
 #' @param rho Correlation between baseline and follow-up (for `"ancova"` and
 #'   `"change"`).
-#' @param margin Non-inferiority or equivalence margin on the mean
-#'   difference (positive).
-#' @param higher_better Is a higher mean better? Used for non-inferiority.
+#' @param margin Non-inferiority, equivalence or superiority margin on the
+#'   mean difference (positive).
+#' @param higher_better Is a higher mean better? Used for non-inferiority and
+#'   superiority by a margin.
 #' @param method `"t"` or `"z"`.
 #' @inheritParams ss_rct_binary
 #' @return An `ss` object.
+#' @details Superiority by a margin (clinical superiority) tests H0:
+#'   difference <= M against H1: difference > M, one-sided, with one-sided
+#'   alpha 0.025 by default (Chow et al. 2008). Zhong (2009) gives worked
+#'   examples with one-sided alpha 0.05; with `method = "z"` the results
+#'   agree.
 #' @section Formula:
 #' `r .rd_formula("ss_rct_continuous")`
 #' @references
@@ -216,21 +286,29 @@ ss_rct_binary <- function(p_control, p_treatment = NULL, alpha = NULL, power = 0
 #'
 #' Julious SA. Sample sizes for clinical trials with normal data. Stat Med.
 #'   2004;23(12):1921-86.
+#'
+#' Zhong B. How to calculate sample size in randomized controlled trial? J
+#'   Thorac Dis. 2009;1(1):51-4.
 #' @examples
 #' ss_rct_continuous(delta = 5, sd = 12)
 #' ss_rct_continuous(delta = 5, sd = 12, analysis = "ancova", rho = 0.5)
 #' ss_rct_continuous(delta = 0, sd = 10, hypothesis = "equivalence", margin = 5)
+#' # better than control by more than 3 units
+#' ss_rct_continuous(delta = 4, sd = 6, hypothesis = "superiority_margin", margin = 3)
 #' @export
 ss_rct_continuous <- function(delta = NULL, sd, sd2 = NULL, alpha = NULL, power = 0.80,
                               n = NULL, ratio = 1, sides = NULL,
-                              hypothesis = c("superiority", "noninferiority", "equivalence"),
+                              hypothesis = c("superiority", "noninferiority", "equivalence", "superiority_margin"),
                               margin = NULL, higher_better = TRUE,
                               analysis = c("posttest", "ancova", "change"), rho = NULL,
                               method = c("t", "z"), dropout = 0,
                               alpha_adjust = c("none", "bonferroni", "sidak"),
                               comparisons = 1, labels = c("Intervention", "Control"),
-                              rounding = NULL) {
+                              rounding = NULL, delta0 = NULL) {
+  margin <- .margin_alias(margin, delta0)
+  rm(delta0)
   args <- .capture_args(environment())
+  hypothesis <- .norm_hypothesis(hypothesis)
   hypothesis <- match.arg(hypothesis)
   analysis <- match.arg(analysis)
   method <- match.arg(method)
@@ -265,16 +343,20 @@ ss_rct_continuous <- function(delta = NULL, sd, sd2 = NULL, alpha = NULL, power 
   } else {
     if (is.null(margin)) stop("`margin` is needed.", call. = FALSE)
     margin <- .as_pos(margin, "margin")
-    if (target == "delta") stop("Solve for n or power with non-inferiority or equivalence designs.", call. = FALSE)
-    dist_ni <- if (higher_better) delta + margin else margin - delta
+    if (target == "delta") stop("Solve for n or power with non-inferiority, equivalence or superiority-by-a-margin designs.", call. = FALSE)
+    dist_ni <- .margin_dist(hypothesis, delta, margin, higher_better)
     if (hypothesis == "noninferiority" && dist_ni <= 0) stop("The expected difference already crosses the margin.", call. = FALSE)
+    if (hypothesis == "superiority_margin" && dist_ni <= 0) .stop_below_margin()
     if (hypothesis == "equivalence" && abs(delta) >= margin) stop("The expected difference is outside the equivalence margin.", call. = FALSE)
     pw_fun <- function(nc, dl) {
       se <- sqrt(sdc^2 / nc + sdt^2 / (k * nc))
       df <- if (method == "t") nc * (1 + k) - 2 else Inf
       .ni_eq_power(dist_ni, delta, margin, se, alpha, hypothesis, df)
     }
-    formula <- if (hypothesis == "noninferiority") "n_c = (z_(1-a) + z_(1-b))^2 (sd_c^2 + sd_t^2 / k) / (delta + M)^2" else "TOST power = P((M - d)/se - t) + P((M + d)/se - t) - 1"
+    formula <- switch(hypothesis,
+      noninferiority = "n_c = (z_(1-a) + z_(1-b))^2 (sd_c^2 + sd_t^2 / k) / (delta + M)^2",
+      superiority_margin = "n_c = (z_(1-a) + z_(1-b))^2 (sd_c^2 + sd_t^2 / k) / (delta - M)^2",
+      "TOST power = P((M - d)/se - t) + P((M + d)/se - t) - 1")
   }
   method_label <- paste0(.mean_method_label(method), if (hypothesis == "equivalence") ", two one-sided tests" else "")
   if (target == "n") {
@@ -324,6 +406,9 @@ ss_rct_continuous <- function(delta = NULL, sd, sd2 = NULL, alpha = NULL, power 
 #' @param median_control,median_treatment Median survival times (any time
 #'   unit); with exponential survival hr = median_control / median_treatment.
 #' @param margin Non-inferiority margin on the hazard ratio (> 1).
+#' @param hypothesis `"superiority"` or `"noninferiority"`.
+#' @param alpha Significance level. Defaults: 0.05 two-sided (superiority),
+#'   0.025 one-sided (non-inferiority).
 #' @param method `"schoenfeld"` or `"freedman"` (superiority only).
 #' @param p_event Probability of the event: one value, or two
 #'   (intervention, control).

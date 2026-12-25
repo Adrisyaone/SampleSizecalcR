@@ -49,7 +49,7 @@ controls. Leave \code{n} or \code{power} as \code{NULL}.
 \item \eqn{n}{n}: number of matched sets; \eqn{E_{\psi}, v_{\psi}}{E_psi, v_psi}: expected value and variance of the number of exposed cases in discordant sets when the odds ratio is \eqn{\psi}{psi} (\eqn{\psi = 1}{psi = 1} under the null)
 \item Computed from the control exposure \eqn{p_0}{p_0}, the odds ratio, \eqn{M}{M} controls per case and the exposure correlation \eqn{\phi}{phi} within sets.
 }
-Source: Dupont, 1988.
+Source: \href{https://doi.org/10.2307/2531743}{Dupont, 1988}.
 }
 
 \examples{

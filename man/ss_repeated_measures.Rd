@@ -79,7 +79,7 @@ a single measurement is multiplied by
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Lachin, 1981; Chow et al., 2008.
+Source: \href{https://doi.org/10.1016/0197-2456(81)90001-5}{Lachin, 1981}; \href{https://doi.org/10.1201/9781584889830}{Chow et al., 2008}.
 
 \strong{Repeated measurements: mean summary statistic}
 
@@ -90,7 +90,7 @@ Source: Lachin, 1981; Chow et al., 2008.
 \item \eqn{p}{p}: baseline measurements; \eqn{r}{r}: follow-up measurements; \eqn{\rho}{rho}: correlation between measurements
 \item The variance factor multiplies \eqn{\sigma^2}{sigma^2} in the two-means formula.
 }
-Source: Frison & Pocock, 1992.
+Source: \href{https://doi.org/10.1002/sim.4780111304}{Frison & Pocock, 1992}.
 }
 
 \examples{

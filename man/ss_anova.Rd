@@ -54,7 +54,7 @@ omnibus, one-way"); with \code{covariates}, the ANCOVA version. Give Cohen's
 \itemize{
 \item \eqn{f}{f}: Cohen's effect size; \eqn{g}{g}: groups; \eqn{c}{c}: covariates; \eqn{N}{N}: total size
 }
-Source: Cohen, 1988.
+Source: \href{https://doi.org/10.4324/9780203771587}{Cohen, 1988}.
 }
 
 \examples{

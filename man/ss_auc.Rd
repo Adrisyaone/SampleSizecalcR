@@ -53,7 +53,7 @@ with precision \code{d}, using the standard error of Hanley and McNeil (1982).
 \itemize{
 \item \eqn{A}{A}: expected area under the curve; \eqn{n_1, n_0}{n_1, n_0}: numbers with and without the condition
 }
-Source: Hanley & McNeil, 1982.
+Source: \href{https://doi.org/10.1148/radiology.143.1.7063747}{Hanley & McNeil, 1982}.
 }
 
 \examples{

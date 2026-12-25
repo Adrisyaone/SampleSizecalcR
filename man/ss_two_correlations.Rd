@@ -47,7 +47,7 @@ Pearson r's"). Leave one of \code{n}, \code{power} or \code{r2} as \code{NULL}.
 \itemize{
 \item \eqn{r_1, r_2}{r_1, r_2}: correlations in the two groups; power from the normal distribution of \eqn{z}{z}
 }
-Source: Cohen, 1988; Fisher, 1921.
+Source: \href{https://doi.org/10.4324/9780203771587}{Cohen, 1988}; \href{https://hdl.handle.net/2440/15169}{Fisher, 1921}.
 }
 
 \examples{

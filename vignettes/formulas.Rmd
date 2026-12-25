@@ -45,5 +45,5 @@ for (g in c(ns$.group_order, "Adjustments")) {
 }
 cat("\n## References\n\n")
 refs <- unique(unlist(lapply(ns$.formula_db(), `[[`, "refs")))
-cat(paste0("- ", sort(ns$.ref_text(refs, "apa"))), sep = "\n")
+cat(paste0("- ", ns$.ref_list_markdown(refs)), sep = "\n")
 ```

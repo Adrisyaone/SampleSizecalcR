@@ -53,7 +53,7 @@ as \code{NULL} to solve for it.
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Lachin, 1981.
+Source: \href{https://doi.org/10.1016/0197-2456(81)90001-5}{Lachin, 1981}.
 
 \strong{Test of one proportion: exact binomial}
 
@@ -61,7 +61,7 @@ Source: Lachin, 1981.
 \itemize{
 \item \eqn{X \sim \text{Binomial}(n, p)}{X sim Binomial(n, p)}; \eqn{p_0}{p_0}: null proportion; \eqn{p_a}{p_a}: anticipated proportion
 }
-Source: Lachin, 1981.
+Source: \href{https://doi.org/10.1016/0197-2456(81)90001-5}{Lachin, 1981}.
 }
 
 \examples{

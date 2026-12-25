@@ -46,7 +46,7 @@ approach of Donner and Eliasziw (1992). Leave one of \code{n}, \code{power} or
 \item \eqn{P_i(\kappa)}{P_i(kappa)}: probabilities of the three rating patterns (both positive, discordant, both negative) given \eqn{\kappa}{kappa} and the trait prevalence
 \item \eqn{\kappa_0, \kappa_1}{kappa_0, kappa_1}: kappa under the null and alternative hypotheses
 }
-Source: Donner & Eliasziw, 1992.
+Source: \href{https://doi.org/10.1002/sim.4780111109}{Donner & Eliasziw, 1992}.
 }
 
 \examples{

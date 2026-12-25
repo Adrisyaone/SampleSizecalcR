@@ -386,7 +386,7 @@
   if (fam == "prevalence" && !is.null(x$inputs[["rel"]])) return("prevalence_rel")
   hyp <- x$inputs[["hypothesis"]]
   if (fam %in% c("rct_binary", "rct_continuous", "rct_survival", "crossover") && !is.null(hyp) && hyp != "superiority") {
-    return(paste0(fam, if (hyp == "noninferiority") "_ni" else "_eq"))
+    return(paste0(fam, switch(hyp, noninferiority = "_ni", equivalence = "_eq", superiority_margin = "_sm")))
   }
   if (fam == "wilcoxon" && isTRUE(x$inputs[["paired"]])) return("wilcoxon_paired")
   fam

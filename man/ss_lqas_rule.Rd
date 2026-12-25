@@ -45,7 +45,7 @@ the characteristic.
 \item \eqn{z_{\alpha}}{z_alpha}: standard normal quantile for the significance level, \eqn{z_{1-\alpha/2}}{z_(1-alpha/2)} for a two-sided and \eqn{z_{1-\alpha}}{z_(1-alpha)} for a one-sided test
 \item \eqn{z_{\beta}}{z_beta}: standard normal quantile for the power, \eqn{z_{1-\beta}}{z_(1-beta)}
 }
-Source: Lemeshow & Taber, 1991.
+Source: \href{https://pubmed.ncbi.nlm.nih.gov/1949879/}{Lemeshow & Taber, 1991}.
 }
 
 \examples{
