@@ -421,6 +421,14 @@ print.ss_formula <- function(x, ...) {
   invisible(x)
 }
 
+# The formulas of a result as Markdown with display equations, for ss_report(): pandoc turns the
+# equations into MathML in HTML and native equations in Word. NULL when no formula is recorded.
+.formula_markdown <- function(x) {
+  f <- tryCatch(ss_formula(x, format = "markdown"), error = function(e) NULL)
+  if (is.null(f)) return(NULL)
+  .format_formulas(f, "markdown")
+}
+
 # Every formula variant a design function can use (for help pages and the catalogue)
 .fun_formula_keys <- function(fun) {
   map <- list(

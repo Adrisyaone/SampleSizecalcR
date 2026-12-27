@@ -53,7 +53,7 @@ other function takes that object as input, so a plan grows step by step:
 | Calculate | `r nrow(SampleSizeCalcR::ss_designs())` design functions, such as `ss_prevalence()`, `ss_casecontrol()`, `ss_rct_binary()`, `ss_anova()` |
 | Adjust | `ss_adjust()`, `ss_rct_cluster()`, `deff_cluster()`, `fpc()` |
 | Explore | `ss_power_curve()`, `ss_scenarios()`, `ss_feasible()`, `ss_pick()` |
-| Allow for uncertainty | `dist_*()`, `ss_uncertainty()`, `ss_assurance()`, `ss_bayes_n()` |
+| Allow for uncertainty | `dist_*()`, `ss_uncertainty()` |
 | Compare designs | `ss_costs()`, `ss_compare_designs()`, `ss_optimal_ratio()`, `ss_optimal_cluster()` |
 | Write up | `ss_write()`, `ss_checklist()`, `ss_assumptions()`, `ss_cite()` |
 | Reproduce and check | `ss_code()`, `ss_save()`, `ss_explain()`, `ss_check()`, `ss_audit()`, `ss_report()` |
@@ -698,26 +698,6 @@ The distributions are `dist_uniform()`, `dist_triangular()`, `dist_normal()`,
 dist_from_ci(estimate = 12, lower = 10, upper = 15, type = "lognormal")
 ```
 
-# Bayesian planning
-
-Assurance is the probability that the trial succeeds, averaged over a prior
-distribution for the effect rather than fixed at one value
-[@ohagan2001; @ohagan2005]. It is usually lower than the power:
-
-```{r}
-x3 <- ss_rct_continuous(delta = 5, sd = 12)
-ss_assurance(x3, prior = dist_normal(5, 2.5), nsim = 1000)
-ss_bayes_n(x3, prior = dist_normal(5, 2), assurance = 0.70, nsim = 400)
-```
-
-For estimation, `ss_bayes_precision()` finds the sample size for a highest
-posterior density interval of a given length, by the average coverage (ACC),
-average length (ALC) or worst outcome (WOC) criterion of @joseph1995:
-
-```{r}
-ss_bayes_precision("proportion", len = 0.1, criterion = "ACC", prior = c(1, 1))
-```
-
 # Comparing designs under one budget
 
 `ss_candidates()` sets up cohort and case-control designs for the same question;
@@ -898,7 +878,7 @@ Copy the file, edit it, and set `options(SampleSizeCalcR.templates = "my_templat
 
 # Function index
 
-Every exported function, with the title of its help page. `?function` in R shows
+The exported functions, each with the title of its help page. `?function` in R shows
 the arguments, the value, the references and examples.
 
 ```{r}
@@ -916,6 +896,7 @@ title_of <- function(f) {
   ""
 }
 ex <- getNamespaceExports("SampleSizeCalcR")
+ex <- setdiff(ex, c("ss_assurance", "ss_bayes_n", "ss_bayes_precision"))  # not covered in this guide
 ex <- ex[order(tolower(ex))]
 index <- data.frame(
   Function = paste0("`", ex, "()`"),
@@ -927,7 +908,7 @@ knitr::kable(index)
 
 # Further guides
 
-The package has nine shorter guides on single topics:
+The package has eight shorter guides on single topics:
 
 ```{r}
 #| eval: false
@@ -936,7 +917,6 @@ vignette("which-function", package = "SampleSizeCalcR")
 vignette("observational", package = "SampleSizeCalcR")
 vignette("rct", package = "SampleSizeCalcR")
 vignette("scenarios-and-feasibility", package = "SampleSizeCalcR")
-vignette("uncertainty-and-bayesian", package = "SampleSizeCalcR")
 vignette("comparing-designs", package = "SampleSizeCalcR")
 vignette("writing-the-methods", package = "SampleSizeCalcR")
 vignette("who-manual-reproduced", package = "SampleSizeCalcR")

@@ -83,3 +83,22 @@ test_that("reports render", {
   z <- ss_bundle(x, file.path(tempdir(), "b.zip"))
   expect_true(file.exists(z))
 })
+
+test_that("the reports show the formula as equations, in HTML and in Word", {
+  skip_on_cran()
+  skip_if_not_installed("rmarkdown")
+  skip_if_not(rmarkdown::pandoc_available())
+  x <- ss_rct_binary(0.40, 0.58, hypothesis = "superiority_margin", margin = 0.10, alpha = 0.05)
+  md <- SampleSizeCalcR:::.formula_markdown(x)
+  expect_match(md[1], "Superiority by a margin")
+  expect_true(any(grepl("^\\$\\$.*\\$\\$$", md)))
+  h <- ss_report(x, file.path(tempdir(), "f.html"), open = FALSE)
+  html <- paste(readLines(h, warn = FALSE), collapse = "\n")
+  expect_match(html, "<math", fixed = TRUE)                       # MathML: shows with no internet
+  expect_match(html, "https://doi.org/10.1016/0197-2456%2882%2990024-1", fixed = TRUE)  # linked source
+  d <- ss_report(x, file.path(tempdir(), "f.docx"), open = FALSE)
+  xml <- readLines(unz(d, "word/document.xml"), warn = FALSE)
+  expect_true(any(grepl("<m:oMathPara>", xml, fixed = TRUE)))     # a native Word equation
+  # a design with no formula entry keeps the plain-text formula
+  expect_null(SampleSizeCalcR:::.formula_markdown(structure(list(), class = "ss")))
+})

@@ -159,45 +159,9 @@ page_unc <- nav_panel("Uncertainty", value = "unc", icon = icon("wave-square"),
   )
 )
 
-page_bayes <- nav_panel("Bayesian", value = "bayes", icon = icon("chart-area"),
-  layout_columns(fill = FALSE, col_widths = c(6, 6),
-    card(card_header("Assurance: the chance of success averaged over a prior"),
-      p(class = "small text-muted", "Uses the design on the Calculate page. The design prior describes what you believe about the effect; blank values use the assumed effect and half its size as the SD."),
-      uiOutput("b_effect_ui"),
-      # The prior and success settings appear only when the design has one effect to put a prior on
-      conditionalPanel("output.b_ok",
-        layout_columns(fill = FALSE, col_widths = c(6, 6),
-          numericInput("b_mean", "Prior mean (blank = assumed effect)", NA),
-          numericInput("b_sd", "Prior SD (blank = half the effect)", NA, min = 0)),
-        radioButtons("b_success", "Success means", c("Significant in the favourable direction" = "frequentist",
-                                                     "Posterior probability of benefit above a threshold" = "posterior")),
-        conditionalPanel("input.b_success == 'posterior'",
-          layout_columns(fill = FALSE, col_widths = c(4, 4, 4),
-            numericInput("b_thr", "Threshold", 0.975, min = 0.5, max = 0.999, step = 0.005),
-            numericInput("b_amean", "Analysis prior mean", 0),
-            numericInput("b_asd", "Analysis prior SD", 1000, min = 0))),
-        layout_columns(fill = FALSE, col_widths = c(6, 6),
-          numericInput("b_target", "Target assurance", 0.8, min = 0.1, max = 0.99, step = 0.05),
-          numericInput("b_nsim", "Prior draws", 1000, min = 100, step = 100)),
-        div(class = "d-flex gap-2",
-          actionButton("b_run", "Assurance at the current n", class = "btn-primary"),
-          actionButton("b_find", "Sample size for the target", class = "btn-outline-primary")),
-        hr(), verbatimTextOutput("b_print"), uiOutput("b_text"))
-    ),
-    card(card_header("Bayesian precision for a proportion"),
-      p(class = "small text-muted", "Joseph, Wolfson and du Berger (1995): average coverage (ACC), average length (ALC) or worst outcome (WOC) of the highest posterior density interval."),
-      layout_columns(fill = FALSE, col_widths = c(6, 6),
-        numericInput("bp_len", "Total interval length", 0.1, min = 0.005, max = 0.9, step = 0.01),
-        numericInput("bp_level", "Coverage", 0.95, min = 0.5, max = 0.999, step = 0.01),
-        numericInput("bp_a", "Prior beta a", 1, min = 0.01),
-        numericInput("bp_b", "Prior beta b", 1, min = 0.01)),
-      selectInput("bp_crit", "Criterion", c("Average coverage (ACC)" = "ACC", "Average length (ALC)" = "ALC", "Worst outcome (WOC)" = "WOC")),
-      actionButton("bp_run", "Calculate", class = "btn-primary"),
-      hr(), verbatimTextOutput("bp_print"))
-  )
-)
-
 page_cmp <- nav_panel("Compare designs", value = "cmp", icon = icon("scale-balanced"),
+  uiOutput("cmp_none"),
+  conditionalPanel("output.cmp_any",
   navset_card_tab(id = "cmp_tabs",
     nav_panel("Cohort or case-control", value = "cd",
       layout_columns(col_widths = c(4, 8),
@@ -240,7 +204,7 @@ page_cmp <- nav_panel("Compare designs", value = "cmp", icon = icon("scale-balan
           numericInput("os_cp", "Cost of adding a participant", 50, min = 0),
           actionButton("os_run", "Find the cheapest cluster size", class = "btn-primary")),
         verbatimTextOutput("os_print")))
-  )
+  ))
 )
 
 page_write <- nav_panel("Write up", value = "write", icon = icon("pen-nib"),
@@ -299,6 +263,10 @@ page_report <- nav_panel("Report & code", value = "report", icon = icon("file-ex
 page_about <- nav_panel("About", value = "about", icon = icon("circle-info"),
   layout_columns(col_widths = c(-2, 8, -2),
     card(card_header("About SampleSizeCalcR"),
+      # the package guide (vignettes/SampleSizeCalcR.qmd), rendered by dev/build-guide.R into www/
+      p(icon("book-open"), " ", tags$a(href = "how-to-use.html", target = "_blank", rel = "noopener",
+                                       tags$b("How to use this package")),
+        tags$span(class = "small text-muted", " (the complete guide; opens in a new tab)")),
       p("Every design solves for the sample size, the power, or the smallest detectable effect. Adjustments (finite population, design effect, non-response, dropout) are applied in a fixed order and recorded for the methods text."),
       p("Formula variants are explicit: the default matches epiR and power.prop.test; the WHO variant reproduces the manual's tables; continuity-corrected, arcsine and exact versions are available."),
       p("Validation: all 23 WHO worked examples, every example in the Biostatistics with R chapter, cross-checks against stats::power.prop.test, power.t.test, epiR and pwr, and simulation."),
@@ -316,10 +284,10 @@ navbar_args <- if (utils::packageVersion("bslib") >= "0.9.0") {
 } else list(bg = "#1F3B5C", inverse = TRUE, collapsible = TRUE)
 ui <- do.call(page_navbar, c(navbar_args, list(
   id = "main", theme = theme, fillable = FALSE,
-  title = tags$span(tags$b("SampleSizeCalcR"), tags$span(class = "brand-sub", " sample size & power")),
+  title = tags$span(tags$b("SampleSizeCalc")),
   window_title = "SampleSizeCalcR: sample size and power",
   header = tags$head(tags$link(rel = "icon", href = "data:,"), tags$link(rel = "stylesheet", href = "styles.css"), tags$script(HTML(js))),
-  page_start, page_calc, page_scen, page_unc, page_bayes, page_cmp, page_write, page_report,
+  page_start, page_calc, page_scen, page_unc, page_cmp, page_write, page_report,
   nav_spacer(), page_about
 )))
 
@@ -330,7 +298,6 @@ server <- function(input, output, session) {
   pending_fun <- reactiveVal(NULL)
   sc_res <- reactiveVal(NULL)
   unc_res <- reactiveVal(NULL)
-  bayes_res <- reactiveVal(NULL)
 
   # Each analysis remembers the design it was run on, so stale results are flagged and left out of the write-up
   design_sig <- reactive({
@@ -705,64 +672,29 @@ server <- function(input, output, session) {
   }, res = 96)
   output$u_print <- renderPrint(wide(u_ok()))
 
-  # Bayesian --------------------------------------------------------------------------------------
-  output$b_effect_ui <- renderUI({
-    x <- current()
-    if (is.null(x) || is_err(x)) return(div(class = "alert alert-warning", "Set up a power-based design on the Calculate page."))
-    base <- if (x$family == "cluster") x$extra$base else x
-    info <- safely(pkg_internal(".effect_info")(base))
-    if (is_err(info) || base$approach != "power") return(div(class = "alert alert-warning", "Assurance needs a power-based design with one effect (two groups, trials, case-control, cohort, survival)."))
-    div(class = "alert alert-light small", sprintf("Effect: %s. Assumed value %s; null value %s.", effect_label(info$arg),
-        format(signif(info$value, 4)), format(signif(info$null, 4))))
-  })
-  output$b_ok <- reactive({
-    x <- current()
-    if (is.null(x) || is_err(x)) return(FALSE)
-    base <- if (x$family == "cluster") x$extra$base else x
-    base$approach == "power" && !is_err(safely(pkg_internal(".effect_info")(base)))
-  })
-  outputOptions(output, "b_ok", suspendWhenHidden = FALSE)
-  b_prior <- reactive({
-    x <- current()
-    base <- if (x$family == "cluster") x$extra$base else x
-    info <- pkg_internal(".effect_info")(base)
-    m <- if (blank(input$b_mean)) info$value else input$b_mean
-    s <- if (blank(input$b_sd)) abs(info$value - info$null) / 2 else input$b_sd
-    list(base = base, prior = prior_for(info$arg, m, s))
-  })
-  b_args <- function() list(success = input$b_success, threshold = input$b_thr,
-                            analysis_prior = if (input$b_success == "posterior") list(mean = input$b_amean, sd = input$b_asd) else NULL,
-                            nsim = input$b_nsim %||% 1000)
-  observeEvent(input$b_run, {
-    pr <- safely(b_prior())
-    if (is_err(pr)) { bayes_res(pr); return() }
-    withProgress(message = "Averaging over the prior", bayes_res(stamp(safely(do.call(ss_assurance, c(list(pr$base, prior = pr$prior), b_args()))))))
-  })
-  observeEvent(input$b_find, {
-    pr <- safely(b_prior())
-    if (is_err(pr)) { bayes_res(pr); return() }
-    withProgress(message = "Searching for the sample size", bayes_res(stamp(safely(do.call(ss_bayes_n, c(list(pr$base, prior = pr$prior, assurance = input$b_target), b_args()))))))
-  })
-  output$b_print <- renderPrint(wide(ok_or_validate(bayes_res(), "Press a button to calculate."), 80))
-  output$b_text <- renderUI({
-    b <- bayes_res()
-    if (is.null(b) || is_err(b)) return(NULL)
-    tagList(stale_note(b, "Bayesian results"), h6("Paragraph"), div(class = "methods-text", p(ss_write(b, outcome = txt_or_null(input$w_outcome), source = txt_or_null(input$w_source)))))
-  })
-  bp_res <- eventReactive(input$bp_run, {
-    safely(ss_bayes_precision("proportion", len = input$bp_len, level = input$bp_level, criterion = input$bp_crit, prior = c(input$bp_a, input$bp_b)))
-  })
-  output$bp_print <- renderPrint({
-    if (!isTruthy(input$bp_run)) return(cat("Set the interval and prior, then press Calculate."))
-    r <- bp_res()
-    if (is_err(r)) cat(r$msg) else print(r)
-  })
-
   # Compare designs --------------------------------------------------------------------------------
-  # Two comparisons work on the Calculate page's design, so they appear only when it suits them
+  # Only the comparisons that fit the design on the Calculate page are shown; with none, the page stays empty.
+  # Cohort or case-control goes with those two designs; the others work on a sample size calculation:
+  # individual or cluster randomisation and cluster size for a binary or continuous trial, the allocation
+  # ratio for any two-group design.
+  cmp_fit <- reactive({
+    by_n <- identical(input$solve, "n")
+    c(cd = input$fun %in% c("ss_cohort", "ss_casecontrol"),
+      ic = by_n && input$fun %in% cluster_funs,
+      or = by_n && "ratio" %in% names(spec()$inputs),
+      os = by_n && input$fun %in% cluster_funs)
+  })
+  output$cmp_any <- reactive(any(cmp_fit()))
+  outputOptions(output, "cmp_any", suspendWhenHidden = FALSE)
+  output$cmp_none <- renderUI({
+    if (any(cmp_fit())) return(NULL)
+    p(class = "small text-muted", "No design comparison applies to the design on the Calculate page.")
+  })
   observe({
-    if (input$fun %in% cluster_funs) nav_show("cmp_tabs", "ic") else nav_hide("cmp_tabs", "ic")
-    if ("ratio" %in% names(spec()$inputs)) nav_show("cmp_tabs", "or") else nav_hide("cmp_tabs", "or")
+    fit <- cmp_fit()
+    for (tab in names(fit)) if (fit[[tab]]) nav_show("cmp_tabs", tab) else nav_hide("cmp_tabs", tab)
+    # a hidden tab can stay selected, so move to the first comparison that applies
+    if (any(fit) && !isTRUE(fit[isolate(input$cmp_tabs) %||% ""])) nav_select("cmp_tabs", names(fit)[fit][1])
   })
   cd <- eventReactive(input$cd_run, {
     ks <- parse_values(input$cd_k)
@@ -869,19 +801,17 @@ server <- function(input, output, session) {
   })
   # Offer to include only the analyses that have been run on the current design
   output$r_include_ui <- renderUI({
-    ch <- c("Scenarios" = "sc", "Uncertainty analysis" = "unc", "Assurance" = "bayes")
-    ok <- c(sc = fresh(sc_res()), unc = fresh(unc_res()),
-            bayes = fresh(bayes_res()) && inherits(bayes_res(), c("ss_assurance", "ss_bayes_n")))
+    ch <- c("Scenarios" = "sc", "Uncertainty analysis" = "unc")
+    ok <- c(sc = fresh(sc_res()), unc = fresh(unc_res()))
     ch <- ch[ok[ch]]
-    if (!length(ch)) return(p(class = "small text-muted", "Scenarios, uncertainty and assurance results will be offered here once you run them."))
+    if (!length(ch)) return(p(class = "small text-muted", "Scenarios and uncertainty results will be offered here once you run them."))
     prev <- isolate(input$r_include)
     checkboxGroupInput("r_include", "Include", ch, selected = if (length(intersect(prev, ch))) intersect(prev, ch) else ch, inline = TRUE)
   })
   report_extras <- function() {
     inc <- input$r_include
     list(scenarios = if ("sc" %in% inc && fresh(sc_res())) sc_res(),
-         uncertainty = if ("unc" %in% inc && fresh(unc_res())) unc_res(),
-         assurance = if ("bayes" %in% inc && fresh(bayes_res()) && inherits(bayes_res(), c("ss_assurance", "ss_bayes_n"))) bayes_res())
+         uncertainty = if ("unc" %in% inc && fresh(unc_res())) unc_res())
   }
   writer_args <- function() list(outcome = txt_or_null(input$w_outcome), population = w_val("population", "w_population"),
                                  groups = w_groups(), exposure = w_val("exposure", "w_exposure"), source = txt_or_null(input$w_source),

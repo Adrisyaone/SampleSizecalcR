@@ -262,19 +262,6 @@ copy_button <- function(target, label = "Copy") {
               onclick = sprintf("appCopy('%s')", target), shiny::icon("copy"), label)
 }
 
-effect_label <- function(arg) {
-  switch(arg, delta = "difference in means", p_treatment = "proportion in the intervention arm",
-         p2 = "proportion in group 2", or = "odds ratio", rr = "relative risk", hr = "hazard ratio",
-         mua = "anticipated mean", pa = "anticipated proportion", lambdaa = "anticipated rate",
-         lambda2 = "rate in group 2", arg)
-}
-
-prior_for <- function(arg, mean, sd) {
-  if (arg %in% c("p_treatment", "p2", "pa")) return(dist_normal(mean, sd, lower = 0.0001, upper = 0.9999))
-  if (arg %in% c("or", "rr", "hr", "lambdaa", "lambda2")) return(dist_normal(mean, sd, lower = 0.0001))
-  dist_normal(mean, sd)
-}
-
 make_dist <- function(type, pars, shape = "normal") {
   p <- parse_values(pars)
   if (is.null(p) || !is.numeric(p)) stop("Enter the distribution's numbers, separated by commas.")

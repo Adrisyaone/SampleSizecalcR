@@ -69,7 +69,8 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
     "## Assumptions", "",
     chunk("knitr::kable(do.call(ss_assumptions, c(list(x), wa(ss_assumptions))), col.names = c('Assumption', 'Value', 'Source', 'Justification'))"),
     "## Formula and calculation steps", "",
-    chunk("cat(paste0('    ', x$formula), sep = '\\n')", "results = 'asis'"),
+    chunk(c("fm <- SampleSizeCalcR:::.formula_markdown(x)",
+            "if (length(fm)) cat(fm, sep = '\\n') else cat(paste0('    ', x$formula), sep = '\\n')"), "results = 'asis'"),
     chunk("if (!is.null(x$steps) && nrow(x$steps)) knitr::kable(x$steps, col.names = c('Step', 'Value'))"),
     "## Adjustments", "",
     chunk(c("if (length(x$adjustments)) {",
@@ -100,7 +101,11 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
   writeLines(unlist(rmd), file.path(work, "report.Rmd"))
   out_dir <- dirname(normalizePath(file, mustWork = FALSE))
   if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
-  res <- rmarkdown::render(file.path(work, "report.Rmd"), output_format = fmt,
+  # HTML equations as MathML: they display in any current browser, with no internet connection
+  out_fmt <- if (fmt == "html_document") {
+    tryCatch(rmarkdown::html_document(math_method = "mathml"), error = function(e) fmt)
+  } else fmt
+  res <- rmarkdown::render(file.path(work, "report.Rmd"), output_format = out_fmt,
                            output_file = basename(file), output_dir = out_dir,
                            intermediates_dir = work, knit_root_dir = work,
                            quiet = TRUE, envir = new.env())

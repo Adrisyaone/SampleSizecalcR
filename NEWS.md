@@ -1,3 +1,32 @@
+# SampleSizeCalcR (development version)
+
+## App
+
+* The Bayesian page is removed from the app. `ss_assurance()`,
+  `ss_bayes_n()` and `ss_bayes_precision()` are still in the package.
+* Compare designs shows only the comparisons that fit the design on the
+  Calculate page: cohort against case-control for a cohort or case-control
+  design; individual against cluster randomisation and the cheapest cluster
+  size for a binary or continuous trial; the cheapest allocation ratio for a
+  two-group design. All but the first need the sample size to be the result
+  solved for. When none fits, the page shows only a one-line note.
+* The title at the top left reads "SampleSizeCalc".
+* The About page has a "How to use this package" link. It opens the complete
+  guide (`vignettes/SampleSizeCalcR.qmd`), rendered into one HTML file that
+  ships with the app. `dev/build-guide.R` renders it again after the guide
+  changes.
+
+## Reports
+
+* `ss_report()` shows the formula as equations, as the app's *Formula and
+  source* tab does: MathML in HTML (it displays with no internet connection)
+  and native equations in Word. The symbol key and the linked source follow
+  each formula.
+
+## Documentation
+
+* The complete guide no longer covers Bayesian planning.
+
 # SampleSizeCalcR 1.0.0
 
 ## Superiority by a margin

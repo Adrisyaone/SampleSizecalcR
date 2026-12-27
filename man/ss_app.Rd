@@ -28,10 +28,13 @@ power curve, step-by-step working, formula variants and reviewer checks.
 recruitment, time and budget limits, heatmaps and power curves, export.
 \item \strong{Uncertainty}: ranges or published confidence intervals for the
 assumptions, tornado chart and the chance the planned n is enough.
-\item \strong{Bayesian}: assurance, assurance-based sample size, and Bayesian
-precision (ACC, ALC, WOC) for a proportion.
-\item \strong{Compare designs}: cohort against case-control, individual against
-cluster randomisation, cheapest allocation ratio and cluster size.
+\item \strong{Compare designs}: only the comparisons that fit the design on the
+Calculate page: cohort against case-control (for a cohort or case-control
+design), individual against cluster randomisation and the cheapest
+cluster size (for a binary or continuous trial solved for the sample
+size), and the cheapest allocation ratio (for a two-group design solved
+for the sample size). When none fits, the page shows only a one-line
+note.
 \item \strong{Write up}: the methods paragraph (with sensitivity and uncertainty
 sentences), the CONSORT/SPIRIT/STROBE checklist, assumptions and
 references.
@@ -39,7 +42,7 @@ references.
 and saving or loading the assumptions as JSON.
 }
 
-Results on the Scenarios, Uncertainty and Bayesian pages are tied to the
+Results on the Scenarios and Uncertainty pages are tied to the
 design they were run on; if the design changes they are flagged and left
 out of the paragraph and report until they are run again.
 
