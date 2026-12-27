@@ -109,7 +109,7 @@ test_that("scenarios and uncertainty feed the paragraph only while the design is
   })
 })
 
-test_that("design comparison, downloads and loading work in the app", {
+test_that("saving and loading the assumptions work in the app", {
   skip_on_cran()
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
@@ -117,9 +117,6 @@ test_that("design comparison, downloads and loading work in the app", {
   app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
   shiny::testServer(app, {
     do.call(session$setInputs, app_inputs("ss_rct_binary"))
-    session$setInputs(cd_rr = 2, cd_r0 = 0.05, cd_e = 0.2, cd_k = "1, 2", cd_power = 0.8, cd_alpha = 0.05,
-                      cd_c_cohort = 50, cd_c_case = 150, cd_c_ctrl = 60, cd_budget = NA, cd_run = 1)
-    expect_s3_class(cd(), "ss_design_comparison")
     j <- output$save_json
     expect_true(file.exists(j))
     tmp <- tempfile(fileext = ".json")
@@ -304,33 +301,16 @@ test_that("the app calculates and writes up superiority by a margin", {
   })
 })
 
-test_that("the app has no Bayesian page, and Compare designs shows only the comparisons that fit", {
+test_that("the app has no Bayesian or Compare designs page", {
   skip_on_cran()
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
+  app_src <- readLines(system.file("app", "app.R", package = "SampleSizeCalcR"), warn = FALSE)
+  expect_false(any(grepl("page_bayes|page_cmp|nav_panel\\(\"(Bayesian|Compare designs)\"", app_src)))
   app <- shiny::shinyAppDir(system.file("app", package = "SampleSizeCalcR"))
   shiny::testServer(app, {
     expect_false(exists("bayes_res", inherits = FALSE))
-    fit <- function() names(which(cmp_fit()))
-    # a binary trial solved for n: cluster, allocation ratio and cluster size
-    do.call(session$setInputs, app_inputs("ss_rct_binary"))
-    expect_setequal(fit(), c("ic", "or", "os"))
-    expect_true(any(cmp_fit()))
-    # solved for power: none of them, and the page says so
-    session$setInputs(solve = "power")
-    expect_length(fit(), 0)
-    expect_false(any(cmp_fit()))
-    expect_match(output$cmp_none$html, "No design comparison applies")
-    # a cohort study: cohort or case-control, and the allocation ratio
-    do.call(session$setInputs, app_inputs("ss_cohort"))
-    expect_setequal(fit(), c("cd", "or"))
-    expect_null(output$cmp_none$html %||% NULL)
-    # a case-control study
-    do.call(session$setInputs, app_inputs("ss_casecontrol"))
-    expect_setequal(fit(), c("cd", "or"))
-    # a one-group survey: nothing to compare
-    do.call(session$setInputs, app_inputs("ss_prevalence"))
-    expect_length(fit(), 0)
+    expect_false(exists("cmp_fit", inherits = FALSE))
   })
 })
 
@@ -341,4 +321,13 @@ test_that("the About page links to the package guide rendered from the QMD", {
   app_src <- readLines(system.file("app", "app.R", package = "SampleSizeCalcR"), warn = FALSE)
   expect_true(any(grepl('href = "how-to-use.html"', app_src, fixed = TRUE)))
   expect_true(any(grepl("How to use this package", app_src, fixed = TRUE)))
+})
+
+test_that("the About page shows the developer with a photo", {
+  expect_true(file.exists(system.file("app", "www", "developer.jpg", package = "SampleSizeCalcR")))
+  app_src <- readLines(system.file("app", "app.R", package = "SampleSizeCalcR"), warn = FALSE)
+  expect_true(any(grepl('src = "developer.jpg"', app_src, fixed = TRUE)))
+  expect_true(any(grepl("https://www.linkedin.com/in/bdhikari/", app_src, fixed = TRUE)))
+  css <- readLines(system.file("app", "www", "styles.css", package = "SampleSizeCalcR"), warn = FALSE)
+  expect_true(any(grepl(".dev-card", css, fixed = TRUE)))
 })

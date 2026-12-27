@@ -53,3 +53,22 @@ table.dataTable td { vertical-align: top; }
 .formula-block { margin-bottom: 1.25rem; }
 .formula-block h6 { font-weight: 600; margin-bottom: .25rem; }
 .formula-block ul { margin-bottom: .25rem; }
+
+/* About page: the developer, with photo */
+.dev-card { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.5rem; padding: 1.1rem 1.35rem;
+  background: linear-gradient(135deg, #EAF2FB 0%, #FFFFFF 75%); border: 1px solid #D9E4F1; border-left: 4px solid #2F6DB3;
+  border-radius: 0.9rem; box-shadow: 0 6px 18px rgba(31, 59, 92, 0.09); }
+.dev-photo { width: 108px; height: 108px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; padding: 3px;
+  background: linear-gradient(135deg, #1F3B5C, #2F6DB3 55%, #7FB2E5); box-shadow: 0 4px 12px rgba(31, 59, 92, 0.28); }
+.dev-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #2F6DB3; }
+.dev-name { font-size: 1.4rem; font-weight: 700; color: #1F3B5C; line-height: 1.2; }
+.dev-role { color: #4A5868; margin: 0.1rem 0 0.6rem; }
+.dev-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.dev-link { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.28rem 0.75rem; border-radius: 999px;
+  background: #fff; border: 1px solid #D2DEEC; color: #1F3B5C; font-size: 0.85rem; text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+.dev-link:hover, .dev-link:focus { background: #1F3B5C; border-color: #1F3B5C; color: #fff; }
+@media (max-width: 575.98px) {
+  .dev-card { flex-direction: column; text-align: center; }
+  .dev-links { justify-content: center; }
+}

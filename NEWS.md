@@ -2,15 +2,16 @@
 
 ## App
 
-* The Bayesian page is removed from the app. `ss_assurance()`,
-  `ss_bayes_n()` and `ss_bayes_precision()` are still in the package.
-* Compare designs shows only the comparisons that fit the design on the
-  Calculate page: cohort against case-control for a cohort or case-control
-  design; individual against cluster randomisation and the cheapest cluster
-  size for a binary or continuous trial; the cheapest allocation ratio for a
-  two-group design. All but the first need the sample size to be the result
-  solved for. When none fits, the page shows only a one-line note.
+* The Bayesian and Compare designs pages are removed from the app. Their
+  functions are still in the package: `ss_assurance()`, `ss_bayes_n()` and
+  `ss_bayes_precision()`; `ss_candidates()`, `ss_compare_designs()`,
+  `ss_optimal_ratio()` and `ss_optimal_cluster()`.
 * The title at the top left reads "SampleSizeCalc".
+* Lighter and faster: results update once typing pauses instead of at every
+  keystroke; the power curve and the formula variants are cached by design;
+  MathJax loads only when the *Formula and source* tab is first opened; and
+  publishing to shinyapps.io no longer installs flextable and its 30-odd
+  dependencies, which the app never used.
 * The About page has a "How to use this package" link. It opens the complete
   guide (`vignettes/SampleSizeCalcR.qmd`), rendered into one HTML file that
   ships with the app. `dev/build-guide.R` renders it again after the guide

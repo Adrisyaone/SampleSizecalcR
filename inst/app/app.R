@@ -95,7 +95,8 @@ page_calc <- nav_panel("Calculate", value = "calc", icon = icon("calculator"),
     card(card_header("Result"), verbatimTextOutput("result")),
     navset_card_tab(
       nav_panel("Power or precision curve", plotOutput("curve", height = "340px")),
-      nav_panel("Formula and source", withMathJax(uiOutput("formula_ui"))),
+      # MathJax loads when this tab is first opened: formula_ui calls withMathJax() itself
+      nav_panel("Formula and source", uiOutput("formula_ui")),
       nav_panel("Step by step", verbatimTextOutput("explain")),
       nav_panel("Formula variants", p(class = "text-muted small", "The same design under every available formula, so you can see how much the choice matters."), verbatimTextOutput("methods_cmp")),
       nav_panel("Reviewer checks", uiOutput("checks"))
@@ -159,54 +160,6 @@ page_unc <- nav_panel("Uncertainty", value = "unc", icon = icon("wave-square"),
   )
 )
 
-page_cmp <- nav_panel("Compare designs", value = "cmp", icon = icon("scale-balanced"),
-  uiOutput("cmp_none"),
-  conditionalPanel("output.cmp_any",
-  navset_card_tab(id = "cmp_tabs",
-    nav_panel("Cohort or case-control", value = "cd",
-      layout_columns(col_widths = c(4, 8),
-        div(
-          numericInput("cd_rr", "Relative risk to detect", 2, min = 0.01, step = 0.1),
-          numericInput("cd_r0", "Risk among the unexposed", 0.05, min = 0.0001, max = 0.9, step = 0.01),
-          numericInput("cd_e", "Proportion of the population exposed", 0.2, min = 0.01, max = 0.99, step = 0.05),
-          textInput("cd_k", "Controls per case to compare", "1, 2, 4"),
-          layout_columns(fill = FALSE, col_widths = c(6, 6),
-            numericInput("cd_power", "Power", 0.8, min = 0.5, max = 0.99, step = 0.05),
-            numericInput("cd_alpha", "Alpha", 0.05, min = 0.001, max = 0.2, step = 0.01),
-            numericInput("cd_c_cohort", "Cost per cohort member", 50, min = 0),
-            numericInput("cd_c_case", "Cost per case", 150, min = 0),
-            numericInput("cd_c_ctrl", "Cost per control", 60, min = 0),
-            numericInput("cd_budget", "Budget (optional)", 60000, min = 0)),
-          actionButton("cd_run", "Compare", class = "btn-primary")),
-        div(verbatimTextOutput("cd_print"), plotOutput("cd_plot", height = "300px")))),
-    nav_panel("Individual or cluster", value = "ic",
-      layout_columns(col_widths = c(4, 8),
-        div(p(class = "small text-muted", "Uses the trial on the Calculate page (binary or continuous outcome)."),
-          numericInput("ic_m", "Cluster size", 20, min = 2),
-          numericInput("ic_icc", "ICC", 0.03, min = 0, max = 1, step = 0.005),
-          numericInput("ic_c_ind", "Cost per participant, individual randomisation", 300, min = 0),
-          numericInput("ic_c_cl_p", "Cost per participant, cluster randomisation", 80, min = 0),
-          numericInput("ic_c_cl", "Cost per cluster", 1500, min = 0),
-          numericInput("ic_budget", "Budget (optional)", 150000, min = 0),
-          actionButton("ic_run", "Compare", class = "btn-primary")),
-        verbatimTextOutput("ic_print"))),
-    nav_panel("Allocation ratio", value = "or",
-      layout_columns(col_widths = c(4, 8),
-        div(p(class = "small text-muted", "Uses the two-group design on the Calculate page."),
-          numericInput("or_c1", "Cost per participant, first group", 400, min = 0),
-          numericInput("or_c2", "Cost per participant, second group", 100, min = 0),
-          actionButton("or_run", "Find the cheapest ratio", class = "btn-primary")),
-        verbatimTextOutput("or_print"))),
-    nav_panel("Cluster size", value = "os",
-      layout_columns(col_widths = c(4, 8),
-        div(numericInput("os_icc", "ICC", 0.05, min = 0.0001, max = 1, step = 0.005),
-          numericInput("os_cc", "Cost of adding a cluster", 2000, min = 0),
-          numericInput("os_cp", "Cost of adding a participant", 50, min = 0),
-          actionButton("os_run", "Find the cheapest cluster size", class = "btn-primary")),
-        verbatimTextOutput("os_print")))
-  ))
-)
-
 page_write <- nav_panel("Write up", value = "write", icon = icon("pen-nib"),
   layout_sidebar(fillable = FALSE,
     sidebar = sidebar(width = 370, open = "always",
@@ -265,17 +218,26 @@ page_about <- nav_panel("About", value = "about", icon = icon("circle-info"),
     card(card_header("About SampleSizeCalcR"),
       # the package guide (vignettes/SampleSizeCalcR.qmd), rendered by dev/build-guide.R into www/
       p(icon("book-open"), " ", tags$a(href = "how-to-use.html", target = "_blank", rel = "noopener",
-                                       tags$b("How to use this package")),
-        tags$span(class = "small text-muted", " (the complete guide; opens in a new tab)")),
+                                       tags$b("How to use this package"))),
       p("Every design solves for the sample size, the power, or the smallest detectable effect. Adjustments (finite population, design effect, non-response, dropout) are applied in a fixed order and recorded for the methods text."),
       p("Formula variants are explicit: the default matches epiR and power.prop.test; the WHO variant reproduces the manual's tables; continuity-corrected, arcsine and exact versions are available."),
       p("Validation: all 23 WHO worked examples, every example in the Biostatistics with R chapter, cross-checks against stats::power.prop.test, power.t.test, epiR and pwr, and simulation."),
       verbatimTextOutput("about_version"),
       h6("How to cite"), verbatimTextOutput("about_cite"),
-      h6("Developer"),
-      p(class = "mb-1", tags$b("Bikram Adhikari"), br(), "PhD candidate, University of Memphis"),
-      p(icon("envelope"), " ", tags$a(href = "mailto:bikram.adhikariadhitya@gmail.com", "bikram.adhikariadhitya@gmail.com"), br(),
-        icon("github"), " ", tags$a(href = "https://github.com/Adrisyaone", target = "_blank", "github.com/Adrisyaone"))))
+      # Developer: photo (www/developer.jpg), name, role and links, styled in styles.css
+      div(class = "dev-card",
+        tags$img(src = "developer.jpg", class = "dev-photo", alt = "Bikram Adhikari"),
+        div(class = "dev-info",
+          div(class = "dev-label", "Developer"),
+          div(class = "dev-name", "Bikram Adhikari"),
+          div(class = "dev-role", "PhD candidate, University of Memphis"),
+          div(class = "dev-links",
+            tags$a(class = "dev-link", href = "mailto:bikram.adhikariadhitya@gmail.com", icon("envelope"),
+                   "bikram.adhikariadhitya@gmail.com"),
+            tags$a(class = "dev-link", href = "https://github.com/Adrisyaone", target = "_blank", rel = "noopener",
+                   icon("github"), "github.com/Adrisyaone"),
+            tags$a(class = "dev-link", href = "https://www.linkedin.com/in/bdhikari/", target = "_blank", rel = "noopener",
+                   icon("linkedin"), "linkedin.com/in/bdhikari"))))))
 )
 
 # bslib 0.9 moved the navbar colours into navbar_options(); older versions take them directly
@@ -287,7 +249,7 @@ ui <- do.call(page_navbar, c(navbar_args, list(
   title = tags$span(tags$b("SampleSizeCalc")),
   window_title = "SampleSizeCalcR: sample size and power",
   header = tags$head(tags$link(rel = "icon", href = "data:,"), tags$link(rel = "stylesheet", href = "styles.css"), tags$script(HTML(js))),
-  page_start, page_calc, page_scen, page_unc, page_cmp, page_write, page_report,
+  page_start, page_calc, page_scen, page_unc, page_write, page_report,
   nav_spacer(), page_about
 )))
 
@@ -461,7 +423,7 @@ server <- function(input, output, session) {
     a
   })
 
-  current <- reactive({
+  current_now <- reactive({
     a <- safely(args())
     if (is_err(a)) return(a)
     req(length(a) > 0)
@@ -482,8 +444,16 @@ server <- function(input, output, session) {
                               cv = input$cl_cv %||% 0, clusters = if (blank(input$cl_k)) NULL else input$cl_k)
         }
       }
-      x
+      stamp(x)   # carries its design signature, the cache key of the outputs below
     })
+  })
+
+  # Recalculate once typing pauses, not at every keystroke (tests drive the inputs directly)
+  current <- if (inherits(session, "MockShinySession")) current_now else debounce(current_now, 400)
+  # The cache key comes from the (debounced) result itself, so a cached output always matches it
+  current_key <- reactive({
+    x <- current()
+    if (is.null(x) || is_err(x)) "none" else attr(x, "sig") %||% "none"
   })
 
   output$valueboxes <- renderUI({
@@ -502,17 +472,18 @@ server <- function(input, output, session) {
       third)
   })
   output$result <- renderPrint(print(ok_or_validate(current())))
+  # The curve and the formula variants depend only on the design: cache them by it
   output$curve <- renderPlot({
     x <- ok_or_validate(current())
     p <- safely(plot(if (x$family == "cluster") x$extra$base else x))
     shiny::validate(shiny::need(!is_err(p), "No curve for this design."))
     p
-  }, res = 96)
+  }, res = 96) |> bindCache(current_key())
   output$explain <- renderPrint(ss_explain(ok_or_validate(current())))
   output$methods_cmp <- renderPrint({
     m <- safely(ss_compare_methods(ok_or_validate(current())))
     if (is_err(m)) cat(m$msg) else wide(m)
-  })
+  }) |> bindCache(current_key())
   output$checks <- renderUI({
     x <- ok_or_validate(current())
     ck <- ss_check(x, source = txt_or_null(input$w_source), margin_justification = w_val("margin", "w_margin"))
@@ -671,64 +642,6 @@ server <- function(input, output, session) {
     plot(u, "power")
   }, res = 96)
   output$u_print <- renderPrint(wide(u_ok()))
-
-  # Compare designs --------------------------------------------------------------------------------
-  # Only the comparisons that fit the design on the Calculate page are shown; with none, the page stays empty.
-  # Cohort or case-control goes with those two designs; the others work on a sample size calculation:
-  # individual or cluster randomisation and cluster size for a binary or continuous trial, the allocation
-  # ratio for any two-group design.
-  cmp_fit <- reactive({
-    by_n <- identical(input$solve, "n")
-    c(cd = input$fun %in% c("ss_cohort", "ss_casecontrol"),
-      ic = by_n && input$fun %in% cluster_funs,
-      or = by_n && "ratio" %in% names(spec()$inputs),
-      os = by_n && input$fun %in% cluster_funs)
-  })
-  output$cmp_any <- reactive(any(cmp_fit()))
-  outputOptions(output, "cmp_any", suspendWhenHidden = FALSE)
-  output$cmp_none <- renderUI({
-    if (any(cmp_fit())) return(NULL)
-    p(class = "small text-muted", "No design comparison applies to the design on the Calculate page.")
-  })
-  observe({
-    fit <- cmp_fit()
-    for (tab in names(fit)) if (fit[[tab]]) nav_show("cmp_tabs", tab) else nav_hide("cmp_tabs", tab)
-    # a hidden tab can stay selected, so move to the first comparison that applies
-    if (any(fit) && !isTRUE(fit[isolate(input$cmp_tabs) %||% ""])) nav_select("cmp_tabs", names(fit)[fit][1])
-  })
-  cd <- eventReactive(input$cd_run, {
-    ks <- parse_values(input$cd_k)
-    cand <- safely(ss_candidates(rr = input$cd_rr, risk_unexposed = input$cd_r0, exposure_prevalence = input$cd_e,
-                                 controls_per_case = ks, alpha = input$cd_alpha, power = input$cd_power))
-    if (is_err(cand)) return(cand)
-    costs <- lapply(names(cand), function(nm) if (grepl("^Cohort", nm)) ss_costs(per_participant = input$cd_c_cohort) else ss_costs(per_case = input$cd_c_case, per_control = input$cd_c_ctrl))
-    names(costs) <- names(cand)
-    safely(ss_compare_designs(cand, costs = costs, budget = if (blank(input$cd_budget)) NULL else input$cd_budget))
-  })
-  output$cd_print <- renderPrint(wide(ok_or_validate(cd(), "Set the inputs and press Compare.")))
-  output$cd_plot <- renderPlot(plot(ok_or_validate(cd(), "")), res = 96)
-  ic <- eventReactive(input$ic_run, {
-    x <- current()
-    if (is.null(x) || is_err(x) || !x$family %in% c("rct_binary", "rct_continuous", "cluster")) return(calc_error("Set up a binary or continuous trial on the Calculate page."))
-    b <- if (x$family == "cluster") x$extra$base else x
-    safely(ss_compare_designs(Individual = b, Cluster = ss_rct_cluster(b, cluster_size = input$ic_m, icc = input$ic_icc),
-      costs = list(Individual = ss_costs(per_participant = input$ic_c_ind), Cluster = ss_costs(per_participant = input$ic_c_cl_p, per_cluster = input$ic_c_cl)),
-      budget = if (blank(input$ic_budget)) NULL else input$ic_budget))
-  })
-  output$ic_print <- renderPrint(wide(ok_or_validate(ic(), "Press Compare.")))
-  orr <- eventReactive(input$or_run, {
-    x <- current()
-    if (is.null(x) || is_err(x)) return(x)
-    b <- if (x$family == "cluster") x$extra$base else x
-    safely(ss_optimal_ratio(b, costs = c(input$or_c1, input$or_c2)))
-  })
-  output$or_print <- renderPrint(wide(ok_or_validate(orr(), "Press the button.")))
-  osz <- eventReactive(input$os_run, {
-    x <- current()
-    b <- if (!is.null(x) && !is_err(x) && x$family %in% c("rct_binary", "rct_continuous", "cluster")) (if (x$family == "cluster") x$extra$base else x) else NULL
-    safely(ss_optimal_cluster(icc = input$os_icc, cost_cluster = input$os_cc, cost_person = input$os_cp, x = b))
-  })
-  output$os_print <- renderPrint(wide(ok_or_validate(osz(), "Press the button.")))
 
   # Write up -----------------------------------------------------------------------------------------
   w_uses <- reactive({

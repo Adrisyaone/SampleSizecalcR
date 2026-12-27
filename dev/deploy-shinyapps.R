@@ -22,8 +22,7 @@ stopifnot("Run this from the package folder (open SampleSizeR.Rproj first)" =
 # 1. Packages the app needs. rsconnect records the versions installed on this computer
 #    and shinyapps.io installs the same ones, so each must be installed here first.
 need <- c("rsconnect", "pkgload", "shiny", "bslib", "DT", "ggplot2",      # always used
-          "rmarkdown", "knitr", "jsonlite", "yaml", "writexl",          # report and downloads
-          "flextable")                                                  # Word tables in the report
+          "rmarkdown", "knitr", "jsonlite", "yaml", "writexl")          # report and downloads
 miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss)) {
   message("Installing: ", paste(miss, collapse = ", "))
@@ -33,15 +32,18 @@ if (!nrow(rsconnect::accounts()))
   stop("No shinyapps.io account is set up yet: see 'One-time setup' at the top of this file.", call. = FALSE)
 
 # 2. Build the bundle: the app, plus the package source in pkg/
+#    Start from an empty bundle, keeping only rsconnect/ (the record of where the app is
+#    published), and overwrite on copy, so no file from an earlier build can be left behind.
 bundle <- file.path("deploy", app_name)
-unlink(bundle, recursive = TRUE)
-dir.create(bundle, recursive = TRUE)
-file.copy(list.files("inst/app", full.names = TRUE, all.files = FALSE), bundle, recursive = TRUE)
+old <- setdiff(list.files(bundle, all.files = TRUE, no.. = TRUE), "rsconnect")
+unlink(file.path(bundle, old), recursive = TRUE)
+dir.create(bundle, recursive = TRUE, showWarnings = FALSE)
+file.copy(list.files("inst/app", full.names = TRUE, all.files = FALSE), bundle, recursive = TRUE, overwrite = TRUE)
 pkg <- file.path(bundle, "pkg")
-dir.create(file.path(pkg, "inst"), recursive = TRUE)
-file.copy(c("DESCRIPTION", "NAMESPACE", "LICENSE"), pkg)
-file.copy("R", pkg, recursive = TRUE)
-file.copy(file.path("inst", c("templates", "CITATION")), file.path(pkg, "inst"), recursive = TRUE)
+dir.create(file.path(pkg, "inst"), recursive = TRUE, showWarnings = FALSE)
+file.copy(c("DESCRIPTION", "NAMESPACE", "LICENSE"), pkg, overwrite = TRUE)
+file.copy("R", pkg, recursive = TRUE, overwrite = TRUE)
+file.copy(file.path("inst", c("templates", "CITATION")), file.path(pkg, "inst"), recursive = TRUE, overwrite = TRUE)
 
 # 3. Publish
 rsconnect::deployApp(

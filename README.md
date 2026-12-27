@@ -71,7 +71,6 @@ one page. Nine shorter guides cover single topics (`vignette(package = "SampleSi
 `ss_app()` opens a point-and-click version of the whole workflow (needs
 shiny and bslib). Pages: **Start** (design assistant), **Calculate**,
 **Scenarios** (with recruitment, time and budget limits), **Uncertainty**,
-**Compare designs** (only the comparisons that fit the design on the Calculate page),
 **Write up** (paragraph, checklist, references), **Report & code** (R code,
 HTML/Word report, zip bundle, save/load JSON) and **About**. The Calculate
 page's *Formula and source* tab shows the formula behind every result.

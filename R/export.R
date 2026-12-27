@@ -71,9 +71,13 @@ ss_export <- function(x, file) {
     if (!requireNamespace("writexl", quietly = TRUE)) stop("Install writexl to write .xlsx files.", call. = FALSE)
     writexl::write_xlsx(df, file)
   } else if (ext == "docx") {
-    if (!requireNamespace("flextable", quietly = TRUE)) stop("Install flextable to write .docx files.", call. = FALSE)
-    ft <- flextable::autofit(flextable::flextable(df))
-    flextable::save_as_docx(ft, path = file)
+    # flextable is named through a variable so that a deployed app's dependency scan does not
+    # install it (and its 30-odd dependencies): the app never writes .docx tables
+    ft_pkg <- "flextable"
+    if (!requireNamespace(ft_pkg, quietly = TRUE)) stop("Install flextable to write .docx files.", call. = FALSE)
+    ft <- getExportedValue(ft_pkg, "flextable")(df)
+    ft <- getExportedValue(ft_pkg, "autofit")(ft)
+    getExportedValue(ft_pkg, "save_as_docx")(ft, path = file)
   } else stop("Use a .csv, .xlsx or .docx file.", call. = FALSE)
   invisible(file)
 }
