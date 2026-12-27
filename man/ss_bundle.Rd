@@ -9,8 +9,7 @@ ss_bundle(
   file = "SampleSizeCalcR_bundle.zip",
   ...,
   scenarios = NULL,
-  uncertainty = NULL,
-  assurance = NULL
+  uncertainty = NULL
 )
 }
 \arguments{
@@ -20,7 +19,7 @@ ss_bundle(
 
 \item{...}{Passed to \code{\link[=ss_report]{ss_report()}}.}
 
-\item{scenarios, uncertainty, assurance}{Passed to \code{\link[=ss_report]{ss_report()}}; scenarios
+\item{scenarios, uncertainty}{Passed to \code{\link[=ss_report]{ss_report()}}; scenarios
 are also saved as CSV.}
 }
 \value{

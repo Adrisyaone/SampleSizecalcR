@@ -54,7 +54,6 @@ other function takes that object as input, so a plan grows step by step:
 | Adjust | `ss_adjust()`, `ss_rct_cluster()`, `deff_cluster()`, `fpc()` |
 | Explore | `ss_power_curve()`, `ss_scenarios()`, `ss_feasible()`, `ss_pick()` |
 | Allow for uncertainty | `dist_*()`, `ss_uncertainty()` |
-| Compare designs | `ss_costs()`, `ss_compare_designs()`, `ss_optimal_ratio()`, `ss_optimal_cluster()` |
 | Write up | `ss_write()`, `ss_checklist()`, `ss_assumptions()`, `ss_cite()` |
 | Reproduce and check | `ss_code()`, `ss_save()`, `ss_explain()`, `ss_check()`, `ss_audit()`, `ss_report()` |
 
@@ -698,32 +697,6 @@ The distributions are `dist_uniform()`, `dist_triangular()`, `dist_normal()`,
 dist_from_ci(estimate = 12, lower = 10, upper = 15, type = "lognormal")
 ```
 
-# Comparing designs under one budget
-
-`ss_candidates()` sets up cohort and case-control designs for the same question;
-`ss_costs()` gives each one's costs; `ss_compare_designs()` compares them, with
-the power each can reach within a budget:
-
-```{r}
-cand <- ss_candidates(rr = 2, risk_unexposed = 0.05, exposure_prevalence = 0.2)
-cmp <- ss_compare_designs(cand, costs = list(
-  "Cohort (population sample)"         = ss_costs(per_participant = 50),
-  "Cohort (1:1 exposed:unexposed)"     = ss_costs(per_participant = 80),
-  "Case-control (1 control per case)"  = ss_costs(per_case = 150, per_control = 60),
-  "Case-control (2 controls per case)" = ss_costs(per_case = 150, per_control = 60),
-  "Case-control (4 controls per case)" = ss_costs(per_case = 150, per_control = 60)),
-  budget = 60000)
-cmp
-```
-
-When one arm costs more, an unequal allocation can be cheaper; for cluster trials
-there is a cheapest cluster size [@raudenbush1997]:
-
-```{r}
-ss_optimal_ratio(ss_rct_continuous(delta = 5, sd = 12), costs = c(400, 100))
-ss_optimal_cluster(icc = 0.05, cost_cluster = 2000, cost_person = 50)
-```
-
 # Writing it up
 
 ## The methods paragraph
@@ -896,7 +869,6 @@ title_of <- function(f) {
   ""
 }
 ex <- getNamespaceExports("SampleSizeCalcR")
-ex <- setdiff(ex, c("ss_assurance", "ss_bayes_n", "ss_bayes_precision"))  # not covered in this guide
 ex <- ex[order(tolower(ex))]
 index <- data.frame(
   Function = paste0("`", ex, "()`"),
@@ -908,7 +880,10 @@ knitr::kable(index)
 
 # Further guides
 
-The package has eight shorter guides on single topics:
+The package has eight shorter guides on single topics. They are installed only
+when the package is installed with its vignettes, for example with
+`remotes::install_github("Adrisyaone/SampleSizecalcR", build_vignettes = TRUE)`;
+otherwise `vignette()` says they are not found.
 
 ```{r}
 #| eval: false
@@ -917,7 +892,7 @@ vignette("which-function", package = "SampleSizeCalcR")
 vignette("observational", package = "SampleSizeCalcR")
 vignette("rct", package = "SampleSizeCalcR")
 vignette("scenarios-and-feasibility", package = "SampleSizeCalcR")
-vignette("comparing-designs", package = "SampleSizeCalcR")
+vignette("uncertainty", package = "SampleSizeCalcR")
 vignette("writing-the-methods", package = "SampleSizeCalcR")
 vignette("who-manual-reproduced", package = "SampleSizeCalcR")
 ```

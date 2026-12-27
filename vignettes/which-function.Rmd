@@ -65,7 +65,6 @@ knitr::kable(ss_designs())
 | Adjust for population size, clustering, non-response, dropout | `ss_adjust()` |
 | Many scenarios, feasibility, charts | `ss_scenarios()`, `ss_feasible()`, `plot()`, `ss_pick()` |
 | Uncertain assumptions | `ss_uncertainty()` with `dist_uniform()`, `dist_from_ci()` |
-| Bayesian assurance | `ss_assurance()`, `ss_bayes_n()`, `ss_bayes_precision()` |
 | Cheapest design for a budget | `ss_compare_designs()`, `ss_candidates()`, `ss_optimal_ratio()`, `ss_optimal_cluster()` |
 | Methods paragraph, checklist, references | `ss_write()`, `ss_checklist()`, `ss_cite()`, `ss_assumptions()` |
 | Report and reproducibility | `ss_report()`, `ss_bundle()`, `ss_code()`, `ss_save()`, `ss_load()` |

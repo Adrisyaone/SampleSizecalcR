@@ -438,10 +438,6 @@ ss_write <- function(x, outcome = NULL, groups = NULL, exposure = NULL,
                      scenarios = NULL, uncertainty = NULL) {
   stage <- match.arg(stage)
   format <- match.arg(format)
-  if (inherits(x, c("ss_assurance", "ss_bayes_n"))) {
-    return(.write_bayes(x, outcome = outcome, groups = groups, exposure = exposure, population = population,
-                        source = source, stage = stage, format = format, software = software, citations = citations))
-  }
   if (inherits(x, "ss_scenarios")) {
     scenarios <- x
     if (is.null(chosen)) chosen <- ss_pick(x, quiet = TRUE)
@@ -587,40 +583,4 @@ print.ss_text <- function(x, ...) {
     return(.fill(tp$uncertainty, tok))
   }
   .fill(tp$uncertainty_precision, tok)
-}
-
-.write_bayes <- function(b, outcome, groups, exposure, population, source, stage, format, software, citations) {
-  tp <- .load_templates()
-  res <- if (inherits(b, "ss_bayes_n")) b$result else b
-  x <- res$design
-  ctx <- list(outcome = outcome, groups = groups, exposure = exposure, population = population,
-              source = source, stage = stage, citations = citations)
-  tk <- .tokens(x, ctx)
-  tok <- tk$tok
-  ref <- x$extra$n_ref %||% 1
-  nvec <- x$n_unadjusted / x$n_unadjusted[ref] * res$n
-  tok$n_groups <- .n_text(x, ss_round(nvec), tk$ctx, total = length(nvec) > 1)
-  tok$effect_name <- switch(res$effect, delta = "difference in means", p_treatment = "proportion in the intervention arm",
-                            p2 = "proportion in group 2", or = "odds ratio", rr = "relative risk", hr = "hazard ratio",
-                            mua = "mean", pa = "proportion", lambdaa = "rate", lambda2 = "rate in group 2", res$effect)
-  tok$prior <- .prior_label(res$prior)
-  tok$prior_src <- if (is.null(source)) " [source of the prior]" else paste0(" (based on ", if (is.list(source)) source[[1]] else source, ")")
-  tok$assurance <- .pct(res$assurance)
-  tok$power_assumed <- .pct(res$power_at_assumed)
-  tok$success_text <- if (res$success == "frequentist") "a statistically significant result in the favourable direction" else "success as defined below"
-  tok$ref <- if (citations) " (O'Hagan et al., 2005)" else ""
-  key <- if (inherits(b, "ss_bayes_n")) "bayes_n" else "bayes_assurance"
-  if (inherits(b, "ss_bayes_n")) {
-    tok$n_freq <- .fmt_int(b$n_frequentist)
-    tok$per_word <- if (length(x$n) > 1) x$group_word else "participants"
-    tok$power_freq <- .pct(x$power %||% x$target_power)
-  }
-  sentences <- .fill(tp[[key]], tok)
-  if (res$success == "posterior") {
-    sentences <- c(sentences, .fill(tp$bayes_posterior, list(threshold = .fmt_num(res$threshold, 3),
-      a_mean = .fmt_num(res$analysis_prior$mean, 3), a_sd = .fmt_num(res$analysis_prior$sd, 3), type1 = .fmt_pct(res$oc[["type1"]], 1))))
-  }
-  if (software) sentences <- c(sentences, .fill(tp$software, list(r_version = x$r_version, version = x$version)))
-  txt <- .format_text(paste(sentences, collapse = " "), format)
-  structure(txt, class = c("ss_text", "character"), format = format)
 }

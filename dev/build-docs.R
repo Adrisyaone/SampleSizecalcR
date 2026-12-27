@@ -147,7 +147,7 @@ overview <- paste0(
   "The formulas follow the WHO manual <em>Sample size determination in health studies</em> (Lwanga and Lemeshow, 1991), ",
   "and all 23 of its worked examples are reproduced (Appendix B).</p>",
   "<p>Every design function returns the same kind of result, an <code>ss</code> object. All other functions take ",
-  "that object: adjustments, scenarios, uncertainty and Bayesian planning, design comparison, the methods paragraph, ",
+  "that object: adjustments, scenarios, uncertainty, design comparison, the methods paragraph, ",
   "the reporting checklist, references, R code and reports. A typical session:</p>",
   "<pre class='code'>", esc(example_x), "\nx</pre>",
   "<pre class='output'>", esc(paste(utils::capture.output(print(x)), collapse = "\n")), "</pre>",

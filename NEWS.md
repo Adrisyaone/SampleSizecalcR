@@ -1,11 +1,17 @@
 # SampleSizeCalcR (development version)
 
+## Breaking changes
+
+* Bayesian planning is removed from the package: `ss_assurance()`,
+  `ss_bayes_n()` and `ss_bayes_precision()` are gone, with the `assurance`
+  argument of `ss_report()` and `ss_bundle()` and the assurance sentences of
+  `ss_write()`. Use `ss_uncertainty()` to allow for uncertain assumptions.
+
 ## App
 
-* The Bayesian and Compare designs pages are removed from the app. Their
-  functions are still in the package: `ss_assurance()`, `ss_bayes_n()` and
-  `ss_bayes_precision()`; `ss_candidates()`, `ss_compare_designs()`,
-  `ss_optimal_ratio()` and `ss_optimal_cluster()`.
+* The Bayesian and Compare designs pages are removed from the app. The
+  design comparison functions are still in the package: `ss_candidates()`,
+  `ss_compare_designs()`, `ss_optimal_ratio()` and `ss_optimal_cluster()`.
 * The title at the top left reads "SampleSizeCalc".
 * Lighter and faster: results update once typing pauses instead of at every
   keystroke; the power curve and the formula variants are cached by design;
@@ -26,7 +32,16 @@
 
 ## Documentation
 
-* The complete guide no longer covers Bayesian planning.
+* Bayesian planning is removed from the complete guide, the paper, the
+  README and DESCRIPTION.
+* Comparing designs under one budget is removed from the complete guide, the
+  README and DESCRIPTION; the functions stay in the package and keep their
+  help pages and `vignette("comparing-designs")`. The vignette "Uncertain assumptions and Bayesian
+  planning" is now `vignette("uncertainty")`, "Uncertain assumptions".
+* The old renders from when the package was called sscalc
+  (`sscalc-reference.html`, `sscalc-vignette.html` and
+  `docs-build/sscalc-reference.*`) are deleted; `dev/build-docs.R` makes the
+  current reference manual.
 
 # SampleSizeCalcR 1.0.0
 

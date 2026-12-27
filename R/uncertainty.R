@@ -38,7 +38,7 @@
 #'
 #' Describe what you believe about an uncertain input (a prevalence, SD,
 #' ICC or effect) instead of giving a single value. Used by
-#' [ss_uncertainty()] and, for the effect, by [ss_assurance()].
+#' [ss_uncertainty()].
 #'
 #' @param min,max,mode Range and most likely value.
 #' @param mean,sd Mean and standard deviation (normal); `lower`/`upper`

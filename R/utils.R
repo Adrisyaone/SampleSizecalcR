@@ -240,23 +240,13 @@ ss_round <- function(x, how = NULL) {
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
 # The version is looked up once per session: every ss object records it, and reading the
-# package's DESCRIPTION each time made simulation-based functions (assurance, uncertainty)
+# package's DESCRIPTION each time made simulation-based functions (uncertainty)
 # several times slower.
 .pkg_cache <- new.env(parent = emptyenv())
 .pkg_version <- function() {
   if (is.null(.pkg_cache$version))
     .pkg_cache$version <- tryCatch(as.character(utils::packageVersion("SampleSizeCalcR")), error = function(e) "dev")
   .pkg_cache$version
-}
-
-# Evaluates expr in light mode: ss objects built inside skip their step-by-step
-# explanation, which is never shown for the intermediate objects of a simulation
-# (one per prior draw in ss_assurance()). Results are unchanged.
-.light <- function(expr) {
-  old <- .pkg_cache$light
-  .pkg_cache$light <- TRUE
-  on.exit(.pkg_cache$light <- old)
-  expr
 }
 
 .utf8 <- function() isTRUE(l10n_info()[["UTF-8"]]) && !isTRUE(getOption("SampleSizeCalcR.ascii"))

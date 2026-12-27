@@ -90,8 +90,5 @@ multiplicity = The significance level was adjusted for {comparisons} comparisons
 sensitivity = Under alternative assumptions ({ranges}), the required total sample size would range from {nmin} to {nmax} (Supplementary Table S1).
 software = Calculations were performed in R {r_version} using the SampleSizeCalcR package (version {version}).
 
-bayes_assurance = With {n_groups}, the assurance of the study, that is the probability of {success_text} averaged over a design prior for the {effect_name} of {prior}{prior_src}, {is_was} {assurance}, compared with {power_assumed} power at the single assumed value{ref}.
-bayes_n = The sample size was chosen by assurance rather than power at a single assumed effect. With a design prior for the {effect_name} of {prior}{prior_src}, {n_groups} {were} required for an assurance of {assurance}, the probability of {success_text} averaged over the prior; for comparison, {n_freq} {per_word} would give {power_freq} power at the single assumed value{ref}.
-bayes_posterior = Success was defined as a posterior probability of benefit above {threshold} under a normal analysis prior with mean {a_mean} and standard deviation {a_sd}; this rule has a frequentist type I error of {type1}.
 uncertainty = Allowing for uncertainty in {inputs} ({dists}), the required total sample size had a median of {median} and an 80th percentile of {p80}; the planned total of {planned} gives an average power of {avg_power} and a {prob_power} probability of at least {power} power.
 uncertainty_precision = Allowing for uncertainty in {inputs} ({dists}), the required sample size had a median of {median} and an 80th percentile of {p80}; the planned total of {planned} is large enough in {prob_enough} of scenarios.

@@ -6,9 +6,8 @@ Sample size and power for observational studies, randomised trials,
 single-arm phase II trials, diagnostic accuracy, reliability and agreement
 studies, regression models (linear, logistic, Poisson and Cox), clinical
 prediction models, and the tests G\*Power covers, with scenario and
-feasibility analysis, uncertainty and Bayesian assurance, design comparison
-under a budget, and a ready-to-paste sample size paragraph, checklist and
-reproducibility report.
+feasibility analysis, uncertainty analysis, and a ready-to-paste sample
+size paragraph, checklist and reproducibility report.
 
 Every design cites the original paper or book that derived its formula, and
 shows the formula itself: see **[FORMULAS.md](FORMULAS.md)** for all of them
@@ -21,9 +20,9 @@ from `clinfun` (Simon and A'Hern designs) and `pmsampsize` (Riley et al.).
 ## Installation
 
 ```r
-# from GitHub
-install.packages("remotes")
-remotes::install_github("Adrisyaone/SampleSizecalcR")
+# from GitHub, with the guides (vignettes)
+install.packages(c("remotes", "knitr", "rmarkdown", "quarto"))
+remotes::install_github("Adrisyaone/SampleSizecalcR", build_vignettes = TRUE)
 
 # or from a source file
 install.packages("SampleSizeCalcR_1.0.0.tar.gz", repos = NULL, type = "source")
@@ -32,6 +31,10 @@ install.packages("SampleSizeCalcR_1.0.0.tar.gz", repos = NULL, type = "source")
 Required: R >= 4.1 and ggplot2. Optional: shiny and bslib (app; DT for tables), rmarkdown and knitr
 (reports), writexl and flextable (Excel and Word export), jsonlite or yaml
 (saving assumptions), epiR and pwr (cross-checks in the tests).
+
+The guides are installed only with `build_vignettes = TRUE`, which needs
+Quarto (it comes with RStudio). If `vignette("getting-started", package =
+"SampleSizeCalcR")` says the vignette is not found, install again that way.
 
 ## In one minute
 
@@ -64,7 +67,7 @@ ss_app()                                              # point and click
 `vignette("SampleSizeCalcR")` is the complete guide: every function with a runnable
 example, from choosing a design to the methods paragraph, with references.
 `vignette("SampleSizeCalcR-reference")` is the reference manual: every help page on
-one page. Nine shorter guides cover single topics (`vignette(package = "SampleSizeCalcR")`).
+one page. Ten shorter guides cover single topics (`vignette(package = "SampleSizeCalcR")`).
 
 ## The app
 
@@ -95,8 +98,7 @@ from the package folder (see the instructions at the top of that file).
 | G\*Power tests | `ss_correlation()`, `ss_correlation_precision()`, `ss_two_correlations()`, `ss_linear_regression()`, `ss_logistic()`, `ss_anova()`, `ss_anova_rm()`, `ss_chisq()`, `ss_wilcoxon()` |
 | Effect sizes, analysis types | `es_d()`, `es_h()`, `es_f()`, `es_f2()`, `es_w()`, `es_q()`, `es_conventions()`, `ss_power_analysis()`, `ss_criterion()`, `ss_compromise()`, `ss_protocol()` |
 | Adjust, explore | `ss_adjust()`, `ss_scenarios()`, `ss_feasible()`, `ss_pick()`, `ss_wide()`, `plot()` |
-| Uncertainty, Bayesian | `ss_uncertainty()`, `dist_*()`, `ss_assurance()`, `ss_bayes_n()`, `ss_bayes_precision()` |
-| Optimise | `ss_compare_designs()`, `ss_candidates()`, `ss_costs()`, `ss_optimal_ratio()`, `ss_optimal_cluster()` |
+| Uncertainty | `ss_uncertainty()`, `dist_*()` |
 | Write, report | `ss_write()`, `ss_formula()`, `ss_checklist()`, `ss_assumptions()`, `ss_cite()`, `ss_report()`, `ss_bundle()` |
 | Reproduce | `ss_code()`, `ss_save()`, `ss_load()`, `ss_table()`, `ss_export()` |
 | Teach, check | `ss_explain()`, `ss_compare_methods()`, `ss_check()`, `ss_audit()`, `ss_verify_sim()`, `ss_simulate()` |

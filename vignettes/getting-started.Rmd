@@ -95,7 +95,7 @@ assumptions file together.
 - `vignette("which-function")`: the decision flowchart and a cheat sheet.
 - `vignette("observational")` and `vignette("rct")`: every design.
 - `vignette("scenarios-and-feasibility")`: tables and charts of many scenarios.
-- `vignette("uncertainty-and-bayesian")`: uncertain assumptions, assurance.
+- `vignette("uncertainty")`: uncertain assumptions.
 - `vignette("comparing-designs")`: the cheapest design for a budget.
 - `vignette("writing-the-methods")`: the writer, checklists and reports.
 - `vignette("who-manual-reproduced")`: the 23 WHO worked examples.

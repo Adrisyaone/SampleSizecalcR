@@ -50,7 +50,7 @@ An object of class \code{ss_dist}.
 \description{
 Describe what you believe about an uncertain input (a prevalence, SD,
 ICC or effect) instead of giving a single value. Used by
-\code{\link[=ss_uncertainty]{ss_uncertainty()}} and, for the effect, by \code{\link[=ss_assurance]{ss_assurance()}}.
+\code{\link[=ss_uncertainty]{ss_uncertainty()}}.
 }
 \examples{
 dist_uniform(0.15, 0.30)

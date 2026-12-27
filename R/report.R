@@ -17,7 +17,6 @@
 #'   `stage`, `cluster_unit`.
 #' @param scenarios An `ss_scenarios` object to include.
 #' @param uncertainty An `ss_uncertainty` object to include.
-#' @param assurance An `ss_assurance` object to include.
 #' @param author Author line.
 #' @param open Open the report when done?
 #' @return The path to the report, invisibly.
@@ -31,7 +30,7 @@
 #' }
 #' @export
 ss_report <- function(x, file = "sample_size_report.html", title = "Sample size justification",
-                      ..., scenarios = NULL, uncertainty = NULL, assurance = NULL,
+                      ..., scenarios = NULL, uncertainty = NULL,
                       author = NULL, open = interactive()) {
   if (!is_ss(x)) stop("`x` must be an ss object.", call. = FALSE)
   if (!requireNamespace("rmarkdown", quietly = TRUE) || !requireNamespace("knitr", quietly = TRUE)) {
@@ -45,7 +44,7 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
   wargs <- list(...)
   work <- tempfile("SampleSizeCalcR_report")
   dir.create(work)
-  saveRDS(list(x = x, wargs = wargs, scenarios = scenarios, uncertainty = uncertainty, assurance = assurance),
+  saveRDS(list(x = x, wargs = wargs, scenarios = scenarios, uncertainty = uncertainty),
           file.path(work, "objects.rds"))
   chunk <- function(code, opts = "") c(paste0("```{r", if (nzchar(opts)) paste0(", ", opts), "}"), code, "```", "")
   rmd <- c(
@@ -85,7 +84,6 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
       chunk("print(summary(o$uncertainty))", "comment = ''"),
       chunk("print(plot(o$uncertainty, type = 'tornado'))", "fig.width = 7, fig.height = 4"),
       chunk("print(plot(o$uncertainty, type = 'n'))", "fig.width = 7, fig.height = 4")),
-    if (!is.null(assurance)) c("## Bayesian assurance", "", chunk("print(o$assurance)", "comment = ''")),
     "## Reporting checklist", "",
     chunk(c("cl <- do.call(ss_checklist, c(list(x), wa(ss_checklist)))", "cat(attr(cl, 'guideline'), '\\n\\n')", "knitr::kable(as.data.frame(unclass(cl)), col.names = c('Item', 'Status', 'Detail'))"), "results = 'asis'"),
     "## References", "",
@@ -93,7 +91,7 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
     "## Reproducibility", "",
     "The following R code reproduces every number in this report.", "",
     chunk("cat('```r\\n', unclass(ss_code(x)), if (!is.null(o$scenarios)) paste0('\\n', sub('^library\\\\(SampleSizeCalcR\\\\)\\n', '', unclass(ss_code(o$scenarios)))), '\\n```\\n', sep = '')", "results = 'asis'"),
-    chunk(c("seeds <- c(o$uncertainty$seed, if (is.null(o$assurance$seed)) o$assurance$result$seed else o$assurance$seed)",
+    chunk(c("seeds <- o$uncertainty$seed",
             "knitr::kable(data.frame(Item = c('R version', 'SampleSizeCalcR version', 'Report created', 'Result created', 'Rounding', if (length(seeds)) 'Random seeds'),",
             "  Value = c(R.version.string, as.character(utils::packageVersion('SampleSizeCalcR')), format(Sys.time(), '%Y-%m-%d %H:%M:%S %Z'), format(x$created, '%Y-%m-%d %H:%M:%S %Z'), x$rounding, if (length(seeds)) paste(seeds, collapse = ', '))), col.names = c('', ''))"))
   )
@@ -118,7 +116,7 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
 #' @param x An `ss` object.
 #' @param file Path of the `.zip` file.
 #' @param ... Passed to [ss_report()].
-#' @param scenarios,uncertainty,assurance Passed to [ss_report()]; scenarios
+#' @param scenarios,uncertainty Passed to [ss_report()]; scenarios
 #'   are also saved as CSV.
 #' @return The path to the zip file (or to a folder if zipping is not
 #'   possible), invisibly.
@@ -131,14 +129,14 @@ ss_report <- function(x, file = "sample_size_report.html", title = "Sample size 
 #' }
 #' @export
 ss_bundle <- function(x, file = "SampleSizeCalcR_bundle.zip", ..., scenarios = NULL,
-                      uncertainty = NULL, assurance = NULL) {
+                      uncertainty = NULL) {
   if (!is_ss(x)) stop("`x` must be an ss object.", call. = FALSE)
   if (is.null(scenarios) && !is.null(x$extra$scenarios)) scenarios <- x$extra$scenarios
   dir <- file.path(tempfile("SampleSizeCalcR_bundle"), "SampleSizeCalcR_bundle")
   dir.create(dir, recursive = TRUE)
   files <- character()
   rep <- tryCatch(ss_report(x, file.path(dir, "report.html"), ..., scenarios = scenarios,
-                            uncertainty = uncertainty, assurance = assurance, open = FALSE),
+                            uncertainty = uncertainty, open = FALSE),
                   error = function(e) { message("Report skipped: ", conditionMessage(e)); NULL })
   if (!is.null(rep)) files <- c(files, rep)
   code <- c("# Reproduces the sample size calculation", paste("# SampleSizeCalcR", .pkg_version(), "-", format(Sys.time(), "%Y-%m-%d")), "",

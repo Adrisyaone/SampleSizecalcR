@@ -24,9 +24,9 @@ Description: Sample size, power and minimum detectable effect calculations for
     design cites the original source of its formula and shows the formula
     itself, with every formula variant made explicit and several shown side
     by side. The package explores scenarios and feasibility,
-    quantifies uncertainty in assumptions, offers Bayesian assurance,
-    compares designs under a budget, and writes the sample size paragraph,
-    checklist and a reproducibility report for protocols and manuscripts.
+    quantifies uncertainty in assumptions, and writes the sample size
+    paragraph, checklist and a reproducibility report for protocols and
+    manuscripts.
 License: MIT + file LICENSE
 URL: https://github.com/Adrisyaone/SampleSizecalcR,
     https://bikram-adhikari.shinyapps.io/SampleSizeCalcR/

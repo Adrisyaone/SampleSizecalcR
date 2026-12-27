@@ -26,8 +26,8 @@ reference:
   - title: Adjust and explore
     contents: [ss_adjust, deff_cluster, fpc, ss_scenarios, ss_feasible, ss_pick, ss_wide,
                plot.ss_scenarios, plot.ss, ss_power_curve, update.ss, ss_round]
-  - title: Uncertainty and Bayesian planning
-    contents: [ss_uncertainty, distributions, plot.ss_uncertainty, ss_assurance, ss_bayes_n, ss_bayes_precision]
+  - title: Uncertainty in the assumptions
+    contents: [ss_uncertainty, distributions, plot.ss_uncertainty]
   - title: Optimise designs
     contents: [ss_compare_designs, ss_candidates, ss_costs, ss_optimal_ratio, ss_optimal_cluster]
   - title: Write and report

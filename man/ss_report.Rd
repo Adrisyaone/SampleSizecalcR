@@ -11,7 +11,6 @@ ss_report(
   ...,
   scenarios = NULL,
   uncertainty = NULL,
-  assurance = NULL,
   author = NULL,
   open = interactive()
 )
@@ -30,8 +29,6 @@ ss_report(
 \item{scenarios}{An \code{ss_scenarios} object to include.}
 
 \item{uncertainty}{An \code{ss_uncertainty} object to include.}
-
-\item{assurance}{An \code{ss_assurance} object to include.}
 
 \item{author}{Author line.}
 

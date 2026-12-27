@@ -47,31 +47,14 @@ test_that("uncertainty analysis", {
   expect_equal(d$q(0.5), 0.25, tolerance = 0.01)
 })
 
-test_that("assurance matches the closed form for a normal prior", {
-  xz <- ss_rct_continuous(delta = 5, sd = 12, method = "z")
-  a <- ss_assurance(xz, prior = dist_normal(5, 2.5), nsim = 4000)
-  se <- 12 * sqrt(2 / xz$n_unadjusted[2])
-  cf <- pnorm((5 - qnorm(0.975) * se) / sqrt(se^2 + 2.5^2))
-  expect_equal(a$assurance, unname(cf), tolerance = 0.005)
-  expect_lt(a$assurance, a$power_at_assumed)
-  # posterior success with a vague prior reproduces the frequentist one-sided rule
-  p <- ss_assurance(xz, prior = dist_normal(5, 2.5), success = "posterior", threshold = 0.975, nsim = 2000)
-  expect_equal(p$oc[["type1"]], 0.025, tolerance = 1e-3)
-  b <- ss_bayes_n(xz, prior = dist_normal(5, 2), assurance = 0.7, nsim = 400)
-  expect_gte(b$assurance, 0.7)
-  expect_error(ss_bayes_n(xz, prior = dist_normal(5, 5), assurance = 0.9, nsim = 200), "out of reach")
-})
-
-test_that("Bayesian precision criteria", {
-  acc <- ss_bayes_precision("proportion", len = 0.1, criterion = "ACC")$n
-  alc <- ss_bayes_precision("proportion", len = 0.1, criterion = "ALC")$n
-  woc <- ss_bayes_precision("proportion", len = 0.1, criterion = "WOC")$n
-  # ALC close to the analytic approximation 4 z^2 (pi/8)^2 / l^2 - 2
-  expect_lt(abs(alc - (4 * qnorm(0.975)^2 * (pi / 8)^2 / 0.01 - 2)), 3)
-  # WOC close to the frequentist worst case
-  expect_lt(abs(woc - 385), 6)
-  expect_true(alc < acc && acc < woc)
-  expect_equal(ss_bayes_precision("mean", len = 4, sd = 10, prior_n = 0)$n, ss_round(4 * qnorm(0.975)^2 * 100 / 16))
+test_that("the package has no Bayesian functions", {
+  ex <- getNamespaceExports("SampleSizeCalcR")
+  expect_false(any(grepl("bayes|assurance", ex, ignore.case = TRUE)))
+  desc <- read.dcf(system.file("DESCRIPTION", package = "SampleSizeCalcR"), fields = "Description")
+  expect_false(grepl("Bayes", desc))
+  tmpl <- readLines(system.file("templates", "methods_en.txt", package = "SampleSizeCalcR"), warn = FALSE)
+  expect_false(any(grepl("^bayes", tmpl)))
+  expect_false(any(c("ohagan2001", "ohagan2005", "joseph1995") %in% c(names(SampleSizeCalcR:::.refs_db()), names(SampleSizeCalcR:::.refs_urls()))))
 })
 
 test_that("design optimisation", {
